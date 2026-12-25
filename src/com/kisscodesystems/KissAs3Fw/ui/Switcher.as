@@ -46,8 +46,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Switcher(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Switcher> called.", 1);
-      application.trace("<" + this + " Switcher> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher> applicationRef: " + applicationRef, 0);
       iconOn = EnumIcons.switchon();
       iconOff = EnumIcons.switchoff();
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
@@ -55,7 +55,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       objectState = stateOff;
       setLabels("", "");
       actualizeLabel();
-      application.trace("<" + this + " Switcher> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher> constructed.", 1);
     }
     /**
      * Returns the name of the state this object stands in at the moment.
@@ -72,9 +72,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setObjectState(newState:String, fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " Switcher setObjectState> called.", 1);
-      application.trace("<" + this + " Switcher setObjectState> newState: " + newState, 0);
-      application.trace("<" + this + " Switcher setObjectState> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setObjectState> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setObjectState> newState: " + newState, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setObjectState> fireChangedEvent: " + fireChangedEvent, 0);
       if (newState == stateOff)
       {
         if (objectState != "" + stateOff)
@@ -116,9 +116,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setOn(on:Boolean, fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " Switcher setOn> called.", 1);
-      application.trace("<" + this + " Switcher setOn> on: " + on, 0);
-      application.trace("<" + this + " Switcher setOn> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setOn> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setOn> on: " + on, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setOn> fireChangedEvent: " + fireChangedEvent, 0);
       setObjectState(on ? stateOn : stateOff, fireChangedEvent);
     }
     /**
@@ -129,9 +129,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setStates(stateOn:String, stateOff:String):void
     {
-      application.trace("<" + this + " Switcher setStates> called.", 1);
-      application.trace("<" + this + " Switcher setStates> stateOn: " + stateOn, 0);
-      application.trace("<" + this + " Switcher setStates> stateOff: " + stateOff, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setStates> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setStates> stateOn: " + stateOn, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setStates> stateOff: " + stateOff, 0);
       objectState = "" + (objectState == this.stateOn ? stateOn : stateOff);
       this.stateOn = "" + stateOn;
       this.stateOff = "" + stateOff;
@@ -144,9 +144,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIcons(iconOn:String, iconOff:String):void
     {
-      application.trace("<" + this + " Switcher setIcons> called.", 1);
-      application.trace("<" + this + " Switcher setIcons> iconOn: " + iconOn, 0);
-      application.trace("<" + this + " Switcher setIcons> iconOff: " + iconOff, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setIcons> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setIcons> iconOn: " + iconOn, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setIcons> iconOff: " + iconOff, 0);
       this.iconOn = "" + iconOn;
       this.iconOff = "" + iconOff;
       super.setIcon(stateOn == objectState ? this.iconOn : this.iconOff);
@@ -159,9 +159,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLabels(labelOn:String, labelOff:String):void
     {
-      application.trace("<" + this + " Switcher setLabels> called.", 1);
-      application.trace("<" + this + " Switcher setLabels> labelOn: " + labelOn, 0);
-      application.trace("<" + this + " Switcher setLabels> labelOff: " + labelOff, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setLabels> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setLabels> labelOn: " + labelOn, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setLabels> labelOff: " + labelOff, 0);
       this.labelOn = labelOn;
       this.labelOff = labelOff;
       actualizeLabel();
@@ -172,9 +172,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Switcher setDw> called.", 1);
-      application.trace("<" + this + " Switcher setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " Switcher setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from the label of it, so this does nothing.
@@ -182,9 +182,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Switcher setDh> called.", 1);
-      application.trace("<" + this + " Switcher setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Switcher setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from the label of it, so this does nothing.
@@ -193,10 +193,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Switcher setDwh> called.", 1);
-      application.trace("<" + this + " Switcher setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Switcher setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Switcher setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setDwh> do nothing.", 1);
     }
     /**
      * The icon of this object is driven by the state it stands in, so this does
@@ -205,17 +205,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setIcon(iconType:String):void
     {
-      application.trace("<" + this + " Switcher setIcon> called.", 1);
-      application.trace("<" + this + " Switcher setIcon> iconType: " + iconType, 0);
-      application.trace("<" + this + " Switcher setIcon> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setIcon> iconType: " + iconType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setIcon> do nothing.", 1);
     }
     /**
      * The icon of this object is driven by the state it stands in, so this does nothing.
      */
     override public function destIcon():void
     {
-      application.trace("<" + this + " Switcher destIcon> called.", 1);
-      application.trace("<" + this + " Switcher destIcon> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher destIcon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher destIcon> do nothing.", 1);
     }
     /**
      * The label of this object is driven by the state it stands in, so this does
@@ -224,9 +224,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setLabel(newLabel:String):void
     {
-      application.trace("<" + this + " Switcher setLabel> called.", 1);
-      application.trace("<" + this + " Switcher setLabel> newLabel: " + newLabel, 0);
-      application.trace("<" + this + " Switcher setLabel> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setLabel> newLabel: " + newLabel, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setLabel> do nothing.", 1);
     }
     /**
      * A switcher switches a state over instead of opening a web page, so this does
@@ -235,9 +235,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setUrl(s:String):void
     {
-      application.trace("<" + this + " Switcher setUrl> called.", 1);
-      application.trace("<" + this + " Switcher setUrl> s: " + s, 0);
-      application.trace("<" + this + " Switcher setUrl> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setUrl> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setUrl> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setUrl> do nothing.", 1);
     }
     /**
      * A switcher opens no web page at all, so this does nothing.
@@ -246,10 +246,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setPostData(arrAttrs:Array, arrVals:Array):void
     {
-      application.trace("<" + this + " Switcher setPostData> called.", 1);
-      application.trace("<" + this + " Switcher setPostData> arrAttrs: " + arrAttrs, 0);
-      application.trace("<" + this + " Switcher setPostData> arrVals: " + arrVals, 0);
-      application.trace("<" + this + " Switcher setPostData> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setPostData> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setPostData> arrAttrs: " + arrAttrs, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher setPostData> arrVals: " + arrVals, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher setPostData> do nothing.", 1);
     }
     /**
      * Switches this object over to its other state on a click and dispatches the
@@ -257,7 +257,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function baseWorkingButtonClick():void
     {
-      application.trace("<" + this + " Switcher baseWorkingButtonClick> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher baseWorkingButtonClick> called.", 1);
       if (objectState == stateOn)
       {
         super.setIcon(iconOff);
@@ -277,7 +277,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function actualizeLabel():void
     {
-      application.trace("<" + this + " Switcher actualizeLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher actualizeLabel> called.", 1);
       super.setLabel(objectState == stateOn ? labelOn : labelOff);
     }
     /**
@@ -285,11 +285,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Switcher destroy> called.", 1);
-      application.trace("<" + this + " Switcher destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
-      application.trace("<" + this + " Switcher destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Switcher destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
-      application.trace("<" + this + " Switcher destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Switcher destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       stateOn = null;
       stateOff = null;

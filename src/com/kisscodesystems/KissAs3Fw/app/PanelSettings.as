@@ -15,6 +15,10 @@
  * MAIN FEATURES:
  * - the button bar of it holds three contents only: the settings of the application,
  *   the appearance of it and the about of this software
+ * - an application can switch on a fourth one standing before all of them, the main
+ *   content (panelSettingsEnableMain): this panel puts nothing onto it, the application
+ *   fills it with the actions most important to the one using it (setMainContent), and
+ *   it is the content displayed first then
  * - the four contents describing that appearance are hidden from that bar: the
  *   appearance content is a menu of the links leading to them, and every one of them
  *   holds a link leading back to that menu
@@ -27,6 +31,8 @@
  * - every modifiable displayed property of the application can be changed on it
  * - the appearance content closes with two links giving that appearance back: one taking
  *   the default displaying style and one taking the default values of the current style
+ * - the extenders of this framework can build their own panel extending this one: the
+ *   createPanelSettings of the Application builds it, and that one can be overridden
  * - the extenders of this framework can add their own background image handler to it
  * - it switches the application between the mobile and the desktop appearance
  */
@@ -53,6 +59,7 @@ package com.kisscodesystems.KissAs3Fw.app
     // the identifiers of the contents of this panel: the first three ones stand on the
     // button bar of it, the other ones are hidden from that bar and they are reached by
     // the links of the appearance content only
+    private var indexMain:int = -1;
     private var indexSettings:int = -1;
     private var indexAppearance:int = -1;
     private var indexAbout:int = -1;
@@ -211,14 +218,9 @@ package com.kisscodesystems.KissAs3Fw.app
     private var defaultAppearanceLinkOBJ:ButtonLink = null;
     private var resetAppearanceLinkOBJ:ButtonLink = null;
     private var backLinksARR:Array = null;
-    // the silent placeholder standing in the first row of every content of this panel
-    private var placeholdersARR:Array = null;
-    // The width of one of those placeholders. Only the height of them matters, so this is
-    // kept as narrow as it can be: a placeholder stands in the left column of its own
-    // content, and a column is as wide as the widest cell of it, so a placeholder taking
-    // the whole width of the content would push the column of the elements next to it out
-    // of sight and make the very sideways scrolling worse that it is here to help with.
-    private const placeholderDW:int = 10;
+    // the elements the application has put onto the main content, the ones of the
+    // application: this panel takes them off that content but it never destroys them
+    private var mainElementsARR:Array = null;
     /**
      * Constructs the panel of the settings with every element standing on it.
      * @param applicationRef the main application reference
@@ -226,8 +228,8 @@ package com.kisscodesystems.KissAs3Fw.app
     public function PanelSettings(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " PanelSettings> called.", 1);
-      application.trace("<" + this + " PanelSettings> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings> applicationRef: " + applicationRef, 0);
       numOfWidgetcontainersARR = new Array();
       for (var i:int = 1; i <= application.getComponentsConfig().getMaxNumOfWidgetcontainers(); i++)
       {
@@ -236,9 +238,9 @@ package com.kisscodesystems.KissAs3Fw.app
       currWidgetcontainerARR = new Array();
       homepageLinksARR = new Array();
       backLinksARR = new Array();
-      placeholdersARR = new Array();
+      mainElementsARR = new Array();
       createElements();
-      application.trace("<" + this + " PanelSettings> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings> constructed.", 1);
     }
     /**
      * Returns the number of the contents of this panel, the hidden ones as well.
@@ -262,8 +264,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getContentButtonVisible(textKey:String):Boolean
     {
-      application.trace("<" + this + " PanelSettings getContentButtonVisible> called.", 1);
-      application.trace("<" + this + " PanelSettings getContentButtonVisible> textKey: " + textKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings getContentButtonVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings getContentButtonVisible> textKey: " + textKey, 0);
       return contentMultiple.getContentButtonVisible(contentMultiple.getContentIndexByLabel(textKey));
     }
     /**
@@ -274,8 +276,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function showContent(textKey:String):void
     {
-      application.trace("<" + this + " PanelSettings showContent> called.", 1);
-      application.trace("<" + this + " PanelSettings showContent> textKey: " + textKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings showContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings showContent> textKey: " + textKey, 0);
       const index:int = contentMultiple.getContentIndexByLabel(textKey);
       if (index > -1)
       {
@@ -283,13 +285,64 @@ package com.kisscodesystems.KissAs3Fw.app
       }
     }
     /**
+     * Returns true when the main content stands on this panel: the configuration of the
+     * application has switched it on.
+     */
+    public function getMainContentEnabled():Boolean
+    {
+      return indexMain > -1;
+    }
+    /**
+     * Puts the given elements onto the main content, in place of the ones standing there:
+     * those are taken off it, and so is everything when the given array is empty or null.
+     * The elements are the ones of the application, built and destroyed by it: this panel
+     * only places them, so an element taken off here is still to be destroyed by its
+     * owner. A panel without the main content changes nothing.
+     * @param elements the display objects of that content, in the order of their cells
+     * @param elementsFix the number of the cells of one row minus one: 0 is a list of one
+     *        single column, and the number of the elements minus one is one single row
+     */
+    public function setMainContent(elements:Array, elementsFix:int):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setMainContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setMainContent> elements: " + elements, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setMainContent> elementsFix: " + elementsFix, 0);
+      if (indexMain < 0)
+      {
+        if (application.isTraced(6)) application.trace("<" + this + " PanelSettings setMainContent> there is no main content on this panel!", 6);
+        return;
+      }
+      while (mainElementsARR.length > 0)
+      {
+        contentMultiple.removeFromContent(indexMain, DisplayObject(mainElementsARR.pop()));
+      }
+      // the width of a row of the cells of the elements is what the elementsFix tells, so it
+      // is set before the elements are added
+      contentMultiple.setElementsFix(indexMain, Math.max(0, elementsFix));
+      if (elements != null)
+      {
+        for (var i:int = 0; i < elements.length; i++)
+        {
+          const displayObject:DisplayObject = elements[i] as DisplayObject;
+          if (displayObject == null)
+          {
+            if (application.isTraced(6)) application.trace("<" + this + " PanelSettings setMainContent> this element is not a display object: " + elements[i], 6);
+            continue;
+          }
+          contentMultiple.addToContent(indexMain, displayObject, mainElementsARR.length);
+          contentMultiple.setElementAlignVertical(indexMain, displayObject, EnumAligns.ALIGN_MIDDLE());
+          mainElementsARR.push(displayObject);
+        }
+      }
+    }
+    /**
      * Returns the displaying style that is the picked one right now.
      */
     public function getSelectedDisplayingStyleValue():String
     {
-      application.trace("<" + this + " PanelSettings getSelectedDisplayingStyleValue> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings getSelectedDisplayingStyleValue> called.", 1);
       const value:String = selectedValueOf(displayingStyleOBJ);
-      application.trace("<" + this + " PanelSettings getSelectedDisplayingStyleValue> value: " + value, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings getSelectedDisplayingStyleValue> value: " + value, 0);
       return value;
     }
     /**
@@ -297,11 +350,11 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getActiveWidgetContainer():int
     {
-      application.trace("<" + this + " PanelSettings getActiveWidgetContainer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings getActiveWidgetContainer> called.", 1);
       // an empty picker answers a negative index, and the first container is the active
       // one in that case: this value addresses a widget container in every case
       const index:int = currWidgetcontainerOBJ != null ? Math.max(0, currWidgetcontainerOBJ.getSelectedIndex()) : 0;
-      application.trace("<" + this + " PanelSettings getActiveWidgetContainer> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings getActiveWidgetContainer> index: " + index, 0);
       return index;
     }
     /**
@@ -310,8 +363,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setActiveWidgetContainer(index:int):void
     {
-      application.trace("<" + this + " PanelSettings setActiveWidgetContainer> called.", 1);
-      application.trace("<" + this + " PanelSettings setActiveWidgetContainer> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setActiveWidgetContainer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setActiveWidgetContainer> index: " + index, 0);
       if (currWidgetcontainerOBJ != null)
       {
         currWidgetcontainerOBJ.setSelectedIndex(index);
@@ -323,8 +376,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function showWidgetContainer(index:int):void
     {
-      application.trace("<" + this + " PanelSettings showWidgetContainer> called.", 1);
-      application.trace("<" + this + " PanelSettings showWidgetContainer> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings showWidgetContainer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings showWidgetContainer> index: " + index, 0);
       if (currWidgetcontainerOBJ != null)
       {
         currWidgetcontainerOBJ.setSelectedIndex(index);
@@ -345,12 +398,12 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function addUserBgHandler(baseSprite:BaseSprite):void
     {
-      application.trace("<" + this + " PanelSettings addUserBgHandler> called.", 1);
-      application.trace("<" + this + " PanelSettings addUserBgHandler> baseSprite: " + baseSprite, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings addUserBgHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings addUserBgHandler> baseSprite: " + baseSprite, 0);
       if (contentMultiple != null && indexImaging > -1 && baseSprite != null)
       {
         userBgHandler = baseSprite;
-        addToPanelContent(indexImaging, baseSprite, 3);
+        contentMultiple.addToContent(indexImaging, baseSprite, 3);
       }
     }
     /**
@@ -359,8 +412,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setUserBgHandlerVisible(b:Boolean):void
     {
-      application.trace("<" + this + " PanelSettings setUserBgHandlerVisible> called.", 1);
-      application.trace("<" + this + " PanelSettings setUserBgHandlerVisible> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setUserBgHandlerVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setUserBgHandlerVisible> b: " + b, 0);
       if (userBgHandler != null)
       {
         userBgHandler.setSpriteVisible(b);
@@ -374,8 +427,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setLangCode(langCode:String):void
     {
-      application.trace("<" + this + " PanelSettings setLangCode> called.", 1);
-      application.trace("<" + this + " PanelSettings setLangCode> langCode: " + langCode, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setLangCode> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setLangCode> langCode: " + langCode, 0);
       application.getLabelManager().setLang(langCode);
     }
     /**
@@ -384,7 +437,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function updateLangCodes():void
     {
-      application.trace("<" + this + " PanelSettings updateLangCodes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings updateLangCodes> called.", 1);
       if (langCodeOBJ != null)
       {
         langCodeOBJ.updateLangCodes();
@@ -396,7 +449,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function updateDisplayingStyles():void
     {
-      application.trace("<" + this + " PanelSettings updateDisplayingStyles> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings updateDisplayingStyles> called.", 1);
       if (displayingStyleOBJ != null)
       {
         displayingStyleOBJ.setArrays(application.getLabelManager().getKeysDisplayingStyles()
@@ -407,7 +460,7 @@ package com.kisscodesystems.KissAs3Fw.app
         displayingStyleChangedOutside(null);
         if (displayingStyleOBJ.getSelectedIndex() < 0)
         {
-          application.trace("<" + this + " PanelSettings updateDisplayingStyles> the current displaying style is not in the new list.", 6);
+          if (application.isTraced(6)) application.trace("<" + this + " PanelSettings updateDisplayingStyles> the current displaying style is not in the new list.", 6);
           displayingStyleOBJ.setSelectedIndex(0);
         }
       }
@@ -418,7 +471,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function updateFontFaces():void
     {
-      application.trace("<" + this + " PanelSettings updateFontFaces> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings updateFontFaces> called.", 1);
       if (appFontFaceOBJ != null)
       {
         appFontFaceOBJ.setArrays(application.getFontManager().getFontFaces(), application.getFontManager().getFontFaces());
@@ -431,7 +484,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function refreshAbout():void
     {
-      application.trace("<" + this + " PanelSettings refreshAbout> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings refreshAbout> called.", 1);
       if (applicationNameLAB != null)
       {
         applicationNameLAB.setLabel(application.getApplicationType() != ""
@@ -454,8 +507,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " PanelSettings setEnabled> called.", 1);
-      application.trace("<" + this + " PanelSettings setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setEnabled> e: " + e, 0);
       super.setEnabled(e);
       setEnabledOnListPickers();
       setEnabledOnPotmeters();
@@ -474,12 +527,11 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " PanelSettings setDw> called.", 1);
-      application.trace("<" + this + " PanelSettings setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         super.setDw(newdw);
-        resizePlaceholders();
         resizeListPickers();
         appBackgroundColorsOBJSizesChanged(null);
         appFontColorsOBJSizesChanged(null);
@@ -493,13 +545,12 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " PanelSettings setDwh> called.", 1);
-      application.trace("<" + this + " PanelSettings setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " PanelSettings setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings setDwh> newdh: " + newdh, 0);
       if (getDw() != newdw || getDh() != newdh)
       {
         super.setDwh(newdw, newdh);
-        resizePlaceholders();
         resizeListPickers();
         appBackgroundColorsOBJSizesChanged(null);
         appFontColorsOBJSizesChanged(null);
@@ -510,7 +561,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createElements():void
     {
-      application.trace("<" + this + " PanelSettings createElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createElements> called.", 1);
       createContents();
       createSettingsElements();
       createAppearanceElements();
@@ -520,7 +571,6 @@ package com.kisscodesystems.KissAs3Fw.app
       createImagingElements();
       createFontingElements();
       displayEveryCurrentValue();
-      resizePlaceholders();
       resizeListPickers();
       appBackgroundAlignLABResized(null);
       // the listeners are registered at the very end on purpose: the values displayed
@@ -537,10 +587,16 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createContents():void
     {
-      application.trace("<" + this + " PanelSettings createContents> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createContents> called.", 1);
       // the four hidden contents belong to the appearance, so all of them are gone with
       // that one: the links leading to them stand on that content and nowhere else
       const appearance:Boolean = application.getComponentsConfig().getPanelSettingsEnableAppearance();
+      // the main content stands before every other one: it holds the actions most
+      // important to the one using the application
+      if (application.getComponentsConfig().getPanelSettingsEnableMain())
+      {
+        indexMain = contentMultiple.addContent(EnumTextKeys.SETTINGS_PANEL_MAIN());
+      }
       indexSettings = contentMultiple.addContent(EnumTextKeys.SETTINGS_PANEL_SETTINGS());
       if (appearance)
       {
@@ -567,6 +623,7 @@ package com.kisscodesystems.KissAs3Fw.app
       // left and the element changing it on the right, and the appearance and the about
       // contents are lists of one single column. The negative index of a content that
       // has been left out above addresses no content at all, so it changes nothing here
+      contentMultiple.setElementsFix(indexMain, 0);
       contentMultiple.setElementsFix(indexSettings, 1);
       contentMultiple.setElementsFix(indexAppearance, 0);
       contentMultiple.setElementsFix(indexAbout, 0);
@@ -574,17 +631,7 @@ package com.kisscodesystems.KissAs3Fw.app
       contentMultiple.setElementsFix(indexColoring, 1);
       contentMultiple.setElementsFix(indexImaging, 1);
       contentMultiple.setElementsFix(indexFonting, 1);
-      // the placeholders come before every other element and after the elementsFix above:
-      // each of them takes the whole first row of its own content, and the width of that
-      // row is what the elementsFix tells
-      createPlaceholder(indexSettings);
-      createPlaceholder(indexAppearance);
-      createPlaceholder(indexAbout);
-      createPlaceholder(indexLining);
-      createPlaceholder(indexColoring);
-      createPlaceholder(indexImaging);
-      createPlaceholder(indexFonting);
-      contentMultiple.setActiveIndex(indexSettings);
+      contentMultiple.setActiveIndex(indexMain > -1 ? indexMain : indexSettings);
     }
     /**
      * Builds the elements of the settings content of this panel: the ones the one using
@@ -593,7 +640,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createSettingsElements():void
     {
-      application.trace("<" + this + " PanelSettings createSettingsElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createSettingsElements> called.", 1);
       // the rows of this content follow each other, so their cell indexes are counted:
       // the name of a setting takes the left cell of a row and its element the right one
       var curr:int = 0;
@@ -601,7 +648,7 @@ package com.kisscodesystems.KissAs3Fw.app
       langCodeLAB = createLabel(indexSettings, curr, EnumTextKeys.SETTING_LANGUAGE());
       curr++;
       langCodeOBJ = new LangSetter(application);
-      addToPanelContent(indexSettings, langCodeOBJ, curr);
+      contentMultiple.addToContent(indexSettings, langCodeOBJ, curr);
       curr++;
       // the number of the widget containers and the active one of them go together: one
       // container of the two is meaningless without the other
@@ -610,7 +657,7 @@ package com.kisscodesystems.KissAs3Fw.app
         numOfWidgetcontainersLAB = createLabel(indexSettings, curr, EnumTextKeys.SETTING_NUM_OF_WIDGETCONTAINERS());
         curr++;
         numOfWidgetcontainersOBJ = new ListPicker(application);
-        addToPanelContent(indexSettings, numOfWidgetcontainersOBJ, curr);
+        contentMultiple.addToContent(indexSettings, numOfWidgetcontainersOBJ, curr);
         curr++;
         numOfWidgetcontainersOBJ.setNumOfElements(listPickerCNT);
         numOfWidgetcontainersOBJ.setArrays(numOfWidgetcontainersARR, numOfWidgetcontainersARR);
@@ -618,7 +665,7 @@ package com.kisscodesystems.KissAs3Fw.app
         currWidgetcontainerLAB = createLabel(indexSettings, curr, EnumTextKeys.SETTING_CURR_WIDGETCONTAINER());
         curr++;
         currWidgetcontainerOBJ = new ListPicker(application);
-        addToPanelContent(indexSettings, currWidgetcontainerOBJ, curr);
+        contentMultiple.addToContent(indexSettings, currWidgetcontainerOBJ, curr);
         curr++;
         currWidgetcontainerOBJ.setNumOfElements(listPickerCNT);
         setArraysCurrWidgetcontainerOBJ();
@@ -629,7 +676,7 @@ package com.kisscodesystems.KissAs3Fw.app
         appOrientationLAB = createLabel(indexSettings, curr, EnumTextKeys.SETTING_ORIENTATION());
         curr++;
         appOrientationOBJ = new ListPicker(application);
-        addToPanelContent(indexSettings, appOrientationOBJ, curr);
+        contentMultiple.addToContent(indexSettings, appOrientationOBJ, curr);
         curr++;
         appOrientationOBJ.setNumOfElements(listPickerCNT);
         appOrientationOBJ.setArrays(application.getLabelManager().getKeysOrientations()
@@ -640,7 +687,7 @@ package com.kisscodesystems.KissAs3Fw.app
         appWidgetModeLAB = createLabel(indexSettings, curr, EnumTextKeys.SETTING_WIDGET_MODE());
         curr++;
         appWidgetModeOBJ = new ListPicker(application);
-        addToPanelContent(indexSettings, appWidgetModeOBJ, curr);
+        contentMultiple.addToContent(indexSettings, appWidgetModeOBJ, curr);
         curr++;
         appWidgetModeOBJ.setNumOfElements(application.getLabelManager().getKeysWidgetModes().length);
         appWidgetModeOBJ.setArrays(application.getLabelManager().getKeysWidgetModes()
@@ -653,11 +700,11 @@ package com.kisscodesystems.KissAs3Fw.app
         // the switcher of the sound carries the name of its own row, so it stands in the
         // column of the names, and the volume of that sound takes the place of an element
         appSoundPlayingOBJ = new Switcher(application);
-        addToPanelContent(indexSettings, appSoundPlayingOBJ, curr);
+        contentMultiple.addToContent(indexSettings, appSoundPlayingOBJ, curr);
         curr++;
         appSoundPlayingOBJ.setLabels(EnumTextKeys.SETTING_SOUND_PLAYING_ON(), EnumTextKeys.SETTING_SOUND_PLAYING_OFF());
         appSoundVolumeOBJ = new Potmeter(application);
-        addToPanelContent(indexSettings, appSoundVolumeOBJ, curr);
+        contentMultiple.addToContent(indexSettings, appSoundVolumeOBJ, curr);
         appSoundVolumeOBJ.setMinMaxIncValues(appSoundVolumeMIN, appSoundVolumeMAX, appSoundVolumeINC);
       }
     }
@@ -673,10 +720,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createAppearanceElements():void
     {
-      application.trace("<" + this + " PanelSettings createAppearanceElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createAppearanceElements> called.", 1);
       if (indexAppearance < 0)
       {
-        application.trace("<" + this + " PanelSettings createAppearanceElements> the appearance is switched off.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createAppearanceElements> the appearance is switched off.", 0);
         return;
       }
       // the links of this menu follow each other, so their cell indexes are counted:
@@ -722,36 +769,36 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createLiningElements():void
     {
-      application.trace("<" + this + " PanelSettings createLiningElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createLiningElements> called.", 1);
       if (indexLining < 0)
       {
-        application.trace("<" + this + " PanelSettings createLiningElements> the lines and spacing are switched off.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createLiningElements> the lines and spacing are switched off.", 0);
         return;
       }
       createBackLink(indexLining);
       appLineThicknessLAB = createLabel(indexLining, 2, EnumTextKeys.SETTING_LINE_THICKNESS());
       appLineThicknessOBJ = new Potmeter(application);
-      addToPanelContent(indexLining, appLineThicknessOBJ, 3);
+      contentMultiple.addToContent(indexLining, appLineThicknessOBJ, 3);
       appLineThicknessOBJ.setMinMaxIncValues(appLineThicknessMIN, appLineThicknessMAX, appLineThicknessINC);
       appMarginLAB = createLabel(indexLining, 4, EnumTextKeys.SETTING_MARGIN());
       appMarginOBJ = new Potmeter(application);
-      addToPanelContent(indexLining, appMarginOBJ, 5);
+      contentMultiple.addToContent(indexLining, appMarginOBJ, 5);
       appMarginOBJ.setMinMaxIncValues(appMarginMIN, appMarginMAX, appMarginINC);
       appPaddingLAB = createLabel(indexLining, 6, EnumTextKeys.SETTING_PADDING());
       appPaddingOBJ = new Potmeter(application);
-      addToPanelContent(indexLining, appPaddingOBJ, 7);
+      contentMultiple.addToContent(indexLining, appPaddingOBJ, 7);
       appPaddingOBJ.setMinMaxIncValues(appPaddingMIN, appPaddingMAX, appPaddingINC);
       appRadiusLAB = createLabel(indexLining, 8, EnumTextKeys.SETTING_RADIUS());
       appRadiusOBJ = new Potmeter(application);
-      addToPanelContent(indexLining, appRadiusOBJ, 9);
+      contentMultiple.addToContent(indexLining, appRadiusOBJ, 9);
       appRadiusOBJ.setMinMaxIncValues(appRadiusMIN, appRadiusMAX, appRadiusINC);
       appBoxCornerLAB = createLabel(indexLining, 10, EnumTextKeys.SETTING_BOX_CORNER());
       appBoxCornerOBJ = new Potmeter(application);
-      addToPanelContent(indexLining, appBoxCornerOBJ, 11);
+      contentMultiple.addToContent(indexLining, appBoxCornerOBJ, 11);
       appBoxCornerOBJ.setMinMaxIncValues(appBoxCornerMIN, appBoxCornerMAX, appBoxCornerINC);
       appBoxFrameLAB = createLabel(indexLining, 12, EnumTextKeys.SETTING_BOX_FRAME());
       appBoxFrameOBJ = new ListPicker(application);
-      addToPanelContent(indexLining, appBoxFrameOBJ, 13);
+      contentMultiple.addToContent(indexLining, appBoxFrameOBJ, 13);
       appBoxFrameOBJ.setNumOfElements(application.getLabelManager().getKeysBoxFrames().length);
       appBoxFrameOBJ.setArrays(application.getLabelManager().getKeysBoxFrames()
           , application.getLabelManager().getKeysBoxFrames());
@@ -764,42 +811,42 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createColoringElements():void
     {
-      application.trace("<" + this + " PanelSettings createColoringElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createColoringElements> called.", 1);
       if (indexColoring < 0)
       {
-        application.trace("<" + this + " PanelSettings createColoringElements> the colors are switched off.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createColoringElements> the colors are switched off.", 0);
         return;
       }
       createBackLink(indexColoring);
       displayingStyleLAB = createLabel(indexColoring, 2, EnumTextKeys.SETTING_DISPLAYING_STYLE());
       displayingStyleOBJ = new ListPicker(application);
-      addToPanelContent(indexColoring, displayingStyleOBJ, 3);
+      contentMultiple.addToContent(indexColoring, displayingStyleOBJ, 3);
       displayingStyleOBJ.setNumOfElements(listPickerCNT);
       updateDisplayingStyles();
       appBackgroundColorsLAB = createLabel(indexColoring, 4, EnumTextKeys.SETTING_BACKGROUND_COLORS());
       // the three color pickers share one cell, so they stand next to each other
       appBackgroundColorBrightOBJ = new ColorPicker(application);
-      addToPanelContent(indexColoring, appBackgroundColorBrightOBJ, 5);
+      contentMultiple.addToContent(indexColoring, appBackgroundColorBrightOBJ, 5);
       appBackgroundColorMidOBJ = new ColorPicker(application);
-      addToPanelContent(indexColoring, appBackgroundColorMidOBJ, 5);
+      contentMultiple.addToContent(indexColoring, appBackgroundColorMidOBJ, 5);
       appBackgroundColorDarkOBJ = new ColorPicker(application);
-      addToPanelContent(indexColoring, appBackgroundColorDarkOBJ, 5);
+      contentMultiple.addToContent(indexColoring, appBackgroundColorDarkOBJ, 5);
       appBackgroundColorAlphaLAB = createLabel(indexColoring, 6, EnumTextKeys.SETTING_BACKGROUND_COLOR_ALPHA());
       appBackgroundColorAlphaOBJ = new Potmeter(application);
-      addToPanelContent(indexColoring, appBackgroundColorAlphaOBJ, 7);
+      contentMultiple.addToContent(indexColoring, appBackgroundColorAlphaOBJ, 7);
       appBackgroundColorAlphaOBJ.setMinMaxIncValues(appBackgroundColorAlphaMIN, appBackgroundColorAlphaMAX, appBackgroundColorAlphaINC);
       appBackgroundColorRandLAB = createLabel(indexColoring, 8, EnumTextKeys.SETTING_BACKGROUND_COLOR_RANDOMNESS());
       appBackgroundColorRandOBJ = new Switcher(application);
-      addToPanelContent(indexColoring, appBackgroundColorRandOBJ, 9);
+      contentMultiple.addToContent(indexColoring, appBackgroundColorRandOBJ, 9);
       appBackgroundColorRandOBJ.setLabels(EnumTextKeys.SETTING_BACKGROUND_COLOR_RANDOM()
           , EnumTextKeys.SETTING_BACKGROUND_COLOR_NORMAL());
       appBackgroundColorToFontLAB = createLabel(indexColoring, 10, EnumTextKeys.SETTING_BACKGROUND_COLOR_TO_FONT());
       appBackgroundColorToFontOBJ = new Switcher(application);
-      addToPanelContent(indexColoring, appBackgroundColorToFontOBJ, 11);
+      contentMultiple.addToContent(indexColoring, appBackgroundColorToFontOBJ, 11);
       appBackgroundColorToFontOBJ.setLabels(EnumTextKeys.SETTING_FONT_COLOR_CHANGE()
           , EnumTextKeys.SETTING_FONT_COLOR_REMAIN());
       appBackgroundColorGetNewSchema = new ButtonLink(application);
-      addToPanelContent(indexColoring, appBackgroundColorGetNewSchema, 12);
+      contentMultiple.addToContent(indexColoring, appBackgroundColorGetNewSchema, 12);
       appBackgroundColorGetNewSchema.setLabel(EnumTextKeys.SETTING_GET_NEW_BACKGROUND_COLORSCHEMA());
     }
     /**
@@ -812,33 +859,33 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createImagingElements():void
     {
-      application.trace("<" + this + " PanelSettings createImagingElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createImagingElements> called.", 1);
       if (indexImaging < 0)
       {
-        application.trace("<" + this + " PanelSettings createImagingElements> the background image is switched off.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createImagingElements> the background image is switched off.", 0);
         return;
       }
       createBackLink(indexImaging);
       appBackgroundImageVAL = new TextLabel(application);
-      addToPanelContent(indexImaging, appBackgroundImageVAL, 2);
+      contentMultiple.addToContent(indexImaging, appBackgroundImageVAL, 2);
       appBackgroundImageVAL.setType(EnumTextTypes.TEXT_TYPE_MID());
       appBackgroundAlignLAB = createLabel(indexImaging, 6, EnumTextKeys.SETTING_BACKGROUND_ALIGN());
       appBackgroundAlignOBJ = new ListPicker(application);
-      addToPanelContent(indexImaging, appBackgroundAlignOBJ, 7);
+      contentMultiple.addToContent(indexImaging, appBackgroundAlignOBJ, 7);
       appBackgroundAlignOBJ.setNumOfElements(listPickerCNT);
       appBackgroundAlignOBJ.setArrays(application.getLabelManager().getKeysBgImageAligns()
           , application.getLabelManager().getKeysBgImageAligns());
       appBackgroundAlphaLAB = createLabel(indexImaging, 8, EnumTextKeys.SETTING_BACKGROUND_ALPHA());
       appBackgroundAlphaOBJ = new Potmeter(application);
-      addToPanelContent(indexImaging, appBackgroundAlphaOBJ, 9);
+      contentMultiple.addToContent(indexImaging, appBackgroundAlphaOBJ, 9);
       appBackgroundAlphaOBJ.setMinMaxIncValues(appBackgroundAlphaMIN, appBackgroundAlphaMAX, appBackgroundAlphaINC);
       appBackgroundBlurLAB = createLabel(indexImaging, 10, EnumTextKeys.SETTING_BACKGROUND_BLUR());
       appBackgroundBlurOBJ = new Potmeter(application);
-      addToPanelContent(indexImaging, appBackgroundBlurOBJ, 11);
+      contentMultiple.addToContent(indexImaging, appBackgroundBlurOBJ, 11);
       appBackgroundBlurOBJ.setMinMaxIncValues(appBackgroundBlurMIN, appBackgroundBlurMAX, appBackgroundBlurINC);
       appBackgroundLiveLAB = createLabel(indexImaging, 12, EnumTextKeys.SETTING_BACKGROUND_MOVEMENT());
       appBackgroundLiveOBJ = new Switcher(application);
-      addToPanelContent(indexImaging, appBackgroundLiveOBJ, 13);
+      contentMultiple.addToContent(indexImaging, appBackgroundLiveOBJ, 13);
       appBackgroundLiveOBJ.setLabels(EnumTextKeys.SETTING_BACKGROUND_LIVE(), EnumTextKeys.SETTING_BACKGROUND_FIXED());
     }
     /**
@@ -848,50 +895,50 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createFontingElements():void
     {
-      application.trace("<" + this + " PanelSettings createFontingElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createFontingElements> called.", 1);
       if (indexFonting < 0)
       {
-        application.trace("<" + this + " PanelSettings createFontingElements> the fonts are switched off.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createFontingElements> the fonts are switched off.", 0);
         return;
       }
       createBackLink(indexFonting);
       appFontFaceLAB = createLabel(indexFonting, 2, EnumTextKeys.SETTING_FONT_FACE());
       appFontFaceOBJ = new ListPicker(application);
-      addToPanelContent(indexFonting, appFontFaceOBJ, 3);
+      contentMultiple.addToContent(indexFonting, appFontFaceOBJ, 3);
       appFontFaceOBJ.setNumOfElements(listPickerCNT);
       updateFontFaces();
       appFontSizeLAB = createLabel(indexFonting, 4, EnumTextKeys.SETTING_FONT_SIZE());
       appFontSizeOBJ = new ListPicker(application);
-      addToPanelContent(indexFonting, appFontSizeOBJ, 5);
+      contentMultiple.addToContent(indexFonting, appFontSizeOBJ, 5);
       appFontSizeOBJ.setNumOfElements(listPickerCNT);
       appFontSizeOBJ.setArrays(application.getFontManager().getFontSizes(), application.getFontManager().getFontSizes());
       appFontColorsLAB = createLabel(indexFonting, 6, EnumTextKeys.SETTING_FONT_COLORS());
       // the three color pickers share one cell, so they stand next to each other
       appFontColorBrightOBJ = new ColorPicker(application);
-      addToPanelContent(indexFonting, appFontColorBrightOBJ, 7);
+      contentMultiple.addToContent(indexFonting, appFontColorBrightOBJ, 7);
       appFontColorMidOBJ = new ColorPicker(application);
-      addToPanelContent(indexFonting, appFontColorMidOBJ, 7);
+      contentMultiple.addToContent(indexFonting, appFontColorMidOBJ, 7);
       appFontColorDarkOBJ = new ColorPicker(application);
-      addToPanelContent(indexFonting, appFontColorDarkOBJ, 7);
+      contentMultiple.addToContent(indexFonting, appFontColorDarkOBJ, 7);
       appFontBoldLAB = createLabel(indexFonting, 8, EnumTextKeys.SETTING_FONT_THICKNESS());
       appFontBoldOBJ = new Switcher(application);
-      addToPanelContent(indexFonting, appFontBoldOBJ, 9);
+      contentMultiple.addToContent(indexFonting, appFontBoldOBJ, 9);
       appFontBoldOBJ.setLabels(EnumTextKeys.SETTING_FONT_BOLD(), EnumTextKeys.SETTING_FONT_NORMAL());
       appFontItalicLAB = createLabel(indexFonting, 10, EnumTextKeys.SETTING_FONT_SKEWNESS());
       appFontItalicOBJ = new Switcher(application);
-      addToPanelContent(indexFonting, appFontItalicOBJ, 11);
+      contentMultiple.addToContent(indexFonting, appFontItalicOBJ, 11);
       appFontItalicOBJ.setLabels(EnumTextKeys.SETTING_FONT_ITALIC(), EnumTextKeys.SETTING_FONT_NORMAL());
       appFontColorRandLAB = createLabel(indexFonting, 12, EnumTextKeys.SETTING_FONT_COLOR_RANDOMNESS());
       appFontColorRandOBJ = new Switcher(application);
-      addToPanelContent(indexFonting, appFontColorRandOBJ, 13);
+      contentMultiple.addToContent(indexFonting, appFontColorRandOBJ, 13);
       appFontColorRandOBJ.setLabels(EnumTextKeys.SETTING_FONT_COLOR_RANDOM(), EnumTextKeys.SETTING_FONT_COLOR_NORMAL());
       appFontColorToBackgroundLAB = createLabel(indexFonting, 14, EnumTextKeys.SETTING_FONT_COLOR_TO_BACKGROUND());
       appFontColorToBackgroundOBJ = new Switcher(application);
-      addToPanelContent(indexFonting, appFontColorToBackgroundOBJ, 15);
+      contentMultiple.addToContent(indexFonting, appFontColorToBackgroundOBJ, 15);
       appFontColorToBackgroundOBJ.setLabels(EnumTextKeys.SETTING_BACKGROUND_COLOR_CHANGE()
           , EnumTextKeys.SETTING_BACKGROUND_COLOR_REMAIN());
       appFontColorGetNewSchema = new ButtonLink(application);
-      addToPanelContent(indexFonting, appFontColorGetNewSchema, 16);
+      contentMultiple.addToContent(indexFonting, appFontColorGetNewSchema, 16);
       appFontColorGetNewSchema.setLabel(EnumTextKeys.SETTING_GET_NEW_FONT_COLORSCHEMA());
     }
     /**
@@ -899,22 +946,22 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createAboutElements():void
     {
-      application.trace("<" + this + " PanelSettings createAboutElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createAboutElements> called.", 1);
       applicationNameLAB = new TextLabel(application);
-      addToPanelContent(indexAbout, applicationNameLAB, 0);
+      contentMultiple.addToContent(indexAbout, applicationNameLAB, 0);
       applicationNameLAB.setType(EnumTextTypes.TEXT_TYPE_BRIGHT());
       applicationVersionLAB = new TextLabel(application);
-      addToPanelContent(indexAbout, applicationVersionLAB, 1);
+      contentMultiple.addToContent(indexAbout, applicationVersionLAB, 1);
       applicationVersionLAB.setType(EnumTextTypes.TEXT_TYPE_MID());
       applicationReleaseDateLAB = new TextLabel(application);
-      addToPanelContent(indexAbout, applicationReleaseDateLAB, 2);
+      contentMultiple.addToContent(indexAbout, applicationReleaseDateLAB, 2);
       applicationReleaseDateLAB.setType(EnumTextTypes.TEXT_TYPE_MID());
       refreshAbout();
       const homepages:int = Math.min(homepagesCNT, application.getPropertiesConfig().getApplicationSoftwareHomepageTxt().length);
       for (var i:int = 0; i < homepages; i++)
       {
         const buttonLink:ButtonLink = new ButtonLink(application);
-        addToPanelContent(indexAbout, buttonLink, 5 + i);
+        contentMultiple.addToContent(indexAbout, buttonLink, 5 + i);
         // the links are kept on purpose: a disabled panel must not have a clickable
         // link on it, and the homepages may be refreshed later on as well
         homepageLinksARR.push(buttonLink);
@@ -928,7 +975,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function refreshHomepageLinks():void
     {
-      application.trace("<" + this + " PanelSettings refreshHomepageLinks> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings refreshHomepageLinks> called.", 1);
       if (homepageLinksARR == null)
       {
         return;
@@ -947,77 +994,6 @@ package com.kisscodesystems.KissAs3Fw.app
       }
     }
     /**
-     * Puts one element onto a content of this panel, one whole row below the cell it asks
-     * for. The first row of every content of this panel is taken by the silent
-     * placeholder of it, so the cells of the elements standing on it all begin one row
-     * further, and that shift belongs here and not to every single caller: a content of
-     * this panel is as many cells wide as the elementsFix of it tells, so one row of it
-     * is that many cells.
-     * @param index the index of the content the element goes into
-     * @param displayObject the element to be put onto that content
-     * @param cellIndex the cell of that content the element asks for, counted as if the
-     *        placeholder row were not there at all
-     */
-    private function addToPanelContent(index:int, displayObject:DisplayObject, cellIndex:int):void
-    {
-      application.trace("<" + this + " PanelSettings addToPanelContent> called.", 1);
-      application.trace("<" + this + " PanelSettings addToPanelContent> index: " + index, 0);
-      application.trace("<" + this + " PanelSettings addToPanelContent> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " PanelSettings addToPanelContent> cellIndex: " + cellIndex, 0);
-      contentMultiple.addToContent(index, displayObject, cellIndex + getCellsOfOneRow(index));
-    }
-    /**
-     * Returns the number of the cells one row of the content of the given index holds.
-     * @param index the index of the content
-     */
-    private function getCellsOfOneRow(index:int):int
-    {
-      return contentMultiple.getElementsFix(index) + 1;
-    }
-    /**
-     * Builds the silent placeholder of one content of this panel: a fully transparent and
-     * narrow patch standing in the first row of that content, above every element of it.
-     * It is drawn and not left empty on purpose: a sprite with nothing drawn into it takes
-     * no mouse event at all, and taking those is the whole point of this one.
-     * It carries no label, no icon and no handler, so there is nothing on it to be
-     * clicked by accident, and it is the place the content can be dragged by: the
-     * contents of this panel are scrolled sideways, so a drag started on the link of the
-     * back or on the picker of the language is taken away from that element by the
-     * scrolling, and this patch gives that drag a place of its own. It also holds the
-     * first row of the content for itself, so neither of those two elements stands at the
-     * very top edge any more.
-     * @param index the index of the content the placeholder goes into
-     */
-    private function createPlaceholder(index:int):void
-    {
-      application.trace("<" + this + " PanelSettings createPlaceholder> called.", 1);
-      application.trace("<" + this + " PanelSettings createPlaceholder> index: " + index, 0);
-      const placeholder:BaseSprite = new BaseSprite(application);
-      // the raw cell zero is asked for here and not the shifted one: this is the very
-      // element the shift of every other one is made for
-      contentMultiple.addToContent(index, placeholder, 0);
-      placeholdersARR.push(placeholder);
-    }
-    /**
-     * Gives every silent placeholder of this panel the height of one row of text, and
-     * draws the transparent surface of it in that size: that surface is what takes the
-     * presses of a drag. The width of them is a narrow constant, only the height matters.
-     */
-    private function resizePlaceholders():void
-    {
-      application.trace("<" + this + " PanelSettings resizePlaceholders> called.", 1);
-      const dh:int = Math.max(1, application.getDynamicsConfig().getTextFieldHeight(EnumTextTypes.TEXT_TYPE_MID()));
-      for (var i:int = 0; i < placeholdersARR.length; i++)
-      {
-        const placeholder:BaseSprite = BaseSprite(placeholdersARR[i]);
-        placeholder.setDwh(placeholderDW, dh);
-        placeholder.graphics.clear();
-        placeholder.graphics.beginFill(0, 0);
-        placeholder.graphics.drawRect(0, 0, placeholderDW, dh);
-        placeholder.graphics.endFill();
-      }
-    }
-    /**
      * Builds one label of this panel. Every one of them names the setting standing next
      * to it, so it is aligned to the middle of its own row: a row of a taller element,
      * of the three color pickers for one, would leave it hanging at the top of that row.
@@ -1027,12 +1003,12 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createLabel(index:int, cellIndex:int, textKey:String):TextLabel
     {
-      application.trace("<" + this + " PanelSettings createLabel> called.", 1);
-      application.trace("<" + this + " PanelSettings createLabel> index: " + index, 0);
-      application.trace("<" + this + " PanelSettings createLabel> cellIndex: " + cellIndex, 0);
-      application.trace("<" + this + " PanelSettings createLabel> textKey: " + textKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createLabel> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createLabel> cellIndex: " + cellIndex, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createLabel> textKey: " + textKey, 0);
       const textLabel:TextLabel = new TextLabel(application);
-      addToPanelContent(index, textLabel, cellIndex);
+      contentMultiple.addToContent(index, textLabel, cellIndex);
       textLabel.setLabel(textKey);
       contentMultiple.setElementAlignVertical(index, textLabel, EnumAligns.ALIGN_MIDDLE());
       return textLabel;
@@ -1045,12 +1021,12 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createLink(index:int, cellIndex:int, textKey:String):ButtonLink
     {
-      application.trace("<" + this + " PanelSettings createLink> called.", 1);
-      application.trace("<" + this + " PanelSettings createLink> index: " + index, 0);
-      application.trace("<" + this + " PanelSettings createLink> cellIndex: " + cellIndex, 0);
-      application.trace("<" + this + " PanelSettings createLink> textKey: " + textKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createLink> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createLink> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createLink> cellIndex: " + cellIndex, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createLink> textKey: " + textKey, 0);
       const buttonLink:ButtonLink = new ButtonLink(application);
-      addToPanelContent(index, buttonLink, cellIndex);
+      contentMultiple.addToContent(index, buttonLink, cellIndex);
       buttonLink.setLabel(textKey);
       return buttonLink;
     }
@@ -1063,8 +1039,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createBackLink(index:int):void
     {
-      application.trace("<" + this + " PanelSettings createBackLink> called.", 1);
-      application.trace("<" + this + " PanelSettings createBackLink> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings createBackLink> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings createBackLink> index: " + index, 0);
       backLinksARR.push(createLink(index, 0, EnumTextKeys.SETTINGS_PANEL_BACK()));
     }
     /**
@@ -1072,7 +1048,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function displayEveryCurrentValue():void
     {
-      application.trace("<" + this + " PanelSettings displayEveryCurrentValue> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings displayEveryCurrentValue> called.", 1);
       displayingStyleChangedOutside(null);
       orientationChangedOutside(null);
       widgetModeChangedOutside(null);
@@ -1111,7 +1087,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function addListenersToElements():void
     {
-      application.trace("<" + this + " PanelSettings addListenersToElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings addListenersToElements> called.", 1);
       if (numOfWidgetcontainersOBJ != null)
       {
         numOfWidgetcontainersOBJ.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CHANGED(), numOfWidgetcontainersOBJChanged);
@@ -1216,10 +1192,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function addListenersToColorPicker(colorPicker:ColorPicker, changedListener:Function, sizesChangedListener:Function):void
     {
-      application.trace("<" + this + " PanelSettings addListenersToColorPicker> called.", 1);
-      application.trace("<" + this + " PanelSettings addListenersToColorPicker> colorPicker: " + colorPicker, 0);
-      application.trace("<" + this + " PanelSettings addListenersToColorPicker> changedListener: " + changedListener, 0);
-      application.trace("<" + this + " PanelSettings addListenersToColorPicker> sizesChangedListener: " + sizesChangedListener, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings addListenersToColorPicker> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings addListenersToColorPicker> colorPicker: " + colorPicker, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings addListenersToColorPicker> changedListener: " + changedListener, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings addListenersToColorPicker> sizesChangedListener: " + sizesChangedListener, 0);
       colorPicker.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CHANGED(), changedListener);
       colorPicker.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_COLOR_STEAL_FROM_STAGE_START(), colorStealStart);
       colorPicker.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_COLOR_STEAL_FROM_STAGE_STOP(), colorStealStop);
@@ -1231,7 +1207,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function addListenersToApplication():void
     {
-      application.trace("<" + this + " PanelSettings addListenersToApplication> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings addListenersToApplication> called.", 1);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_ORIENTATION_CHANGED(), orientationChangedOutside);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_WIDGET_MODE_CHANGED(), widgetModeChangedOutside);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_SOUND_PLAYING_CHANGED(), soundPlayingChangedOutside);
@@ -1269,7 +1245,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function removeListenersFromApplication():void
     {
-      application.trace("<" + this + " PanelSettings removeListenersFromApplication> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings removeListenersFromApplication> called.", 1);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_ORIENTATION_CHANGED(), orientationChangedOutside);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_WIDGET_MODE_CHANGED(), widgetModeChangedOutside);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_SOUND_PLAYING_CHANGED(), soundPlayingChangedOutside);
@@ -1307,7 +1283,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function setEnabledOnListPickers():void
     {
-      application.trace("<" + this + " PanelSettings setEnabledOnListPickers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setEnabledOnListPickers> called.", 1);
       const listPickers:Array = [numOfWidgetcontainersOBJ, currWidgetcontainerOBJ, appOrientationOBJ
         , appWidgetModeOBJ, appBoxFrameOBJ, displayingStyleOBJ, appBackgroundAlignOBJ, appFontFaceOBJ, appFontSizeOBJ];
       for (var i:int = 0; i < listPickers.length; i++)
@@ -1324,7 +1300,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function setEnabledOnPotmeters():void
     {
-      application.trace("<" + this + " PanelSettings setEnabledOnPotmeters> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setEnabledOnPotmeters> called.", 1);
       const potmeters:Array = [appSoundVolumeOBJ, appLineThicknessOBJ, appMarginOBJ, appPaddingOBJ, appRadiusOBJ
         , appBoxCornerOBJ, appBackgroundColorAlphaOBJ, appBackgroundAlphaOBJ, appBackgroundBlurOBJ];
       for (var i:int = 0; i < potmeters.length; i++)
@@ -1341,7 +1317,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function setEnabledOnSwitchers():void
     {
-      application.trace("<" + this + " PanelSettings setEnabledOnSwitchers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setEnabledOnSwitchers> called.", 1);
       const switchers:Array = [appSoundPlayingOBJ, appBackgroundColorRandOBJ, appBackgroundColorToFontOBJ
         , appBackgroundLiveOBJ, appFontColorRandOBJ, appFontColorToBackgroundOBJ, appFontBoldOBJ, appFontItalicOBJ];
       for (var i:int = 0; i < switchers.length; i++)
@@ -1358,7 +1334,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function setEnabledOnColorPickers():void
     {
-      application.trace("<" + this + " PanelSettings setEnabledOnColorPickers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setEnabledOnColorPickers> called.", 1);
       const colorPickers:Array = [appBackgroundColorDarkOBJ, appBackgroundColorMidOBJ, appBackgroundColorBrightOBJ
         , appFontColorDarkOBJ, appFontColorMidOBJ, appFontColorBrightOBJ];
       for (var i:int = 0; i < colorPickers.length; i++)
@@ -1377,7 +1353,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function setEnabledOnButtonLinks():void
     {
-      application.trace("<" + this + " PanelSettings setEnabledOnButtonLinks> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setEnabledOnButtonLinks> called.", 1);
       const buttonLinks:Array = [appBackgroundColorGetNewSchema, appFontColorGetNewSchema
         , liningLinkOBJ, coloringLinkOBJ, imagingLinkOBJ, fontingLinkOBJ, defaultAppearanceLinkOBJ
         , resetAppearanceLinkOBJ];
@@ -1410,7 +1386,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function setArraysCurrWidgetcontainerOBJ():void
     {
-      application.trace("<" + this + " PanelSettings setArraysCurrWidgetcontainerOBJ> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings setArraysCurrWidgetcontainerOBJ> called.", 1);
       if (currWidgetcontainerOBJ == null)
       {
         return;
@@ -1430,7 +1406,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function getNumOfWidgetcontainers():int
     {
-      application.trace("<" + this + " PanelSettings getNumOfWidgetcontainers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings getNumOfWidgetcontainers> called.", 1);
       var num:int = 1;
       if (numOfWidgetcontainersOBJ != null)
       {
@@ -1441,7 +1417,7 @@ package com.kisscodesystems.KissAs3Fw.app
         num = application.getMiddleground().getWidgets().getNumOfContents();
       }
       num = Math.max(1, num);
-      application.trace("<" + this + " PanelSettings getNumOfWidgetcontainers> num: " + num, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings getNumOfWidgetcontainers> num: " + num, 0);
       return num;
     }
     /**
@@ -1451,8 +1427,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function colorStealStart(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings colorStealStart> called.", 1);
-      application.trace("<" + this + " PanelSettings colorStealStart> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings colorStealStart> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings colorStealStart> e: " + e, 0);
       visible = false;
     }
     /**
@@ -1461,8 +1437,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function colorStealStop(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings colorStealStop> called.", 1);
-      application.trace("<" + this + " PanelSettings colorStealStop> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings colorStealStop> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings colorStealStop> e: " + e, 0);
       visible = true;
     }
     /**
@@ -1471,8 +1447,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function getNewRandomFontColorSchema(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings getNewRandomFontColorSchema> called.", 1);
-      application.trace("<" + this + " PanelSettings getNewRandomFontColorSchema> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings getNewRandomFontColorSchema> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings getNewRandomFontColorSchema> e: " + e, 0);
       application.getDynamicsConfig().getNewRandomFontColorSchema();
     }
     /**
@@ -1481,8 +1457,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function getNewRandomBackgroundColorSchema(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings getNewRandomBackgroundColorSchema> called.", 1);
-      application.trace("<" + this + " PanelSettings getNewRandomBackgroundColorSchema> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings getNewRandomBackgroundColorSchema> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings getNewRandomBackgroundColorSchema> e: " + e, 0);
       application.getDynamicsConfig().getNewRandomBackgroundColorSchema();
     }
     /**
@@ -1491,8 +1467,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function liningLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings liningLinkClicked> called.", 1);
-      application.trace("<" + this + " PanelSettings liningLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings liningLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings liningLinkClicked> e: " + e, 0);
       contentMultiple.setActiveIndex(indexLining);
     }
     /**
@@ -1501,8 +1477,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function coloringLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings coloringLinkClicked> called.", 1);
-      application.trace("<" + this + " PanelSettings coloringLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings coloringLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings coloringLinkClicked> e: " + e, 0);
       contentMultiple.setActiveIndex(indexColoring);
     }
     /**
@@ -1511,8 +1487,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function imagingLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings imagingLinkClicked> called.", 1);
-      application.trace("<" + this + " PanelSettings imagingLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings imagingLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings imagingLinkClicked> e: " + e, 0);
       contentMultiple.setActiveIndex(indexImaging);
     }
     /**
@@ -1521,8 +1497,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontingLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontingLinkClicked> called.", 1);
-      application.trace("<" + this + " PanelSettings fontingLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontingLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontingLinkClicked> e: " + e, 0);
       contentMultiple.setActiveIndex(indexFonting);
     }
     /**
@@ -1532,8 +1508,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backLinkClicked> called.", 1);
-      application.trace("<" + this + " PanelSettings backLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backLinkClicked> e: " + e, 0);
       contentMultiple.setActiveIndex(indexAppearance);
     }
     /**
@@ -1546,8 +1522,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function defaultAppearanceLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings defaultAppearanceLinkClicked> called.", 1);
-      application.trace("<" + this + " PanelSettings defaultAppearanceLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings defaultAppearanceLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings defaultAppearanceLinkClicked> e: " + e, 0);
       // taking a style back repaints and repositions every single object of this
       // application, so it is done behind the box telling that it is being done: see the
       // runWithLoading of the application
@@ -1563,8 +1539,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function resetAppearanceLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings resetAppearanceLinkClicked> called.", 1);
-      application.trace("<" + this + " PanelSettings resetAppearanceLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings resetAppearanceLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings resetAppearanceLinkClicked> e: " + e, 0);
       // see the defaultAppearanceLinkClicked above: this one repaints just as much
       application.runWithLoading(application.getDynamicsConfig().resetCurrentDisplayingStyle);
     }
@@ -1574,8 +1550,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function displayingStyleChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings displayingStyleChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings displayingStyleChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings displayingStyleChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings displayingStyleChangedOutside> e: " + e, 0);
       if (displayingStyleOBJ != null)
       {
         const index:int = displayingStyleOBJ.getArrayValues().indexOf(application.getDynamicsConfig().getCurrentDisplayingStyle());
@@ -1591,8 +1567,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function orientationChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings orientationChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings orientationChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings orientationChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings orientationChangedOutside> e: " + e, 0);
       if (appOrientationOBJ != null)
       {
         appOrientationOBJ.setSelectedIndex(application.getLabelManager().getKeysOrientations()
@@ -1605,8 +1581,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function widgetModeChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings widgetModeChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings widgetModeChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings widgetModeChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings widgetModeChangedOutside> e: " + e, 0);
       if (appWidgetModeOBJ != null)
       {
         appWidgetModeOBJ.setSelectedIndex(application.getLabelManager().getKeysWidgetModes()
@@ -1619,8 +1595,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function soundVolumeChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings soundVolumeChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings soundVolumeChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings soundVolumeChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings soundVolumeChangedOutside> e: " + e, 0);
       if (appSoundVolumeOBJ != null)
       {
         appSoundVolumeOBJ.setCurValue(application.getDynamicsConfig().getAppSoundVolume(), false);
@@ -1632,8 +1608,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function soundPlayingChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings soundPlayingChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings soundPlayingChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings soundPlayingChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings soundPlayingChangedOutside> e: " + e, 0);
       if (appSoundPlayingOBJ != null)
       {
         appSoundPlayingOBJ.setOn(application.getDynamicsConfig().getAppSoundPlaying(), false);
@@ -1645,8 +1621,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function lineThicknessChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings lineThicknessChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings lineThicknessChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings lineThicknessChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings lineThicknessChangedOutside> e: " + e, 0);
       if (appLineThicknessOBJ != null)
       {
         appLineThicknessOBJ.setCurValue(application.getDynamicsConfig().getAppLineThickness(), false);
@@ -1658,8 +1634,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function marginChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings marginChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings marginChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings marginChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings marginChangedOutside> e: " + e, 0);
       if (appMarginOBJ != null)
       {
         appMarginOBJ.setCurValue(application.getDynamicsConfig().getAppMargin(), false);
@@ -1671,8 +1647,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function paddingChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings paddingChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings paddingChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings paddingChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings paddingChangedOutside> e: " + e, 0);
       if (appPaddingOBJ != null)
       {
         appPaddingOBJ.setCurValue(application.getDynamicsConfig().getAppPadding(), false);
@@ -1684,8 +1660,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function radiusChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings radiusChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings radiusChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings radiusChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings radiusChangedOutside> e: " + e, 0);
       if (appRadiusOBJ != null)
       {
         appRadiusOBJ.setCurValue(application.getDynamicsConfig().getAppRadius(), false);
@@ -1697,8 +1673,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function boxCornerChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings boxCornerChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings boxCornerChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings boxCornerChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings boxCornerChangedOutside> e: " + e, 0);
       if (appBoxCornerOBJ != null)
       {
         appBoxCornerOBJ.setCurValue(application.getDynamicsConfig().getAppBoxCorner(), false);
@@ -1710,8 +1686,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function boxFrameChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings boxFrameChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings boxFrameChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings boxFrameChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings boxFrameChangedOutside> e: " + e, 0);
       if (appBoxFrameOBJ != null)
       {
         appBoxFrameOBJ.setSelectedIndex(application.getLabelManager().getKeysBoxFrames()
@@ -1724,8 +1700,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundColorDarkChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundColorDarkChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundColorDarkChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundColorDarkChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundColorDarkChangedOutside> e: " + e, 0);
       if (appBackgroundColorDarkOBJ != null)
       {
         appBackgroundColorDarkOBJ.setRGBColor(application.getDynamicsConfig().getAppBackgroundColorDark().toString(16), false);
@@ -1737,8 +1713,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundColorMidChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundColorMidChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundColorMidChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundColorMidChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundColorMidChangedOutside> e: " + e, 0);
       if (appBackgroundColorMidOBJ != null)
       {
         appBackgroundColorMidOBJ.setRGBColor(application.getDynamicsConfig().getAppBackgroundColorMid().toString(16), false);
@@ -1750,8 +1726,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundColorBrightChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundColorBrightChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundColorBrightChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundColorBrightChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundColorBrightChangedOutside> e: " + e, 0);
       if (appBackgroundColorBrightOBJ != null)
       {
         appBackgroundColorBrightOBJ.setRGBColor(application.getDynamicsConfig().getAppBackgroundColorBright().toString(16), false);
@@ -1763,8 +1739,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundFillAlphaChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundFillAlphaChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundFillAlphaChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundFillAlphaChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundFillAlphaChangedOutside> e: " + e, 0);
       if (appBackgroundColorAlphaOBJ != null)
       {
         appBackgroundColorAlphaOBJ.setCurValue(application.getDynamicsConfig().getAppBackgroundColorAlpha(), false);
@@ -1776,8 +1752,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundColorRandChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundColorRandChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundColorRandChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundColorRandChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundColorRandChangedOutside> e: " + e, 0);
       if (appBackgroundColorRandOBJ != null)
       {
         appBackgroundColorRandOBJ.setOn(application.getDynamicsConfig().getAppBackgroundColorRand(), false);
@@ -1789,8 +1765,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundColorToFontChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundColorToFontChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundColorToFontChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundColorToFontChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundColorToFontChangedOutside> e: " + e, 0);
       if (appBackgroundColorToFontOBJ != null)
       {
         appBackgroundColorToFontOBJ.setOn(application.getDynamicsConfig().getAppBackgroundColorToFont(), false);
@@ -1802,8 +1778,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundImageChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundImageChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundImageChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundImageChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundImageChangedOutside> e: " + e, 0);
       if (appBackgroundImageVAL != null)
       {
         // the file name of the image is the one telling anything to the one using this
@@ -1819,8 +1795,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundAlignChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundAlignChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundAlignChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundAlignChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundAlignChangedOutside> e: " + e, 0);
       if (appBackgroundAlignOBJ != null)
       {
         appBackgroundAlignOBJ.setSelectedIndex(application.getLabelManager().getKeysBgImageAligns()
@@ -1833,8 +1809,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundAlphaChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundAlphaChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundAlphaChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundAlphaChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundAlphaChangedOutside> e: " + e, 0);
       if (appBackgroundAlphaOBJ != null)
       {
         appBackgroundAlphaOBJ.setCurValue(application.getDynamicsConfig().getAppBackgroundAlpha(), false);
@@ -1846,8 +1822,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundBlurChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundBlurChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundBlurChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundBlurChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundBlurChangedOutside> e: " + e, 0);
       if (appBackgroundBlurOBJ != null)
       {
         appBackgroundBlurOBJ.setCurValue(application.getDynamicsConfig().getAppBackgroundBlur(), false);
@@ -1859,8 +1835,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundLiveChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings backgroundLiveChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings backgroundLiveChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings backgroundLiveChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings backgroundLiveChangedOutside> e: " + e, 0);
       if (appBackgroundLiveOBJ != null)
       {
         appBackgroundLiveOBJ.setOn(application.getDynamicsConfig().getAppBackgroundLive(), false);
@@ -1872,8 +1848,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontFaceChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontFaceChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontFaceChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontFaceChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontFaceChangedOutside> e: " + e, 0);
       if (appFontFaceOBJ != null)
       {
         appFontFaceOBJ.setSelectedIndex(application.getFontManager().getFontFaces()
@@ -1886,15 +1862,13 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontSizeChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontSizeChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontSizeChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontSizeChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontSizeChangedOutside> e: " + e, 0);
       if (appFontSizeOBJ != null)
       {
         appFontSizeOBJ.setSelectedIndex(application.getFontManager().getFontSizes()
             .indexOf(application.getDynamicsConfig().getAppFontSize()), false);
       }
-      // the placeholders are one row of text tall, so they follow the size of that text
-      resizePlaceholders();
     }
     /**
      * The bright font color has been changed by another object.
@@ -1902,8 +1876,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontColorBrightChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontColorBrightChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontColorBrightChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontColorBrightChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontColorBrightChangedOutside> e: " + e, 0);
       if (appFontColorBrightOBJ != null)
       {
         appFontColorBrightOBJ.setRGBColor(application.getDynamicsConfig().getAppFontColorBright().toString(16), false);
@@ -1915,8 +1889,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontColorMidChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontColorMidChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontColorMidChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontColorMidChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontColorMidChangedOutside> e: " + e, 0);
       if (appFontColorMidOBJ != null)
       {
         appFontColorMidOBJ.setRGBColor(application.getDynamicsConfig().getAppFontColorMid().toString(16), false);
@@ -1928,8 +1902,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontColorDarkChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontColorDarkChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontColorDarkChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontColorDarkChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontColorDarkChangedOutside> e: " + e, 0);
       if (appFontColorDarkOBJ != null)
       {
         appFontColorDarkOBJ.setRGBColor(application.getDynamicsConfig().getAppFontColorDark().toString(16), false);
@@ -1941,8 +1915,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontColorRandChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontColorRandChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontColorRandChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontColorRandChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontColorRandChangedOutside> e: " + e, 0);
       if (appFontColorRandOBJ != null)
       {
         appFontColorRandOBJ.setOn(application.getDynamicsConfig().getAppFontColorRand(), false);
@@ -1954,8 +1928,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontColorToBackgroundChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontColorToBackgroundChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontColorToBackgroundChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontColorToBackgroundChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontColorToBackgroundChangedOutside> e: " + e, 0);
       if (appFontColorToBackgroundOBJ != null)
       {
         appFontColorToBackgroundOBJ.setOn(application.getDynamicsConfig().getAppFontColorToBackground(), false);
@@ -1967,8 +1941,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontBoldChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontBoldChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontBoldChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontBoldChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontBoldChangedOutside> e: " + e, 0);
       if (appFontBoldOBJ != null)
       {
         appFontBoldOBJ.setOn(application.getDynamicsConfig().getAppFontBold(), false);
@@ -1980,8 +1954,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fontItalicChangedOutside(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings fontItalicChangedOutside> called.", 1);
-      application.trace("<" + this + " PanelSettings fontItalicChangedOutside> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings fontItalicChangedOutside> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings fontItalicChangedOutside> e: " + e, 0);
       if (appFontItalicOBJ != null)
       {
         appFontItalicOBJ.setOn(application.getDynamicsConfig().getAppFontItalic(), false);
@@ -1993,8 +1967,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function displayingStyleOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings displayingStyleOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings displayingStyleOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings displayingStyleOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings displayingStyleOBJChanged> e: " + e, 0);
       const displayingStyle:String = getSelectedDisplayingStyleValue();
       if (displayingStyle != "")
       {
@@ -2019,8 +1993,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function numOfWidgetcontainersOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings numOfWidgetcontainersOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings numOfWidgetcontainersOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings numOfWidgetcontainersOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings numOfWidgetcontainersOBJChanged> e: " + e, 0);
       if (numOfWidgetcontainersOBJ == null || application.getMiddleground() == null)
       {
         return;
@@ -2039,13 +2013,13 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function askToReduceWidgetContainers():void
     {
-      application.trace("<" + this + " PanelSettings askToReduceWidgetContainers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings askToReduceWidgetContainers> called.", 1);
       // a question that is still unanswered is closed first: the answers of it would be
       // overwritten below and would stay on the dispatcher of the application forever
       closeReduceWidgetContainers();
       if (application.getForeground() == null)
       {
-        application.trace("<" + this + " PanelSettings askToReduceWidgetContainers> there is no foreground to ask this question on.", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " PanelSettings askToReduceWidgetContainers> there is no foreground to ask this question on.", 6);
         numOfWidgetcontainersOBJ.setSelectedIndex(numOfWidgetcontainersOBJprevIndex, false);
         return;
       }
@@ -2067,8 +2041,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function reduceWidgetContainersConfirmed(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings reduceWidgetContainersConfirmed> called.", 1);
-      application.trace("<" + this + " PanelSettings reduceWidgetContainersConfirmed> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings reduceWidgetContainersConfirmed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings reduceWidgetContainersConfirmed> e: " + e, 0);
       closeReduceWidgetContainers();
       changeMaxWidgetContainers();
       if (application.getMiddleground() != null)
@@ -2084,8 +2058,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function reduceWidgetContainersCancelled(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings reduceWidgetContainersCancelled> called.", 1);
-      application.trace("<" + this + " PanelSettings reduceWidgetContainersCancelled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings reduceWidgetContainersCancelled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings reduceWidgetContainersCancelled> e: " + e, 0);
       closeReduceWidgetContainers();
       // the picked value goes back to the previous one silently, otherwise the handler of
       // that picker would ask this very question again right away
@@ -2106,10 +2080,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function closeReduceWidgetContainers():void
     {
-      application.trace("<" + this + " PanelSettings closeReduceWidgetContainers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings closeReduceWidgetContainers> called.", 1);
       if (reduceUniqueString == "")
       {
-        application.trace("<" + this + " PanelSettings closeReduceWidgetContainers> there is no confirm to be closed.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " PanelSettings closeReduceWidgetContainers> there is no confirm to be closed.", 0);
         return;
       }
       application.getBaseEventDispatcher().removeEventListener(reduceOkType, reduceWidgetContainersConfirmed);
@@ -2128,7 +2102,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function changeMaxWidgetContainers():void
     {
-      application.trace("<" + this + " PanelSettings changeMaxWidgetContainers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings changeMaxWidgetContainers> called.", 1);
       // the picker of the current container and the one of the orientation are optional
       // elements of this panel, so they are handled one by one below: the number of the
       // containers has to be changeable without either one of them
@@ -2165,8 +2139,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function displayOrientationOfWidgetContainer(index:int):void
     {
-      application.trace("<" + this + " PanelSettings displayOrientationOfWidgetContainer> called.", 1);
-      application.trace("<" + this + " PanelSettings displayOrientationOfWidgetContainer> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings displayOrientationOfWidgetContainer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings displayOrientationOfWidgetContainer> index: " + index, 0);
       if (appOrientationOBJ != null && application.getMiddleground() != null)
       {
         appOrientationOBJ.setSelectedIndex(application.getLabelManager().getKeysOrientations()
@@ -2179,8 +2153,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function currWidgetcontainerOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings currWidgetcontainerOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings currWidgetcontainerOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings currWidgetcontainerOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings currWidgetcontainerOBJChanged> e: " + e, 0);
       if (currWidgetcontainerOBJ != null && application.getMiddleground() != null)
       {
         application.getMiddleground().getWidgets().setActiveWidgetContainer(currWidgetcontainerOBJ.getSelectedIndex());
@@ -2193,8 +2167,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appOrientationOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appOrientationOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appOrientationOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appOrientationOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appOrientationOBJChanged> e: " + e, 0);
       const orientation:String = selectedValueOf(appOrientationOBJ);
       if (orientation != "")
       {
@@ -2211,8 +2185,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appWidgetModeOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appWidgetModeOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appWidgetModeOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appWidgetModeOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appWidgetModeOBJChanged> e: " + e, 0);
       const widgetMode:String = selectedValueOf(appWidgetModeOBJ);
       if (widgetMode != "")
       {
@@ -2230,8 +2204,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appSoundVolumeOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appSoundVolumeOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appSoundVolumeOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appSoundVolumeOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appSoundVolumeOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppSoundVolume(int(appSoundVolumeOBJ.getCurValue()));
     }
     /**
@@ -2240,8 +2214,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appSoundPlayingOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appSoundPlayingOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appSoundPlayingOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appSoundPlayingOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appSoundPlayingOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppSoundPlaying(appSoundPlayingOBJ.getOn());
     }
     /**
@@ -2250,8 +2224,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appLineThicknessOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appLineThicknessOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appLineThicknessOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appLineThicknessOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appLineThicknessOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppLineThickness(int(appLineThicknessOBJ.getCurValue()));
       if (application.getMiddleground() != null)
       {
@@ -2264,8 +2238,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appMarginOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appMarginOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appMarginOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appMarginOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appMarginOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppMargin(int(appMarginOBJ.getCurValue()));
     }
     /**
@@ -2274,8 +2248,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appPaddingOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appPaddingOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appPaddingOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appPaddingOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appPaddingOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppPadding(int(appPaddingOBJ.getCurValue()));
     }
     /**
@@ -2284,8 +2258,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appRadiusOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appRadiusOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appRadiusOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appRadiusOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appRadiusOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppRadius(int(appRadiusOBJ.getCurValue()));
     }
     /**
@@ -2294,8 +2268,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBoxCornerOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBoxCornerOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBoxCornerOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBoxCornerOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBoxCornerOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBoxCorner(int(appBoxCornerOBJ.getCurValue()));
     }
     /**
@@ -2304,8 +2278,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBoxFrameOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBoxFrameOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBoxFrameOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBoxFrameOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBoxFrameOBJchanged> e: " + e, 0);
       const boxFrame:String = selectedValueOf(appBoxFrameOBJ);
       if (boxFrame != "")
       {
@@ -2318,8 +2292,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundColorDarkOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundColorDarkOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundColorDarkOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundColorDarkOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundColorDarkOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundColorDark(colorToNumber(appBackgroundColorDarkOBJ.getRGBColor()));
     }
     /**
@@ -2328,8 +2302,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundColorMidOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundColorMidOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundColorMidOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundColorMidOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundColorMidOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundColorMid(colorToNumber(appBackgroundColorMidOBJ.getRGBColor()));
     }
     /**
@@ -2338,8 +2312,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundColorBrightOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundColorBrightOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundColorBrightOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundColorBrightOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundColorBrightOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundColorBright(colorToNumber(appBackgroundColorBrightOBJ.getRGBColor()));
     }
     /**
@@ -2348,8 +2322,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundColorAlphaOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundColorAlphaOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundColorAlphaOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundColorAlphaOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundColorAlphaOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundColorAlpha(appBackgroundColorAlphaOBJ.getCurValue());
     }
     /**
@@ -2358,8 +2332,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundColorRandOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundColorRandOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundColorRandOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundColorRandOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundColorRandOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundColorRand(appBackgroundColorRandOBJ.getOn());
     }
     /**
@@ -2368,8 +2342,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundColorToFontOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundColorToFontOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundColorToFontOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundColorToFontOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundColorToFontOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundColorToFont(appBackgroundColorToFontOBJ.getOn());
     }
     /**
@@ -2378,8 +2352,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundAlignOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundAlignOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundAlignOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundAlignOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundAlignOBJChanged> e: " + e, 0);
       const backgroundAlign:String = selectedValueOf(appBackgroundAlignOBJ);
       if (backgroundAlign != "")
       {
@@ -2392,8 +2366,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundAlphaOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundAlphaOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundAlphaOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundAlphaOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundAlphaOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundAlpha(appBackgroundAlphaOBJ.getCurValue());
     }
     /**
@@ -2402,8 +2376,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundBlurOBJchanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundBlurOBJchanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundBlurOBJchanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundBlurOBJchanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundBlurOBJchanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundBlur(int(appBackgroundBlurOBJ.getCurValue()));
     }
     /**
@@ -2412,8 +2386,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundLiveOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundLiveOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundLiveOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundLiveOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundLiveOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppBackgroundLive(appBackgroundLiveOBJ.getOn());
     }
     /**
@@ -2422,8 +2396,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontFaceOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontFaceOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontFaceOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontFaceOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontFaceOBJChanged> e: " + e, 0);
       const fontFace:String = selectedValueOf(appFontFaceOBJ);
       if (fontFace != "")
       {
@@ -2436,8 +2410,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontSizeOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontSizeOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontSizeOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontSizeOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontSizeOBJChanged> e: " + e, 0);
       const fontSize:String = selectedValueOf(appFontSizeOBJ);
       if (fontSize != "")
       {
@@ -2450,8 +2424,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontColorBrightOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontColorBrightOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontColorBrightOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontColorBrightOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontColorBrightOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppFontColorBright(colorToNumber(appFontColorBrightOBJ.getRGBColor()));
     }
     /**
@@ -2460,8 +2434,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontColorMidOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontColorMidOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontColorMidOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontColorMidOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontColorMidOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppFontColorMid(colorToNumber(appFontColorMidOBJ.getRGBColor()));
     }
     /**
@@ -2470,8 +2444,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontColorDarkOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontColorDarkOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontColorDarkOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontColorDarkOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontColorDarkOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppFontColorDark(colorToNumber(appFontColorDarkOBJ.getRGBColor()));
     }
     /**
@@ -2480,8 +2454,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontColorRandOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontColorRandOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontColorRandOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontColorRandOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontColorRandOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppFontColorRand(appFontColorRandOBJ.getOn());
     }
     /**
@@ -2490,8 +2464,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontColorToBackgroundOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontColorToBackgroundOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontColorToBackgroundOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontColorToBackgroundOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontColorToBackgroundOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppFontColorToBackground(appFontColorToBackgroundOBJ.getOn());
     }
     /**
@@ -2500,8 +2474,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontBoldOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontBoldOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontBoldOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontBoldOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontBoldOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppFontBold(appFontBoldOBJ.getOn());
     }
     /**
@@ -2510,8 +2484,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontItalicOBJChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontItalicOBJChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontItalicOBJChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontItalicOBJChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontItalicOBJChanged> e: " + e, 0);
       application.getDynamicsConfig().setAppFontItalic(appFontItalicOBJ.getOn());
     }
     /**
@@ -2523,10 +2497,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function selectedValueOf(listPicker:ListPicker):String
     {
-      application.trace("<" + this + " PanelSettings selectedValueOf> called.", 1);
-      application.trace("<" + this + " PanelSettings selectedValueOf> listPicker: " + listPicker, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings selectedValueOf> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings selectedValueOf> listPicker: " + listPicker, 0);
       const value:String = listPicker != null ? listPicker.getSelectedValue() : "";
-      application.trace("<" + this + " PanelSettings selectedValueOf> value: " + value, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings selectedValueOf> value: " + value, 0);
       return value;
     }
     /**
@@ -2535,10 +2509,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function colorToNumber(rgbColor:String):Number
     {
-      application.trace("<" + this + " PanelSettings colorToNumber> called.", 1);
-      application.trace("<" + this + " PanelSettings colorToNumber> rgbColor: " + rgbColor, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings colorToNumber> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings colorToNumber> rgbColor: " + rgbColor, 0);
       const color:Number = Number(application.getComponentsConfig().getColorHexToNumberString() + rgbColor);
-      application.trace("<" + this + " PanelSettings colorToNumber> color: " + color, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings colorToNumber> color: " + color, 0);
       return color;
     }
     /**
@@ -2549,7 +2523,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function resizeListPickers():void
     {
-      application.trace("<" + this + " PanelSettings resizeListPickers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings resizeListPickers> called.", 1);
       const soundDw:int = appSoundPlayingOBJ != null ? appSoundPlayingOBJ.getDw() : 0;
       const dw:int = soundDw > 0 ? soundDw : getDw() * listPickerFAC;
       const listPickers:Array = [langCodeOBJ, numOfWidgetcontainersOBJ, currWidgetcontainerOBJ
@@ -2570,8 +2544,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundAlignLABResized(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundAlignLABResized> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundAlignLABResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundAlignLABResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundAlignLABResized> e: " + e, 0);
       if (appBackgroundAlignOBJ != null && appBackgroundAlignLAB != null)
       {
         appBackgroundAlignOBJ.setDw(appBackgroundAlignLAB.getDw());
@@ -2585,8 +2559,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appFontColorsOBJSizesChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appFontColorsOBJSizesChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appFontColorsOBJSizesChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appFontColorsOBJSizesChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appFontColorsOBJSizesChanged> e: " + e, 0);
       if (appFontFaceOBJ != null)
       {
         appFontFaceOBJ.setDw(appFontColorBrightOBJ != null && appFontColorDarkOBJ != null
@@ -2606,8 +2580,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appBackgroundColorsOBJSizesChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appBackgroundColorsOBJSizesChanged> called.", 1);
-      application.trace("<" + this + " PanelSettings appBackgroundColorsOBJSizesChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appBackgroundColorsOBJSizesChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appBackgroundColorsOBJSizesChanged> e: " + e, 0);
       if (displayingStyleOBJ != null)
       {
         displayingStyleOBJ.setDw(appBackgroundColorBrightOBJ != null && appBackgroundColorDarkOBJ != null
@@ -2622,8 +2596,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appSoundPlayingOBJresized(e:Event):void
     {
-      application.trace("<" + this + " PanelSettings appSoundPlayingOBJresized> called.", 1);
-      application.trace("<" + this + " PanelSettings appSoundPlayingOBJresized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings appSoundPlayingOBJresized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings appSoundPlayingOBJresized> e: " + e, 0);
       resizeListPickers();
     }
     /**
@@ -2631,22 +2605,21 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " PanelSettings destroy> called.", 1);
-      application.trace("<" + this + " PanelSettings destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelSettings destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
       removeListenersFromApplication();
       // an unanswered confirm would leave both of its answers on the dispatcher of the
       // application, and those answers work with the elements freed up below
       closeReduceWidgetContainers();
-      application.trace("<" + this + " PanelSettings destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       numOfWidgetcontainersARR.splice(0);
       currWidgetcontainerARR.splice(0);
       homepageLinksARR.splice(0);
       backLinksARR.splice(0);
-      placeholdersARR.splice(0);
-      application.trace("<" + this + " PanelSettings destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " PanelSettings destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelSettings destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       indexSettings = -1;
       indexAppearance = -1;
@@ -2736,7 +2709,8 @@ package com.kisscodesystems.KissAs3Fw.app
       defaultAppearanceLinkOBJ = null;
       resetAppearanceLinkOBJ = null;
       backLinksARR = null;
-      placeholdersARR = null;
+      mainElementsARR = null;
+      indexMain = -1;
     }
   }
 }

@@ -46,8 +46,8 @@ package com.kisscodesystems.KissAs3Fw.app
     public function Widgets(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Widgets> called.", 1);
-      application.trace("<" + this + " Widgets> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets> applicationRef: " + applicationRef, 0);
       widgetsArray = new Array();
       widgetWidths = new Array();
       widgetHeights = new Array();
@@ -59,14 +59,14 @@ package com.kisscodesystems.KissAs3Fw.app
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), marginChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_ORIENTATION_CHANGED(), widgetsOrientationChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_WIDGET_MODE_CHANGED(), widgetModeChanged);
-      application.trace("<" + this + " Widgets> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets> constructed.", 1);
     }
     /**
      * Creates a new widget container and makes it the active one.
      */
     public function addWidgetContainer():int
     {
-      application.trace("<" + this + " Widgets addWidgetContainer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets addWidgetContainer> called.", 1);
       const containerId:int = contentMultiple.addContent("" + contentMultiple.getNumOfContents());
       widgetsArray[containerId] = new Array();
       orientationsArray[containerId] = application.getDynamicsConfig().getAppOrientation();
@@ -78,7 +78,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function removeWidgetContainer():void
     {
-      application.trace("<" + this + " Widgets removeWidgetContainer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets removeWidgetContainer> called.", 1);
       const containerId:int = contentMultiple.getNumOfContents() - 1;
       if (containerId > 0)
       {
@@ -96,8 +96,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setActiveWidgetContainer(index:int):void
     {
-      application.trace("<" + this + " Widgets setActiveWidgetContainer> called.", 1);
-      application.trace("<" + this + " Widgets setActiveWidgetContainer> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets setActiveWidgetContainer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets setActiveWidgetContainer> index: " + index, 0);
       if (index >= 0 && index < orientationsArray.length)
       {
         if (contentMultiple.getActiveIndex() != index)
@@ -113,7 +113,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getActualWidget():Widget
     {
-      application.trace("<" + this + " Widgets getActualWidget> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getActualWidget> called.", 1);
       const index:int = contentMultiple.getActiveIndex();
       return index >= 0 && index < actualWidgets.length ? actualWidgets[index] as Widget : null;
     }
@@ -137,7 +137,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getNumOfAllWidgets():int
     {
-      application.trace("<" + this + " Widgets getNumOfAllWidgets> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getNumOfAllWidgets> called.", 1);
       var num:int = 0;
       for (var i:int = 0; i < widgetsArray.length; i++)
       {
@@ -151,8 +151,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getWidgetById(id:int):Widget
     {
-      application.trace("<" + this + " Widgets getWidgetById> called.", 1);
-      application.trace("<" + this + " Widgets getWidgetById> id: " + id, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getWidgetById> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets getWidgetById> id: " + id, 0);
       var widget:Widget = null;
       all: for (var i:int = 0; i < widgetsArray.length; i++)
       {
@@ -173,8 +173,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getWidgetByHeader(header:String):Widget
     {
-      application.trace("<" + this + " Widgets getWidgetByHeader> called.", 1);
-      application.trace("<" + this + " Widgets getWidgetByHeader> header: " + header, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getWidgetByHeader> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets getWidgetByHeader> header: " + header, 0);
       var widget:Widget = null;
       all: for (var i:int = 0; i < widgetsArray.length; i++)
       {
@@ -195,8 +195,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getWidgetByValue(val:String):Widget
     {
-      application.trace("<" + this + " Widgets getWidgetByValue> called.", 1);
-      application.trace("<" + this + " Widgets getWidgetByValue> val: " + val, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getWidgetByValue> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets getWidgetByValue> val: " + val, 0);
       var widget:Widget = null;
       all: for (var i:int = 0; i < widgetsArray.length; i++)
       {
@@ -212,7 +212,7 @@ package com.kisscodesystems.KissAs3Fw.app
           }
           catch (e:*)
           {
-            application.trace("<" + this + " Widgets getWidgetByValue> the value of the widget could not be read: " + e, 7);
+            if (application.isTraced(7)) application.trace("<" + this + " Widgets getWidgetByValue> the value of the widget could not be read: " + e, 7);
             continue;
           }
         }
@@ -224,7 +224,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getWidgetHeaders():Array
     {
-      application.trace("<" + this + " Widgets getWidgetHeaders> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getWidgetHeaders> called.", 1);
       const headers:Array = new Array();
       for (var i:int = 0; i < widgetsArray.length; i++)
       {
@@ -240,7 +240,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getWidgetIds():Array
     {
-      application.trace("<" + this + " Widgets getWidgetIds> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getWidgetIds> called.", 1);
       const ids:Array = new Array();
       for (var i:int = 0; i < widgetsArray.length; i++)
       {
@@ -258,9 +258,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function addWidget(contentId:int, widget:Widget):void
     {
-      application.trace("<" + this + " Widgets addWidget> called.", 1);
-      application.trace("<" + this + " Widgets addWidget> contentId: " + contentId, 0);
-      application.trace("<" + this + " Widgets addWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets addWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets addWidget> contentId: " + contentId, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets addWidget> widget: " + widget, 0);
       if (widget != null)
       {
         widget.setContentId(contentId);
@@ -302,8 +302,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function closeWidget(widget:Widget):void
     {
-      application.trace("<" + this + " Widgets closeWidget> called.", 1);
-      application.trace("<" + this + " Widgets closeWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets closeWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets closeWidget> widget: " + widget, 0);
       if (widget != null)
       {
         if (widget.onClose())
@@ -353,11 +353,11 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function moveWidgetFromContent(fromContentId:int, toContentId:int, widget:Widget, repositionRequired:Boolean):void
     {
-      application.trace("<" + this + " Widgets moveWidgetFromContent> called.", 1);
-      application.trace("<" + this + " Widgets moveWidgetFromContent> fromContentId: " + fromContentId, 0);
-      application.trace("<" + this + " Widgets moveWidgetFromContent> toContentId: " + toContentId, 0);
-      application.trace("<" + this + " Widgets moveWidgetFromContent> widget: " + widget, 0);
-      application.trace("<" + this + " Widgets moveWidgetFromContent> repositionRequired: " + repositionRequired, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets moveWidgetFromContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets moveWidgetFromContent> fromContentId: " + fromContentId, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets moveWidgetFromContent> toContentId: " + toContentId, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets moveWidgetFromContent> widget: " + widget, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets moveWidgetFromContent> repositionRequired: " + repositionRequired, 0);
       const indexOnFrom:int = widgetsArray[fromContentId].indexOf(widget);
       const countOnFrom:int = widgetsArray[fromContentId].length;
       widgetsArray[fromContentId].splice(indexOnFrom, 1);
@@ -396,7 +396,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function goToTheActualWidget():void
     {
-      application.trace("<" + this + " Widgets goToTheActualWidget> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets goToTheActualWidget> called.", 1);
       goToTheWidget(actualWidgets[contentMultiple.getActiveIndex()]);
     }
     /**
@@ -405,8 +405,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function goToTheWidget(widget:Widget):void
     {
-      application.trace("<" + this + " Widgets goToTheWidget> called.", 1);
-      application.trace("<" + this + " Widgets goToTheWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets goToTheWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets goToTheWidget> widget: " + widget, 0);
       if (widget != null)
       {
         const widgetsMargin:int = application.getComponentsConfig().getWidgetsMargin();
@@ -445,8 +445,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function goToPrevWidget(widget:Widget):void
     {
-      application.trace("<" + this + " Widgets goToPrevWidget> called.", 1);
-      application.trace("<" + this + " Widgets goToPrevWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets goToPrevWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets goToPrevWidget> widget: " + widget, 0);
       const contentId:int = widget.getContentId();
       for (var i:int = 0; i < widgetsArray[contentId].length; i++)
       {
@@ -466,8 +466,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function goToNextWidget(widget:Widget):void
     {
-      application.trace("<" + this + " Widgets goToNextWidget> called.", 1);
-      application.trace("<" + this + " Widgets goToNextWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets goToNextWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets goToNextWidget> widget: " + widget, 0);
       const contentId:int = widget.getContentId();
       for (var i:int = 0; i < widgetsArray[contentId].length; i++)
       {
@@ -486,7 +486,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function changeButtonMoveVisibleOnAllWidgets():void
     {
-      application.trace("<" + this + " Widgets changeButtonMoveVisibleOnAllWidgets> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets changeButtonMoveVisibleOnAllWidgets> called.", 1);
       const visible:Boolean = getNumOfContents() != 1;
       for (var i:int = 0; i < widgetsArray.length; i++)
       {
@@ -504,10 +504,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function saveWidgetSizes(widget:Widget, width:int, height:int):void
     {
-      application.trace("<" + this + " Widgets saveWidgetSizes> called.", 1);
-      application.trace("<" + this + " Widgets saveWidgetSizes> widget: " + widget, 0);
-      application.trace("<" + this + " Widgets saveWidgetSizes> width: " + width, 0);
-      application.trace("<" + this + " Widgets saveWidgetSizes> height: " + height, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets saveWidgetSizes> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets saveWidgetSizes> widget: " + widget, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets saveWidgetSizes> width: " + width, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets saveWidgetSizes> height: " + height, 0);
       if (widget != null)
       {
         widgetWidths[widget] = width;
@@ -520,8 +520,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getWidgetSavedWidth(widget:Widget):int
     {
-      application.trace("<" + this + " Widgets getWidgetSavedWidth> called.", 1);
-      application.trace("<" + this + " Widgets getWidgetSavedWidth> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getWidgetSavedWidth> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets getWidgetSavedWidth> widget: " + widget, 0);
       if (widget != null)
       {
         return widgetWidths[widget];
@@ -534,8 +534,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getWidgetSavedHeight(widget:Widget):int
     {
-      application.trace("<" + this + " Widgets getWidgetSavedHeight> called.", 1);
-      application.trace("<" + this + " Widgets getWidgetSavedHeight> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets getWidgetSavedHeight> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets getWidgetSavedHeight> widget: " + widget, 0);
       if (widget != null)
       {
         return widgetHeights[widget];
@@ -547,7 +547,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function widgetsRePosSize():void
     {
-      application.trace("<" + this + " Widgets widgetsRePosSize> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets widgetsRePosSize> called.", 1);
       const appMargin:int = application.getDynamicsConfig().getAppMargin();
       if (application.getMiddleground() != null)
       {
@@ -565,8 +565,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Widgets setDw> called.", 1);
-      application.trace("<" + this + " Widgets setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets setDw> newdw: " + newdw, 0);
     }
     /**
      * The height of this widget layer is driven by the application, so this call does nothing.
@@ -574,8 +574,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Widgets setDh> called.", 1);
-      application.trace("<" + this + " Widgets setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets setDh> newdh: " + newdh, 0);
     }
     /**
      * The dimensions of this widget layer are driven by the application, so this call does nothing.
@@ -584,9 +584,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Widgets setDwh> called.", 1);
-      application.trace("<" + this + " Widgets setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Widgets setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets setDwh> newdh: " + newdh, 0);
     }
     /**
      * Returns the widget id to be given to the next widget.
@@ -601,8 +601,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function marginChanged(e:Event):void
     {
-      application.trace("<" + this + " Widgets marginChanged> called.", 1);
-      application.trace("<" + this + " Widgets marginChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets marginChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets marginChanged> e: " + e, 0);
       widgetsRePosSize();
     }
     /**
@@ -611,8 +611,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function widgetModeChanged(e:Event):void
     {
-      application.trace("<" + this + " Widgets widgetModeChanged> called.", 1);
-      application.trace("<" + this + " Widgets widgetModeChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets widgetModeChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets widgetModeChanged> e: " + e, 0);
       resizeAllWidgetsAndGoTo();
     }
     /**
@@ -621,8 +621,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function widgetsOrientationChanged(e:Event):void
     {
-      application.trace("<" + this + " Widgets widgetsOrientationChanged> called.", 1);
-      application.trace("<" + this + " Widgets widgetsOrientationChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets widgetsOrientationChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets widgetsOrientationChanged> e: " + e, 0);
       const activeIndex:int = contentMultiple.getActiveIndex();
       orientationsArray[activeIndex] = application.getDynamicsConfig().getAppOrientation();
       reposWidgets(activeIndex);
@@ -634,8 +634,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function widgetResized(e:Event):void
     {
-      application.trace("<" + this + " Widgets widgetResized> called.", 1);
-      application.trace("<" + this + " Widgets widgetResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets widgetResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets widgetResized> e: " + e, 0);
       const widget:Widget = Widget(BaseEventDispatcher(e.target).getParentObject());
       if (application.getDynamicsConfig().getAppOrientation() != EnumOrientations.ORIENTATION_MANUAL())
       {
@@ -649,8 +649,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function widgetRepositioned(e:Event):void
     {
-      application.trace("<" + this + " Widgets widgetRepositioned> called.", 1);
-      application.trace("<" + this + " Widgets widgetRepositioned> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets widgetRepositioned> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets widgetRepositioned> e: " + e, 0);
       const widget:Widget = Widget(BaseEventDispatcher(e.target).getParentObject());
       const contentId:int = widget.getContentId();
       if (application.getDynamicsConfig().getAppOrientation() != EnumOrientations.ORIENTATION_MANUAL())
@@ -678,8 +678,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function widgetCloseMe(e:Event):void
     {
-      application.trace("<" + this + " Widgets widgetCloseMe> called.", 1);
-      application.trace("<" + this + " Widgets widgetCloseMe> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets widgetCloseMe> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets widgetCloseMe> e: " + e, 0);
       const widget:Widget = Widget(BaseEventDispatcher(e.target).getParentObject());
       e.stopImmediatePropagation();
       closeWidget(widget);
@@ -690,8 +690,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function widgetDragStart(e:Event):void
     {
-      application.trace("<" + this + " Widgets widgetDragStart> called.", 1);
-      application.trace("<" + this + " Widgets widgetDragStart> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets widgetDragStart> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets widgetDragStart> e: " + e, 0);
       const widget:Widget = Widget(BaseEventDispatcher(e.target).getParentObject());
       e.stopImmediatePropagation();
       setOrClearGlow(widget.getContentId(), widget);
@@ -702,8 +702,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function widgetDragStop(e:Event):void
     {
-      application.trace("<" + this + " Widgets widgetDragStop> called.", 1);
-      application.trace("<" + this + " Widgets widgetDragStop> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets widgetDragStop> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets widgetDragStop> e: " + e, 0);
       const widget:Widget = Widget(BaseEventDispatcher(e.target).getParentObject());
       e.stopImmediatePropagation();
       setOrClearGlow(widget.getContentId(), null);
@@ -715,9 +715,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function setOrClearGlow(contentId:int, widget:Widget):void
     {
-      application.trace("<" + this + " Widgets setOrClearGlow> called.", 1);
-      application.trace("<" + this + " Widgets setOrClearGlow> contentId: " + contentId, 0);
-      application.trace("<" + this + " Widgets setOrClearGlow> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets setOrClearGlow> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets setOrClearGlow> contentId: " + contentId, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets setOrClearGlow> widget: " + widget, 0);
       for (var i:int = 0; i < widgetsArray[contentId].length; i++)
       {
         Widget(widgetsArray[contentId][i]).safePlace();
@@ -741,9 +741,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function swapWidgets(widget:Widget, otherWidget:Widget):void
     {
-      application.trace("<" + this + " Widgets swapWidgets> called.", 1);
-      application.trace("<" + this + " Widgets swapWidgets> widget: " + widget, 0);
-      application.trace("<" + this + " Widgets swapWidgets> otherWidget: " + otherWidget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets swapWidgets> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets swapWidgets> widget: " + widget, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets swapWidgets> otherWidget: " + otherWidget, 0);
       const contentId:int = widget.getContentId();
       if (contentId == otherWidget.getContentId())
       {
@@ -763,8 +763,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function actualizeButtonsVisible(contentId:int):void
     {
-      application.trace("<" + this + " Widgets actualizeButtonsVisible> called.", 1);
-      application.trace("<" + this + " Widgets actualizeButtonsVisible> contentId: " + contentId, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets actualizeButtonsVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets actualizeButtonsVisible> contentId: " + contentId, 0);
       const allWidgets:int = getNumOfAllWidgets();
       for (var i:int = 0; i < widgetsArray[contentId].length; i++)
       {
@@ -792,8 +792,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fullscreenWidgetOfContent(contentId:int):Widget
     {
-      application.trace("<" + this + " Widgets fullscreenWidgetOfContent> called.", 1);
-      application.trace("<" + this + " Widgets fullscreenWidgetOfContent> contentId: " + contentId, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets fullscreenWidgetOfContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets fullscreenWidgetOfContent> contentId: " + contentId, 0);
       const widget:Widget = Widget(actualWidgets[contentId]);
       if (widget != null && widget.getIsWidgetInFullscreen()
         && application.getDynamicsConfig().weAreInDesktopMode())
@@ -812,8 +812,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function refreshFullscreenOfContent(contentId:int):void
     {
-      application.trace("<" + this + " Widgets refreshFullscreenOfContent> called.", 1);
-      application.trace("<" + this + " Widgets refreshFullscreenOfContent> contentId: " + contentId, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets refreshFullscreenOfContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets refreshFullscreenOfContent> contentId: " + contentId, 0);
       const fullscreenWidget:Widget = fullscreenWidgetOfContent(contentId);
       const desktopMode:Boolean = application.getDynamicsConfig().weAreInDesktopMode();
       var widget:Widget = null;
@@ -855,8 +855,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function reposWidget(widget:Widget):void
     {
-      application.trace("<" + this + " Widgets reposWidget> called.", 1);
-      application.trace("<" + this + " Widgets reposWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets reposWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets reposWidget> widget: " + widget, 0);
       const contentId:int = widget.getContentId();
       const widgetIndex:int = widgetsArray[contentId].indexOf(widget);
       if (widgetIndex > -1)
@@ -960,8 +960,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function reposWidgets(contentId:int):void
     {
-      application.trace("<" + this + " Widgets reposWidgets> called.", 1);
-      application.trace("<" + this + " Widgets reposWidgets> contentId: " + contentId, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets reposWidgets> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets reposWidgets> contentId: " + contentId, 0);
       if (application != null)
       {
         // a widget standing in fullscreen covers the whole room of its container and the
@@ -1001,8 +1001,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function moveAllWidgetsFromContent(contentId:int):void
     {
-      application.trace("<" + this + " Widgets moveAllWidgetsFromContent> called.", 1);
-      application.trace("<" + this + " Widgets moveAllWidgetsFromContent> contentId: " + contentId, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets moveAllWidgetsFromContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets moveAllWidgetsFromContent> contentId: " + contentId, 0);
       if (contentId > 0)
       {
         while (widgetsArray[contentId].length > 0)
@@ -1024,7 +1024,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function resizeAllWidgetsAndGoTo():void
     {
-      application.trace("<" + this + " Widgets resizeAllWidgetsAndGoTo> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets resizeAllWidgetsAndGoTo> called.", 1);
       const desktopMode:Boolean = application.getDynamicsConfig().weAreInDesktopMode();
       var fullscreenWidget:Widget = null;
       for (var i:int = 0; i < widgetsArray.length; i++)
@@ -1078,12 +1078,12 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Widgets destroy> called.", 1);
-      application.trace("<" + this + " Widgets destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widgets destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), marginChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_ORIENTATION_CHANGED(), widgetsOrientationChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_WIDGET_MODE_CHANGED(), widgetModeChanged);
-      application.trace("<" + this + " Widgets destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       for (var i:int = 0; i < widgetsArray.length; i++)
       {
         widgetsArray[i].splice(0);
@@ -1093,7 +1093,7 @@ package com.kisscodesystems.KissAs3Fw.app
       widgetHeights.splice(0);
       actualWidgets.splice(0);
       orientationsArray.splice(0);
-      application.trace("<" + this + " Widgets destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widgets destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       currentWidgetId = 0;
       contentMultiple = null;

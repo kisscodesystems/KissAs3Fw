@@ -52,8 +52,8 @@ package com.kisscodesystems.KissAs3Fw.app
     public function Background(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Background> called.", 1);
-      application.trace("<" + this + " Background> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background> applicationRef: " + applicationRef, 0);
       backShape = new BaseShape(application);
       addChild(backShape);
       backgroundImageShape = new BaseShape(application);
@@ -69,7 +69,7 @@ package com.kisscodesystems.KissAs3Fw.app
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_ALPHA_CHANGED(), backgroundImageChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_BLUR_CHANGED(), backgroundImageChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_LIVE_CHANGED(), backgroundLiveChanged);
-      application.trace("<" + this + " Background> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background> constructed.", 1);
     }
     /**
      * A color object is stealing a pixel from the stage, so everything displayed
@@ -78,8 +78,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function stealPixel(b:Boolean):void
     {
-      application.trace("<" + this + " Background stealPixel> called.", 1);
-      application.trace("<" + this + " Background stealPixel> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background stealPixel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background stealPixel> b: " + b, 0);
       pixelStealing = b;
       registerOrUnregisterCanBackgroundMove();
     }
@@ -90,8 +90,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Background addedToStage> called.", 1);
-      application.trace("<" + this + " Background addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background addedToStage> e: " + e, 0);
       super.addedToStage(e);
       stage.addEventListener(MouseEvent.MOUSE_DOWN, stageMouseDown, false, 0, true);
       // there is a stage from now on, so this one is able to do its work
@@ -103,8 +103,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " Background removedFromStage> called.", 1);
-      application.trace("<" + this + " Background removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background removedFromStage> e: " + e, 0);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_DOWN, stageMouseDown);
@@ -117,7 +117,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " Background doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background doDimensionsChanged> called.", 1);
       backgroundRedraw();
       super.doDimensionsChanged();
     }
@@ -128,8 +128,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function stageMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " Background stageMouseDown> called.", 1);
-      application.trace("<" + this + " Background stageMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background stageMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background stageMouseDown> e: " + e, 0);
       if (canBackgroundMove())
       {
         posBackgroundImageForBackgroundLive(e);
@@ -141,8 +141,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundColorChanged(e:Event):void
     {
-      application.trace("<" + this + " Background backgroundColorChanged> called.", 1);
-      application.trace("<" + this + " Background backgroundColorChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background backgroundColorChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background backgroundColorChanged> e: " + e, 0);
       drawBackgroundColorShape();
     }
     /**
@@ -152,8 +152,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function fillAlphaChanged(e:Event):void
     {
-      application.trace("<" + this + " Background fillAlphaChanged> called.", 1);
-      application.trace("<" + this + " Background fillAlphaChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background fillAlphaChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background fillAlphaChanged> e: " + e, 0);
       registerOrUnregisterCanBackgroundMove();
       drawBackgroundColorShape();
     }
@@ -163,8 +163,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundImageChanged(e:Event):void
     {
-      application.trace("<" + this + " Background backgroundImageChanged> called.", 1);
-      application.trace("<" + this + " Background backgroundImageChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background backgroundImageChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background backgroundImageChanged> e: " + e, 0);
       registerOrUnregisterCanBackgroundMove();
       drawBackgroundImageShape();
     }
@@ -175,8 +175,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundLiveChanged(e:Event):void
     {
-      application.trace("<" + this + " Background backgroundLiveChanged> called.", 1);
-      application.trace("<" + this + " Background backgroundLiveChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background backgroundLiveChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background backgroundLiveChanged> e: " + e, 0);
       registerOrUnregisterCanBackgroundMove();
       drawBackgroundImageShape();
     }
@@ -187,13 +187,13 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function canBackgroundMove():Boolean
     {
-      application.trace("<" + this + " Background canBackgroundMove> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background canBackgroundMove> called.", 1);
       const canMove:Boolean = !pixelStealing
         && application.getDynamicsConfig().getAppBackgroundLive()
         && application.getDynamicsConfig().getAppBackgroundAlign() != EnumBackgroundAligns.BACKGROUND_ALIGN_NONE()
         && application.getDynamicsConfig().getAppBackgroundColorAlpha() < 1
         && application.getDynamicsConfig().getAppBackgroundAlpha() > 0;
-      application.trace("<" + this + " Background canBackgroundMove> canMove: " + canMove, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background canBackgroundMove> canMove: " + canMove, 0);
       return canMove;
     }
     /**
@@ -202,7 +202,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function registerOrUnregisterCanBackgroundMove():void
     {
-      application.trace("<" + this + " Background registerOrUnregisterCanBackgroundMove> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background registerOrUnregisterCanBackgroundMove> called.", 1);
       if (application == null)
       {
         return;
@@ -223,7 +223,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function backgroundRedraw():void
     {
-      application.trace("<" + this + " Background backgroundRedraw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background backgroundRedraw> called.", 1);
       drawBackgroundImageShape();
       drawBackgroundColorShape();
       drawBackShape();
@@ -233,7 +233,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function drawBackgroundColorShape():void
     {
-      application.trace("<" + this + " Background drawBackgroundColorShape> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background drawBackgroundColorShape> called.", 1);
       if (application == null)
       {
         return;
@@ -256,7 +256,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function drawBackShape():void
     {
-      application.trace("<" + this + " Background drawBackShape> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background drawBackShape> called.", 1);
       if (application == null)
       {
         return;
@@ -274,7 +274,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function drawBackgroundImageShape():void
     {
-      application.trace("<" + this + " Background drawBackgroundImageShape> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background drawBackgroundImageShape> called.", 1);
       if (application == null || stage == null)
       {
         return;
@@ -282,7 +282,7 @@ package com.kisscodesystems.KissAs3Fw.app
       const bitmapData:BitmapData = application.getDynamicsConfig().getBitmapData();
       if (bitmapData == null)
       {
-        application.trace("<" + this + " Background drawBackgroundImageShape> there is no background image to paint with.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShape> there is no background image to paint with.", 0);
         return;
       }
       // a live background image has to be larger than the stage: it needs room to move in
@@ -323,11 +323,11 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function drawBackgroundImageShapeFitted(bitmapData:BitmapData, dwCorrected:int, dhCorrected:int, toFitInside:Boolean):void
     {
-      application.trace("<" + this + " Background drawBackgroundImageShapeFitted> called.", 1);
-      application.trace("<" + this + " Background drawBackgroundImageShapeFitted> bitmapData: " + bitmapData, 0);
-      application.trace("<" + this + " Background drawBackgroundImageShapeFitted> dwCorrected: " + dwCorrected, 0);
-      application.trace("<" + this + " Background drawBackgroundImageShapeFitted> dhCorrected: " + dhCorrected, 0);
-      application.trace("<" + this + " Background drawBackgroundImageShapeFitted> toFitInside: " + toFitInside, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background drawBackgroundImageShapeFitted> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeFitted> bitmapData: " + bitmapData, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeFitted> dwCorrected: " + dwCorrected, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeFitted> dhCorrected: " + dhCorrected, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeFitted> toFitInside: " + toFitInside, 0);
       var tempWidth:int = bitmapData.width;
       var tempHeight:int = bitmapData.height;
       if (toFitInside)
@@ -372,10 +372,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function drawBackgroundImageShapeCentered(bitmapData:BitmapData, dwCorrected:int, dhCorrected:int):void
     {
-      application.trace("<" + this + " Background drawBackgroundImageShapeCentered> called.", 1);
-      application.trace("<" + this + " Background drawBackgroundImageShapeCentered> bitmapData: " + bitmapData, 0);
-      application.trace("<" + this + " Background drawBackgroundImageShapeCentered> dwCorrected: " + dwCorrected, 0);
-      application.trace("<" + this + " Background drawBackgroundImageShapeCentered> dhCorrected: " + dhCorrected, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background drawBackgroundImageShapeCentered> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeCentered> bitmapData: " + bitmapData, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeCentered> dwCorrected: " + dwCorrected, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeCentered> dhCorrected: " + dhCorrected, 0);
       const cx:int = (dwCorrected - bitmapData.width) / 2;
       const cy:int = (dhCorrected - bitmapData.height) / 2;
       const matrix:Matrix = new Matrix();
@@ -393,10 +393,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function drawBackgroundImageShapeMosaic(bitmapData:BitmapData, dwCorrected:int, dhCorrected:int):void
     {
-      application.trace("<" + this + " Background drawBackgroundImageShapeMosaic> called.", 1);
-      application.trace("<" + this + " Background drawBackgroundImageShapeMosaic> bitmapData: " + bitmapData, 0);
-      application.trace("<" + this + " Background drawBackgroundImageShapeMosaic> dwCorrected: " + dwCorrected, 0);
-      application.trace("<" + this + " Background drawBackgroundImageShapeMosaic> dhCorrected: " + dhCorrected, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background drawBackgroundImageShapeMosaic> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeMosaic> bitmapData: " + bitmapData, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeMosaic> dwCorrected: " + dwCorrected, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background drawBackgroundImageShapeMosaic> dhCorrected: " + dhCorrected, 0);
       backgroundImageShape.graphics.clear();
       backgroundImageShape.graphics.beginBitmapFill(bitmapData, null, true, true);
       backgroundImageShape.graphics.drawRect(0, 0, dwCorrected, dhCorrected);
@@ -407,7 +407,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function registerMouseMoveForBackgroundLive():void
     {
-      application.trace("<" + this + " Background registerMouseMoveForBackgroundLive> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background registerMouseMoveForBackgroundLive> called.", 1);
       if (stage != null)
       {
         stage.addEventListener(MouseEvent.MOUSE_MOVE, posBackgroundImageForBackgroundLive, false, 0, true);
@@ -421,7 +421,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function unregisterMouseMoveFromBackgroundLive():void
     {
-      application.trace("<" + this + " Background unregisterMouseMoveFromBackgroundLive> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Background unregisterMouseMoveFromBackgroundLive> called.", 1);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_MOVE, posBackgroundImageForBackgroundLive);
@@ -442,7 +442,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function posBackgroundImageForBackgroundLive(e:MouseEvent):void
     {
-      application.trace("<" + this + " Background posBackgroundImageForBackgroundLive> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background posBackgroundImageForBackgroundLive> called.", 0);
       if (stage != null)
       {
         const margin:int = application.getComponentsConfig().getLiveBackgroundMargin();
@@ -456,7 +456,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function registerEnterFrameForBackgroundLive():void
     {
-      application.trace("<" + this + " Background registerEnterFrameForBackgroundLive> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background registerEnterFrameForBackgroundLive> called.", 0);
       if (!hasEventListener(Event.ENTER_FRAME))
       {
         addEventListener(Event.ENTER_FRAME, enterFrameBackgroundImageShapePos);
@@ -467,7 +467,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function unregisterEnterFrameForBackgroundLive():void
     {
-      application.trace("<" + this + " Background unregisterEnterFrameForBackgroundLive> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background unregisterEnterFrameForBackgroundLive> called.", 0);
       removeEventListener(Event.ENTER_FRAME, enterFrameBackgroundImageShapePos);
     }
     /**
@@ -477,7 +477,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function enterFrameBackgroundImageShapePos(e:Event):void
     {
-      application.trace("<" + this + " Background enterFrameBackgroundImageShapePos> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background enterFrameBackgroundImageShapePos> called.", 0);
       const weight:int = application.getComponentsConfig().getWeightBackgroundPicture();
       backgroundImageShape.x += (targetCx - backgroundImageShape.x) / weight;
       backgroundImageShape.y += (targetCy - backgroundImageShape.y) / weight;
@@ -493,8 +493,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Background destroy> called.", 1);
-      application.trace("<" + this + " Background destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Background destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Background destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
       unregisterEnterFrameForBackgroundLive();
       if (stage != null)
       {
@@ -510,11 +510,11 @@ package com.kisscodesystems.KissAs3Fw.app
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_ALPHA_CHANGED(), backgroundImageChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_BLUR_CHANGED(), backgroundImageChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_LIVE_CHANGED(), backgroundLiveChanged);
-      application.trace("<" + this + " Background destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
-      application.trace("<" + this + " Background destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " Background destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Background destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       backShape = null;
       backgroundImageShape = null;

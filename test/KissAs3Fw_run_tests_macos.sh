@@ -21,7 +21,7 @@ ROOT="$(pwd)"
 source "$ROOT/read_setting.sh"
 if [ -z "$AIRSDK" ]
 then
-  AIRSDK=$(read_setting AIRSDK_HOME "the folder of the air sdk, for example /Users/myUser/AIRSDK_51.2.1")
+  AIRSDK=$(read_setting AIRSDK_HOME "the folder of the air sdk, for example /Users/myUser/AIR_SDK_51.4.1")
 fi
 BUILD="$ROOT/build/testrun/as3"
 RESULT="$BUILD/KissAs3Fw-results.txt"

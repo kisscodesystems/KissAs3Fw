@@ -18,6 +18,8 @@
  * - the lists of the languages, of the displaying styles and of the font faces
  *   can be reloaded at any time
  * - the background image handler of the extender applications can be added to it
+ * - the main content is switched off by the configuration of the framework, so it is
+ *   not there and filling it changes nothing
  */
 package com.kisscodesystems.KissAs3Fw.suite
 {
@@ -25,6 +27,7 @@ package com.kisscodesystems.KissAs3Fw.suite
   import com.kisscodesystems.KissAs3Fw.app.PanelSettings;
   import com.kisscodesystems.KissAs3Fw.base.BaseSprite;
   import com.kisscodesystems.KissAs3Fw.enum.EnumTextKeys;
+  import com.kisscodesystems.KissAs3Fw.ui.TextLabel;
   import com.kisscodesystems.KissAs3Ut.BaseUnitTest;
   import com.kisscodesystems.KissAs3Ut.UnitTestReport;
   public class PanelSettingsUnitTest extends BaseUnitTest
@@ -94,6 +97,21 @@ package com.kisscodesystems.KissAs3Fw.suite
         , 6, panelSettings.getActiveContentIndex());
       panelSettings.showContent(EnumTextKeys.SETTINGS_PANEL_SETTINGS());
       assertEquals("the settings content is back", 0, panelSettings.getActiveContentIndex());
+      // the main content is switched off by the framework: an application switches it on
+      // with panelSettingsEnableMain, so here it is not there and filling it is ignored
+      assertFalse("the main content is switched off by default", panelSettings.getMainContentEnabled());
+      assertFalse("the main content has no button on the button bar"
+        , panelSettings.getContentButtonVisible(EnumTextKeys.SETTINGS_PANEL_MAIN()));
+      // the element is not given to addTested on purpose: that would put it onto the
+      // application, and the point here is that nothing puts it anywhere
+      const mainElement:TextLabel = new TextLabel(application);
+      panelSettings.setMainContent([mainElement], 0);
+      assertEquals("setMainContent without the main content adds no content"
+        , 7, panelSettings.getNumOfContents());
+      assertTrue("setMainContent without the main content places nothing", mainElement.parent == null);
+      panelSettings.setMainContent(null, 0);
+      assertEquals("the settings content stays the displayed one", 0, panelSettings.getActiveContentIndex());
+      mainElement.destroy();
       // the picked displaying style is one of the ones the application knows
       assertTrue("the picked displaying style is a known one"
         , application.getLabelManager().getKeysDisplayingStyles()

@@ -111,8 +111,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Watch(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Watch> called.", 1);
-      application.trace("<" + this + " Watch> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch> applicationRef: " + applicationRef, 0);
       eventWatchChanged = new Event(EnumEvents.EVENT_WATCH_CHANGED());
       eventWatchRepositioned = new Event(EnumEvents.EVENT_WATCH_REPOSITIONED());
       eventOpened = new Event(EnumEvents.EVENT_OPENED());
@@ -133,10 +133,13 @@ package com.kisscodesystems.KissAs3Fw.ui
       addChild(spriteBg);
       spriteBg.visible = false;
       timeTextLabel = new TextLabel(application);
+      timeTextLabel.setPaddingEnabled(false);
       spriteBg.addChild(timeTextLabel);
       timezoneTextLabel = new TextLabel(application);
+      timezoneTextLabel.setPaddingEnabled(false);
       spriteBg.addChild(timezoneTextLabel);
       dateTextLabel = new TextLabel(application);
+      dateTextLabel.setPaddingEnabled(false);
       spriteBg.addChild(dateTextLabel);
       watchTypeListPicker = new ListPicker(application);
       spriteBg.addChild(watchTypeListPicker);
@@ -180,7 +183,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       timer = new Timer(application.getComponentsConfig().getWatchTimerDelay());
       timer.addEventListener(TimerEvent.TIMER, timerHandler, false, 0, true);
       timer.start();
-      application.trace("<" + this + " Watch> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch> constructed.", 1);
     }
     /**
      * Returns the kind of the watch that is displayed at the moment.
@@ -196,8 +199,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setWatchType(t:String):void
     {
-      application.trace("<" + this + " Watch setWatchType> called.", 1);
-      application.trace("<" + this + " Watch setWatchType> t: " + t, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setWatchType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setWatchType> t: " + t, 0);
       if (watchType != t && keysWatchTypes.indexOf(t) >= 0)
       {
         watchTypeListPicker.setSelectedIndex(keysWatchTypes.indexOf(t));
@@ -216,8 +219,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setWatchSecs(secs:Boolean):void
     {
-      application.trace("<" + this + " Watch setWatchSecs> called.", 1);
-      application.trace("<" + this + " Watch setWatchSecs> secs: " + secs, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setWatchSecs> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setWatchSecs> secs: " + secs, 0);
       secondsSwitcher.setOn(secs);
     }
     /**
@@ -244,10 +247,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function open():void
     {
-      application.trace("<" + this + " Watch open> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch open> called.", 1);
       if (!getEnabled() || shapeBgFrame.visible)
       {
-        application.trace("<" + this + " Watch open> there is no panel to be opened.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Watch open> there is no panel to be opened.", 1);
         return;
       }
       shapeBgFrame.visible = true;
@@ -267,7 +270,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function close():void
     {
-      application.trace("<" + this + " Watch close> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch close> called.", 1);
       const wasOpened:Boolean = shapeBgFrame.visible;
       closeBackground();
       if (wasOpened)
@@ -283,8 +286,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " Watch setEnabled> called.", 1);
-      application.trace("<" + this + " Watch setEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setEnabled> b: " + b, 0);
       super.setEnabled(b);
       secondsSwitcher.setEnabled(b);
       if (!b)
@@ -298,9 +301,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Watch setDw> called.", 1);
-      application.trace("<" + this + " Watch setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " Watch setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this watch come from its own elements, so this does nothing.
@@ -308,9 +311,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Watch setDh> called.", 1);
-      application.trace("<" + this + " Watch setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Watch setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this watch come from its own elements, so this does nothing.
@@ -319,10 +322,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Watch setDwh> called.", 1);
-      application.trace("<" + this + " Watch setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Watch setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Watch setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setDwh> do nothing.", 1);
     }
     /**
      * Renders this watch in its initialized state as soon as it gets onto the stage.
@@ -330,8 +333,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Watch addedToStage> called.", 1);
-      application.trace("<" + this + " Watch addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch addedToStage> e: " + e, 0);
       super.addedToStage(e);
       reposElements();
     }
@@ -342,8 +345,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " Watch removedFromStage> called.", 1);
-      application.trace("<" + this + " Watch removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch removedFromStage> e: " + e, 0);
       closeBackground();
       super.removedFromStage(e);
     }
@@ -352,8 +355,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createFrame():void
     {
-      application.trace("<" + this + " Watch createFrame> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch createFrame> called.", 1);
       basicTimeTextLabel = new TextLabel(application);
+      basicTimeTextLabel.setPaddingEnabled(false);
       spriteWatch.addChild(basicTimeTextLabel);
       basicTimeTextLabel.setLabel(" ");
       basicTimeTextLabel.setIcon(EnumIcons.watch());
@@ -394,8 +398,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createDigitalElement(name:String):BaseSprite
     {
-      application.trace("<" + this + " Watch createDigitalElement> called.", 1);
-      application.trace("<" + this + " Watch createDigitalElement> name: " + name, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch createDigitalElement> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch createDigitalElement> name: " + name, 0);
       const element:BaseSprite = new BaseSprite(application);
       digitalTimeBaseSprite.addChild(element);
       if (name != "")
@@ -411,8 +415,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createBinaryElement(name:String):BaseSprite
     {
-      application.trace("<" + this + " Watch createBinaryElement> called.", 1);
-      application.trace("<" + this + " Watch createBinaryElement> name: " + name, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch createBinaryElement> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch createBinaryElement> name: " + name, 0);
       const element:BaseSprite = new BaseSprite(application);
       binaryTimeBaseSprite.addChild(element);
       binaryElementsObject[name] = new Object();
@@ -423,7 +427,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setWatchLayersVisible():void
     {
-      application.trace("<" + this + " Watch setWatchLayersVisible> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setWatchLayersVisible> called.", 1);
       basicTimeTextLabel.visible = watchType == EnumTextKeys.WATCH_TYPE_BASIC();
       digitalTimeBaseSprite.visible = watchType == EnumTextKeys.WATCH_TYPE_DIGITAL();
       analogTimeBaseSprite.visible = watchType == EnumTextKeys.WATCH_TYPE_ANALOG();
@@ -435,8 +439,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function watchTypeListPickerChanged(e:Event):void
     {
-      application.trace("<" + this + " Watch watchTypeListPickerChanged> called.", 1);
-      application.trace("<" + this + " Watch watchTypeListPickerChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch watchTypeListPickerChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch watchTypeListPickerChanged> e: " + e, 0);
       watchType = watchTypeListPicker.getSelectedValue();
       reposElements();
       setWatchLayersVisible();
@@ -449,8 +453,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function secondsSwitcherChanged(e:Event):void
     {
-      application.trace("<" + this + " Watch secondsSwitcherChanged> called.", 1);
-      application.trace("<" + this + " Watch secondsSwitcherChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch secondsSwitcherChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch secondsSwitcherChanged> e: " + e, 0);
       reposElements();
       update();
       dropWatchChangedEvent();
@@ -464,8 +468,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function spriteFgClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " Watch spriteFgClick> called.", 1);
-      application.trace("<" + this + " Watch spriteFgClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch spriteFgClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch spriteFgClick> e: " + e, 0);
       open();
     }
     /**
@@ -475,8 +479,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " Watch stageMouseDown> called.", 1);
-      application.trace("<" + this + " Watch stageMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch stageMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch stageMouseDown> e: " + e, 0);
       if (!(mouseX >= 0 && mouseX <= getDw() && mouseY >= 0 && mouseY <= getDh()))
       {
         close();
@@ -492,7 +496,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function closeBackground():void
     {
-      application.trace("<" + this + " Watch closeBackground> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch closeBackground> called.", 1);
       if (shapeBgFrame.visible)
       {
         shapeBgFrame.visible = false;
@@ -527,7 +531,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function update():void
     {
-      application.trace("<" + this + " Watch update> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch update> called.", 1);
       const date:Date = new Date();
       updateWatch(date);
       if (spriteBg.visible)
@@ -551,7 +555,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getTimezoneString(date:Date):String
     {
-      application.trace("<" + this + " Watch getTimezoneString> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch getTimezoneString> called.", 1);
       const tzo:Number = date.getTimezoneOffset();
       if (tzo == 0)
       {
@@ -614,8 +618,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposElements(e:Event = null):void
     {
-      application.trace("<" + this + " Watch reposElements> called.", 1);
-      application.trace("<" + this + " Watch reposElements> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch reposElements> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch reposElements> e: " + e, 0);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       timeTextLabel.setCxy(padding, padding);
       timezoneTextLabel.setCxy(timeTextLabel.getCx(), timeTextLabel.getCy(true) + padding);
@@ -664,7 +668,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function basicTimeTextLabelRepos():void
     {
-      application.trace("<" + this + " Watch basicTimeTextLabelRepos> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch basicTimeTextLabelRepos> called.", 1);
       basicTimeTextLabel.setCxy((shapeFgFrame.getDw() - basicTimeTextLabel.getDw()) / 2, application.getDynamicsConfig().getAppPadding());
     }
     /**
@@ -675,8 +679,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawReposShapes(e:Event = null):void
     {
-      application.trace("<" + this + " Watch redrawReposShapes> called.", 1);
-      application.trace("<" + this + " Watch redrawReposShapes> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch redrawReposShapes> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch redrawReposShapes> e: " + e, 0);
       shapeFgFrame.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorMid()
@@ -715,8 +719,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function fontColorChanged(e:Event = null):void
     {
-      application.trace("<" + this + " Watch fontColorChanged> called.", 1);
-      application.trace("<" + this + " Watch fontColorChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch fontColorChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch fontColorChanged> e: " + e, 0);
       paintDigital();
       paintAnalog();
       paintBinary();
@@ -730,8 +734,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setDropShadowFilter(color:Number):void
     {
-      application.trace("<" + this + " Watch setDropShadowFilter> called.", 1);
-      application.trace("<" + this + " Watch setDropShadowFilter> color: " + color, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setDropShadowFilter> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setDropShadowFilter> color: " + color, 0);
       const dropShadowArray:Array = application.getUtils().brightShadowToApply(color.toString(16))
           ? application.getComponentsConfig().getTextDropShadowArrayBright()
           : application.getComponentsConfig().getTextDropShadowArrayDark();
@@ -745,7 +749,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function calcWidthHeightPositions():void
     {
-      application.trace("<" + this + " Watch calcWidthHeightPositions> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch calcWidthHeightPositions> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       const size:int = application.getFontSizeInUse();
       if (size < 31)
@@ -775,9 +779,9 @@ package com.kisscodesystems.KissAs3Fw.ui
         allwBinary = 4 * rectWidth;
         allwDigital = 4 * rectWidth + digitThickness + 4 * margin;
       }
-      application.trace("<" + this + " Watch calcWidthHeightPositions> rectWidth: " + rectWidth, 0);
-      application.trace("<" + this + " Watch calcWidthHeightPositions> allwDigital: " + allwDigital, 0);
-      application.trace("<" + this + " Watch calcWidthHeightPositions> allwBinary: " + allwBinary, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch calcWidthHeightPositions> rectWidth: " + rectWidth, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch calcWidthHeightPositions> allwDigital: " + allwDigital, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch calcWidthHeightPositions> allwBinary: " + allwBinary, 0);
     }
     /**
      * Returns the given number as a string of at least two digits.
@@ -827,7 +831,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function makeDigitalColon(bs:BaseSprite):void
     {
-      application.trace("<" + this + " Watch makeDigitalColon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch makeDigitalColon> called.", 1);
       const fontColor:Number = application.getDynamicsConfig().getAppFontColorBright();
       const gap:int = (rectWidth * 2 - digitThickness * 2) / 3;
       bs.graphics.clear();
@@ -842,8 +846,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawDigitalColonDot(bs:BaseSprite, newcy:int):void
     {
-      application.trace("<" + this + " Watch drawDigitalColonDot> called.", 1);
-      application.trace("<" + this + " Watch drawDigitalColonDot> newcy: " + newcy, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch drawDigitalColonDot> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch drawDigitalColonDot> newcy: " + newcy, 0);
       bs.graphics.beginFill(application.getDynamicsConfig().getAppFontColorBright(), 1);
       bs.graphics.moveTo(0, newcy);
       bs.graphics.lineTo(digitThickness, newcy);
@@ -858,7 +862,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function makeDigitalDigitPiece(bs:BaseSprite):void
     {
-      application.trace("<" + this + " Watch makeDigitalDigitPiece> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch makeDigitalDigitPiece> called.", 1);
       const fontColor:Number = application.getDynamicsConfig().getAppFontColorBright();
       bs.graphics.clear();
       bs.graphics.lineStyle(1, fontColor, 1);
@@ -880,8 +884,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function makeDigitalDigit(bsBaseSprite:BaseSprite, bsString:String):void
     {
-      application.trace("<" + this + " Watch makeDigitalDigit> called.", 1);
-      application.trace("<" + this + " Watch makeDigitalDigit> bsString: " + bsString, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch makeDigitalDigit> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch makeDigitalDigit> bsString: " + bsString, 0);
       removePieces(bsBaseSprite, digitalElementsObject[bsString], 7);
       const halfThickness:int = digitThickness / 2;
       createDigitalPiece(bsBaseSprite, bsString, "e1", 0, 0, 0);
@@ -903,9 +907,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createDigitalPiece(bsBaseSprite:BaseSprite, bsString:String, key:String, newRotation:int, newcx:int, newcy:int):void
     {
-      application.trace("<" + this + " Watch createDigitalPiece> called.", 1);
-      application.trace("<" + this + " Watch createDigitalPiece> bsString: " + bsString, 0);
-      application.trace("<" + this + " Watch createDigitalPiece> key: " + key, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch createDigitalPiece> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch createDigitalPiece> bsString: " + bsString, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch createDigitalPiece> key: " + key, 0);
       const piece:BaseSprite = new BaseSprite(application);
       bsBaseSprite.addChild(piece);
       makeDigitalDigitPiece(piece);
@@ -920,7 +924,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paintDigital():void
     {
-      application.trace("<" + this + " Watch paintDigital> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch paintDigital> called.", 1);
       calcWidthHeightPositions();
       makeDigitalDigit(digitalH1, "digitalH1");
       makeDigitalDigit(digitalH2, "digitalH2");
@@ -956,9 +960,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function spinTime(bs:BaseSprite, time:int, max:int):void
     {
-      application.trace("<" + this + " Watch spinTime> called.", 1);
-      application.trace("<" + this + " Watch spinTime> time: " + time, 0);
-      application.trace("<" + this + " Watch spinTime> max: " + max, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch spinTime> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch spinTime> time: " + time, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch spinTime> max: " + max, 0);
       if (max > 0 && time >= 0)
       {
         bs.rotation = time / max * 360;
@@ -975,7 +979,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paintAnalog():void
     {
-      application.trace("<" + this + " Watch paintAnalog> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch paintAnalog> called.", 1);
       calcWidthHeightPositions();
       const fontColor:Number = application.getDynamicsConfig().getAppFontColorBright();
       drawAnalogPointer(analogH, 4, shapeFgFrame.getDh() / 4);
@@ -990,9 +994,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawAnalogPointer(bs:BaseSprite, thickness:int, length:int):void
     {
-      application.trace("<" + this + " Watch drawAnalogPointer> called.", 1);
-      application.trace("<" + this + " Watch drawAnalogPointer> thickness: " + thickness, 0);
-      application.trace("<" + this + " Watch drawAnalogPointer> length: " + length, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch drawAnalogPointer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch drawAnalogPointer> thickness: " + thickness, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch drawAnalogPointer> length: " + length, 0);
       bs.graphics.clear();
       bs.graphics.lineStyle(thickness, application.getDynamicsConfig().getAppFontColorBright(), 1, true);
       bs.graphics.moveTo(0, 0);
@@ -1011,9 +1015,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function writeDots(bs:String, number:String):void
     {
-      application.trace("<" + this + " Watch writeDots> called.", 1);
-      application.trace("<" + this + " Watch writeDots> bs: " + bs, 0);
-      application.trace("<" + this + " Watch writeDots> number: " + number, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch writeDots> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch writeDots> bs: " + bs, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch writeDots> number: " + number, 0);
       const digitIndex:int = getDigitIndex(number);
       if (digitIndex >= 0)
       {
@@ -1037,8 +1041,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setVisibleAllCircles(bs:String):void
     {
-      application.trace("<" + this + " Watch setVisibleAllCircles> called.", 1);
-      application.trace("<" + this + " Watch setVisibleAllCircles> bs: " + bs, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch setVisibleAllCircles> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch setVisibleAllCircles> bs: " + bs, 0);
       if (BaseSprite(binaryElementsObject[bs]["e8"]).alpha == 0)
       {
         for (var i:int = 5; i <= 8; i++)
@@ -1066,8 +1070,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function makeBinaryDot(bs:BaseSprite, toFill:Boolean):void
     {
-      application.trace("<" + this + " Watch makeBinaryDot> called.", 1);
-      application.trace("<" + this + " Watch makeBinaryDot> toFill: " + toFill, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch makeBinaryDot> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch makeBinaryDot> toFill: " + toFill, 0);
       const fontColor:Number = application.getDynamicsConfig().getAppFontColorBright();
       bs.graphics.clear();
       bs.graphics.lineStyle(1, fontColor, 1, true);
@@ -1092,10 +1096,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function makeBinaryDigit(bsBaseSprite:BaseSprite, bsString:String, visible1:Boolean, visible2:Boolean):void
     {
-      application.trace("<" + this + " Watch makeBinaryDigit> called.", 1);
-      application.trace("<" + this + " Watch makeBinaryDigit> bsString: " + bsString, 0);
-      application.trace("<" + this + " Watch makeBinaryDigit> visible1: " + visible1, 0);
-      application.trace("<" + this + " Watch makeBinaryDigit> visible2: " + visible2, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch makeBinaryDigit> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch makeBinaryDigit> bsString: " + bsString, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch makeBinaryDigit> visible1: " + visible1, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch makeBinaryDigit> visible2: " + visible2, 0);
       removePieces(bsBaseSprite, binaryElementsObject[bsString], 8);
       createBinaryDot(bsBaseSprite, bsString, "e1", true, 0, visible1, 0);
       createBinaryDot(bsBaseSprite, bsString, "e2", true, 1, visible2, 0);
@@ -1119,10 +1123,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createBinaryDot(bsBaseSprite:BaseSprite, bsString:String, key:String, toFill:Boolean, row:int, isNeeded:Boolean, newAlpha:Number):void
     {
-      application.trace("<" + this + " Watch createBinaryDot> called.", 1);
-      application.trace("<" + this + " Watch createBinaryDot> bsString: " + bsString, 0);
-      application.trace("<" + this + " Watch createBinaryDot> key: " + key, 0);
-      application.trace("<" + this + " Watch createBinaryDot> isNeeded: " + isNeeded, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch createBinaryDot> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch createBinaryDot> bsString: " + bsString, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch createBinaryDot> key: " + key, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch createBinaryDot> isNeeded: " + isNeeded, 0);
       if (!isNeeded)
       {
         binaryElementsObject[bsString][key] = null;
@@ -1141,7 +1145,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paintBinary():void
     {
-      application.trace("<" + this + " Watch paintBinary> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch paintBinary> called.", 1);
       calcWidthHeightPositions();
       makeBinaryDigit(binaryH1, "binaryH1", false, false);
       makeBinaryDigit(binaryH2, "binaryH2", true, true);
@@ -1170,8 +1174,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removePieces(bsBaseSprite:BaseSprite, pieces:Object, numOfPieces:int):void
     {
-      application.trace("<" + this + " Watch removePieces> called.", 1);
-      application.trace("<" + this + " Watch removePieces> numOfPieces: " + numOfPieces, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch removePieces> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch removePieces> numOfPieces: " + numOfPieces, 0);
       for (var i:int = 1; i <= numOfPieces; i++)
       {
         var key:String = "e" + i;
@@ -1196,7 +1200,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropWatchChangedEvent():void
     {
-      application.trace("<" + this + " Watch dropWatchChangedEvent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch dropWatchChangedEvent> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventWatchChanged);
@@ -1213,7 +1217,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropWatchRepositionedEvent():void
     {
-      application.trace("<" + this + " Watch dropWatchRepositionedEvent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch dropWatchRepositionedEvent> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventWatchRepositioned);
@@ -1228,7 +1232,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropOpenedEvent():void
     {
-      application.trace("<" + this + " Watch dropOpenedEvent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch dropOpenedEvent> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventOpened);
@@ -1239,7 +1243,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropClosedEvent():void
     {
-      application.trace("<" + this + " Watch dropClosedEvent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch dropClosedEvent> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventClosed);
@@ -1250,8 +1254,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Watch destroy> called.", 1);
-      application.trace("<" + this + " Watch destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Watch destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), redrawReposShapes);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BOX_CORNER_CHANGED(), redrawReposShapes);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BOX_FRAME_CHANGED(), redrawReposShapes);
@@ -1269,7 +1273,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         stage.removeEventListener(MouseEvent.MOUSE_DOWN, stageMouseDown);
       }
-      application.trace("<" + this + " Watch destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventWatchChanged.stopImmediatePropagation();
       eventWatchRepositioned.stopImmediatePropagation();
       eventOpened.stopImmediatePropagation();
@@ -1281,7 +1285,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       keysWeekdays.splice(0);
       keysWatchTypes.splice(0);
       digitalSegmentsArray.splice(0);
-      application.trace("<" + this + " Watch destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Watch destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       eventWatchChanged = null;
       eventWatchRepositioned = null;

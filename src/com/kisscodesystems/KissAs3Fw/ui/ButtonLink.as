@@ -52,14 +52,15 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function ButtonLink(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " ButtonLink> called.", 1);
-      application.trace("<" + this + " ButtonLink> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink> applicationRef: " + applicationRef, 0);
       eventClick = new Event(EnumEvents.EVENT_CLICK());
       backgroundBaseShape = new BaseShape(application);
       addChild(backgroundBaseShape);
       backgroundBaseShape.setIsBright(true);
       backgroundBaseShape.setType(EnumBaseShapeTypes.BASE_SHAPE_TYPE_FLAT());
       textLabel = new TextLabel(application);
+      textLabel.setPaddingEnabled(false);
       addChild(textLabel);
       textLabel.setType(EnumTextTypes.TEXT_TYPE_DARK());
       textLabel.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), resize);
@@ -77,7 +78,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BOX_FRAME_CHANGED(), resize);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BOX_CORNER_CHANGED(), resize);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), resize);
-      application.trace("<" + this + " ButtonLink> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink> constructed.", 1);
     }
     /**
      * Returns the text or the text key this button displays.
@@ -92,8 +93,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLabel(newLabel:String):void
     {
-      application.trace("<" + this + " ButtonLink setLabel> called.", 1);
-      application.trace("<" + this + " ButtonLink setLabel> newLabel: " + newLabel, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setLabel> newLabel: " + newLabel, 0);
       textLabel.setLabel(newLabel);
     }
     /**
@@ -109,8 +110,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIcon(iconType:String):void
     {
-      application.trace("<" + this + " ButtonLink setIcon> called.", 1);
-      application.trace("<" + this + " ButtonLink setIcon> iconType: " + iconType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setIcon> iconType: " + iconType, 0);
       textLabel.setIcon(iconType);
     }
     /**
@@ -127,8 +128,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setEmoji(emojiType:String):void
     {
-      application.trace("<" + this + " ButtonLink setEmoji> called.", 1);
-      application.trace("<" + this + " ButtonLink setEmoji> emojiType: " + emojiType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setEmoji> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setEmoji> emojiType: " + emojiType, 0);
       textLabel.setEmoji(emojiType);
     }
     /**
@@ -136,7 +137,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function destIcon():void
     {
-      application.trace("<" + this + " ButtonLink destIcon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink destIcon> called.", 1);
       textLabel.destIcon();
     }
     /**
@@ -154,8 +155,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setType(newType:int):void
     {
-      application.trace("<" + this + " ButtonLink setType> called.", 1);
-      application.trace("<" + this + " ButtonLink setType> newType: " + newType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setType> newType: " + newType, 0);
       if (newType == EnumBaseShapeTypes.BASE_SHAPE_TYPE_FLAT()
        || newType == EnumBaseShapeTypes.BASE_SHAPE_TYPE_NONE()
        || newType == EnumBaseShapeTypes.BASE_SHAPE_TYPE_NOT_PRESSED()
@@ -164,7 +165,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         if (type != newType)
         {
           type = newType;
-          application.trace("<" + this + " ButtonLink setType> type is now: " + type, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setType> type is now: " + type, 0);
           repaintBackground();
         }
       }
@@ -175,7 +176,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function onRollOut():void
     {
-      application.trace("<" + this + " ButtonLink onRollOut> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink onRollOut> called.", 1);
       foregroundSprite.dispatchEvent(new MouseEvent(MouseEvent.ROLL_OUT));
     }
     /**
@@ -184,8 +185,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setUrl(s:String):void
     {
-      application.trace("<" + this + " ButtonLink setUrl> called.", 1);
-      application.trace("<" + this + " ButtonLink setUrl> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setUrl> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setUrl> s: " + s, 0);
       url = s;
     }
     /**
@@ -196,17 +197,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setPostData(arrAttrs:Array, arrVals:Array):void
     {
-      application.trace("<" + this + " ButtonLink setPostData> called.", 1);
-      application.trace("<" + this + " ButtonLink setPostData> arrAttrs: " + arrAttrs, 0);
-      application.trace("<" + this + " ButtonLink setPostData> arrVals: " + arrVals, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setPostData> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setPostData> arrAttrs: " + arrAttrs, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setPostData> arrVals: " + arrVals, 0);
       if (arrAttrs == null || arrVals == null)
       {
-        application.trace("<" + this + " ButtonLink setPostData> one of the arrays is null: " + arrAttrs + ", " + arrVals, 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ButtonLink setPostData> one of the arrays is null: " + arrAttrs + ", " + arrVals, 6);
         return;
       }
       if (arrAttrs.length != arrVals.length)
       {
-        application.trace("<" + this + " ButtonLink setPostData> lengths of arrays are not the same!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ButtonLink setPostData> lengths of arrays are not the same!", 6);
         return;
       }
       data = null;
@@ -223,9 +224,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMaxWidth(newWidth:int, allowMultiline:Boolean):void
     {
-      application.trace("<" + this + " ButtonLink setMaxWidth> called.", 1);
-      application.trace("<" + this + " ButtonLink setMaxWidth> newWidth: " + newWidth, 0);
-      application.trace("<" + this + " ButtonLink setMaxWidth> allowMultiline: " + allowMultiline, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setMaxWidth> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setMaxWidth> newWidth: " + newWidth, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setMaxWidth> allowMultiline: " + allowMultiline, 0);
       textLabel.setMaxWidth(newWidth, allowMultiline);
     }
     /**
@@ -234,9 +235,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " ButtonLink setDw> called.", 1);
-      application.trace("<" + this + " ButtonLink setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " ButtonLink setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this button come from the label of it, so this does nothing.
@@ -244,9 +245,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " ButtonLink setDh> called.", 1);
-      application.trace("<" + this + " ButtonLink setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ButtonLink setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this button come from the label of it, so this does nothing.
@@ -255,10 +256,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ButtonLink setDwh> called.", 1);
-      application.trace("<" + this + " ButtonLink setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " ButtonLink setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ButtonLink setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink setDwh> do nothing.", 1);
     }
     /**
      * Renders this button in its initialized state as soon as it gets onto the stage.
@@ -266,8 +267,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " ButtonLink addedToStage> called.", 1);
-      application.trace("<" + this + " ButtonLink addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink addedToStage> e: " + e, 0);
       super.addedToStage(e);
       resize();
     }
@@ -276,7 +277,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function baseWorkingButtonClick():void
     {
-      application.trace("<" + this + " ButtonLink baseWorkingButtonClick> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink baseWorkingButtonClick> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventClick);
     }
     /**
@@ -287,8 +288,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resize(e:Event = null):void
     {
-      application.trace("<" + this + " ButtonLink resize> called.", 1);
-      application.trace("<" + this + " ButtonLink resize> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink resize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink resize> e: " + e, 0);
       const w:int = textLabel.getDw();
       const h:int = textLabel.getDh();
       const p:int = application.getDynamicsConfig().getAppPadding();
@@ -303,7 +304,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function labelRepos():void
     {
-      application.trace("<" + this + " ButtonLink labelRepos> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink labelRepos> called.", 1);
       const p:int = application.getDynamicsConfig().getAppPadding();
       textLabel.setCxy(p, p);
     }
@@ -313,7 +314,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function repaintBackground():void
     {
-      application.trace("<" + this + " ButtonLink repaintBackground> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink repaintBackground> called.", 1);
       backgroundBaseShape.clear();
       if (type == EnumBaseShapeTypes.BASE_SHAPE_TYPE_PRESSED()
        || type == EnumBaseShapeTypes.BASE_SHAPE_TYPE_FLAT()
@@ -334,7 +335,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function repaintForeground():void
     {
-      application.trace("<" + this + " ButtonLink repaintForeground> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink repaintForeground> called.", 1);
       foregroundSprite.graphics.clear();
       foregroundSprite.graphics.lineStyle(0, 0, 0);
       foregroundSprite.graphics.beginFill(0, 0);
@@ -348,8 +349,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function rollOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonLink rollOver> called.", 1);
-      application.trace("<" + this + " ButtonLink rollOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink rollOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink rollOver> e: " + e, 0);
       if (getEnabled())
       {
         setType(EnumBaseShapeTypes.BASE_SHAPE_TYPE_NOT_PRESSED());
@@ -361,8 +362,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function rollOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonLink rollOut> called.", 1);
-      application.trace("<" + this + " ButtonLink rollOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink rollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink rollOut> e: " + e, 0);
       setType(EnumBaseShapeTypes.BASE_SHAPE_TYPE_NONE());
     }
     /**
@@ -371,8 +372,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function mouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonLink mouseDown> called.", 1);
-      application.trace("<" + this + " ButtonLink mouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink mouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink mouseDown> e: " + e, 0);
       if (getEnabled())
       {
         setType(EnumBaseShapeTypes.BASE_SHAPE_TYPE_PRESSED());
@@ -385,8 +386,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function click(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonLink click> called.", 1);
-      application.trace("<" + this + " ButtonLink click> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink click> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink click> e: " + e, 0);
       if (getEnabled())
       {
         if (getType() == EnumBaseShapeTypes.BASE_SHAPE_TYPE_PRESSED())
@@ -406,7 +407,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function navigateToUrlIfNotEmpty():void
     {
-      application.trace("<" + this + " ButtonLink navigateToUrlIfNotEmpty> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink navigateToUrlIfNotEmpty> called.", 1);
       if (url != null)
       {
         if (url.indexOf("http://") == 0 || url.indexOf("https://") == 0)
@@ -418,7 +419,7 @@ package com.kisscodesystems.KissAs3Fw.ui
           }
           urlRequest.method = URLRequestMethod.POST;
           urlRequest.url = url;
-          application.trace("<" + this + " ButtonLink navigateToUrlIfNotEmpty> go to " + url, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " ButtonLink navigateToUrlIfNotEmpty> go to " + url, 0);
           navigateToURL(urlRequest, "_blank");
         }
       }
@@ -428,8 +429,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " ButtonLink destroy> called.", 1);
-      application.trace("<" + this + " ButtonLink destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonLink destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       foregroundSprite.removeEventListener(MouseEvent.ROLL_OVER, rollOver);
       foregroundSprite.removeEventListener(MouseEvent.ROLL_OUT, rollOut);
       foregroundSprite.removeEventListener(MouseEvent.MOUSE_DOWN, mouseDown);
@@ -441,9 +442,9 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BOX_FRAME_CHANGED(), resize);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BOX_CORNER_CHANGED(), resize);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), resize);
-      application.trace("<" + this + " ButtonLink destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventClick.stopImmediatePropagation();
-      application.trace("<" + this + " ButtonLink destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonLink destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       backgroundBaseShape = null;
       textLabel = null;

@@ -79,8 +79,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function DatePanel(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " DatePanel> called.", 1);
-      application.trace("<" + this + " DatePanel> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       eventStepped = new Event(EnumEvents.EVENT_STEPPED());
       currentDateObject = new Date();
@@ -106,6 +106,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       firstButtonLink = createNavigationButton(EnumIcons.doubleleftarrow(), firstButtonLinkClicked);
       leftButtonLink = createNavigationButton(EnumIcons.leftarrow(), leftButtonLinkClicked);
       dateTextLabel = new TextLabel(application);
+      dateTextLabel.setPaddingEnabled(false);
       addChild(dateTextLabel);
       dateTextLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
       dateTextLabel.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), dateTextLabelResized);
@@ -120,6 +121,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       for (var k:int = 0; k < weekdaysCodesArray.length; k++)
       {
         var weekdayLabel:TextLabel = new TextLabel(application);
+        weekdayLabel.setPaddingEnabled(false);
         addChild(weekdayLabel);
         // the label is set before the listener is registered: setting it resizes that
         // label, and the listener repositions this panel of arrays that are built below
@@ -131,6 +133,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       for (var l:int = 1; l <= 31; l++)
       {
         var dayLabel:TextLabel = new TextLabel(application);
+        dayLabel.setPaddingEnabled(false);
         addChild(dayLabel);
         dayLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
         dayLabel.setLabel(twoDigits(l));
@@ -144,6 +147,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       for (var m:int = 0; m < 6; m++)
       {
         var weekLabel:TextLabel = new TextLabel(application);
+        weekLabel.setPaddingEnabled(false);
         addChild(weekLabel);
         weeksElementsArray.push(weekLabel);
       }
@@ -153,7 +157,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_DARK_CHANGED(), textFormatDarkChanged);
       reposElements();
       setSelectedDate(currentDateObject);
-      application.trace("<" + this + " DatePanel> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel> constructed.", 1);
     }
     /**
      * Returns the ActionScript 3 date time pattern the selected date is displayed by.
@@ -168,8 +172,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDateFormat(df:String):void
     {
-      application.trace("<" + this + " DatePanel setDateFormat> called.", 1);
-      application.trace("<" + this + " DatePanel setDateFormat> df: " + df, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setDateFormat> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel setDateFormat> df: " + df, 0);
       dateFormat = df;
       dateFormatter.setDateTimePattern(dateFormat);
       dateDisplay();
@@ -189,8 +193,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setHoursAndMinutes(v:Boolean):void
     {
-      application.trace("<" + this + " DatePanel setHoursAndMinutes> called.", 1);
-      application.trace("<" + this + " DatePanel setHoursAndMinutes> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setHoursAndMinutes> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel setHoursAndMinutes> v: " + v, 0);
       if (hoursAndMinutes != v)
       {
         hoursAndMinutes = v;
@@ -213,7 +217,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getSelectedDate():String
     {
-      application.trace("<" + this + " DatePanel getSelectedDate> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel getSelectedDate> called.", 1);
       var theDate:String = currentDateObject.getFullYear()
           + "-" + twoDigits(currentDateObject.getMonth() + 1)
           + "-" + twoDigits(currentDateObject.getDate());
@@ -221,7 +225,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         theDate += " " + twoDigits(currentDateObject.getHours()) + ":" + twoDigits(currentDateObject.getMinutes());
       }
-      application.trace("<" + this + " DatePanel getSelectedDate> theDate: " + theDate, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel getSelectedDate> theDate: " + theDate, 0);
       return theDate;
     }
     /**
@@ -232,8 +236,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSelectedDate(date:Date):void
     {
-      application.trace("<" + this + " DatePanel setSelectedDate> called.", 1);
-      application.trace("<" + this + " DatePanel setSelectedDate> date: " + date, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setSelectedDate> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel setSelectedDate> date: " + date, 0);
       const dateToSelect:Date = date != null ? date : new Date();
       currentDateObject = new Date(dateToSelect.getFullYear()
           , dateToSelect.getMonth()
@@ -277,7 +281,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function reposStaticContent():void
     {
-      application.trace("<" + this + " DatePanel reposStaticContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel reposStaticContent> called.", 1);
       const lineThickness:int = application.getDynamicsConfig().getAppLineThickness();
       const padding:int = application.getDynamicsConfig().getAppPadding();
       firstButtonLink.setCxy(lineThickness, lineThickness);
@@ -305,8 +309,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " DatePanel setEnabled> called.", 1);
-      application.trace("<" + this + " DatePanel setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel setEnabled> e: " + e, 0);
       super.setEnabled(e);
       firstButtonLink.setEnabled(e);
       leftButtonLink.setEnabled(e);
@@ -328,9 +332,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " DatePanel setDw> called.", 1);
-      application.trace("<" + this + " DatePanel setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " DatePanel setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this panel come from its calendar view, so this does nothing.
@@ -338,9 +342,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " DatePanel setDh> called.", 1);
-      application.trace("<" + this + " DatePanel setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " DatePanel setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this panel come from its calendar view, so this does nothing.
@@ -349,10 +353,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " DatePanel setDwh> called.", 1);
-      application.trace("<" + this + " DatePanel setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " DatePanel setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " DatePanel setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel setDwh> do nothing.", 1);
     }
     /**
      * Renders this panel in its initialized state as soon as it gets onto the stage.
@@ -360,8 +364,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " DatePanel addedToStage> called.", 1);
-      application.trace("<" + this + " DatePanel addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel addedToStage> e: " + e, 0);
       super.addedToStage(e);
       reposElements();
     }
@@ -373,8 +377,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createNavigationButton(iconType:String, clickListener:Function):ButtonLink
     {
-      application.trace("<" + this + " DatePanel createNavigationButton> called.", 1);
-      application.trace("<" + this + " DatePanel createNavigationButton> iconType: " + iconType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel createNavigationButton> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel createNavigationButton> iconType: " + iconType, 0);
       const buttonLink:ButtonLink = new ButtonLink(application);
       addChild(buttonLink);
       buttonLink.setIcon(iconType);
@@ -387,7 +391,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createElementsOfHoursAndMinutes():void
     {
-      application.trace("<" + this + " DatePanel createElementsOfHoursAndMinutes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel createElementsOfHoursAndMinutes> called.", 1);
       if (hoursListPicker == null)
       {
         hoursListPicker = new ListPicker(application);
@@ -401,6 +405,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       if (hmSepTextLabel == null)
       {
         hmSepTextLabel = new TextLabel(application);
+        hmSepTextLabel.setPaddingEnabled(false);
         addChild(hmSepTextLabel);
         hmSepTextLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
         hmSepTextLabel.setLabel(":");
@@ -423,7 +428,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeElementsOfHoursAndMinutes():void
     {
-      application.trace("<" + this + " DatePanel removeElementsOfHoursAndMinutes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel removeElementsOfHoursAndMinutes> called.", 1);
       if (hoursListPicker != null)
       {
         hoursListPicker.destroy();
@@ -458,7 +463,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function hoursPickersAreAvailable():Boolean
     {
-      application.trace("<" + this + " DatePanel hoursPickersAreAvailable> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel hoursPickersAreAvailable> called.", 1);
       return hoursAndMinutes && hoursListPicker != null && minutesListPicker != null && hmSepTextLabel != null;
     }
     /**
@@ -483,10 +488,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createDate(year:int, month:int, date:int):Date
     {
-      application.trace("<" + this + " DatePanel createDate> called.", 1);
-      application.trace("<" + this + " DatePanel createDate> year: " + year, 0);
-      application.trace("<" + this + " DatePanel createDate> month: " + month, 0);
-      application.trace("<" + this + " DatePanel createDate> date: " + date, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel createDate> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel createDate> year: " + year, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel createDate> month: " + month, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel createDate> date: " + date, 0);
       return new Date(year, month, date, getSelectedHour(), getSelectedMinute());
     }
     /**
@@ -497,9 +502,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stepSelectedDate(yearDelta:int, monthDelta:int):void
     {
-      application.trace("<" + this + " DatePanel stepSelectedDate> called.", 1);
-      application.trace("<" + this + " DatePanel stepSelectedDate> yearDelta: " + yearDelta, 0);
-      application.trace("<" + this + " DatePanel stepSelectedDate> monthDelta: " + monthDelta, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel stepSelectedDate> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel stepSelectedDate> yearDelta: " + yearDelta, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel stepSelectedDate> monthDelta: " + monthDelta, 0);
       setSelectedDate(createDate(currentDateObject.getFullYear() + yearDelta
           , currentDateObject.getMonth() + monthDelta
           , currentDateObject.getDate()));
@@ -511,8 +516,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function firstButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " DatePanel firstButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " DatePanel firstButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel firstButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel firstButtonLinkClicked> e: " + e, 0);
       stepSelectedDate(-1, 0);
     }
     /**
@@ -521,8 +526,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function leftButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " DatePanel leftButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " DatePanel leftButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel leftButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel leftButtonLinkClicked> e: " + e, 0);
       stepSelectedDate(0, -1);
     }
     /**
@@ -531,8 +536,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function rightButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " DatePanel rightButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " DatePanel rightButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel rightButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel rightButtonLinkClicked> e: " + e, 0);
       stepSelectedDate(0, 1);
     }
     /**
@@ -541,8 +546,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function lastButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " DatePanel lastButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " DatePanel lastButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel lastButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel lastButtonLinkClicked> e: " + e, 0);
       stepSelectedDate(1, 0);
     }
     /**
@@ -551,8 +556,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function todayButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " DatePanel todayButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " DatePanel todayButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel todayButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel todayButtonLinkClicked> e: " + e, 0);
       setSelectedDate(new Date());
       dispatchSelectedChanged();
     }
@@ -563,8 +568,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dayClicked(e:MouseEvent):void
     {
-      application.trace("<" + this + " DatePanel dayClicked> called.", 1);
-      application.trace("<" + this + " DatePanel dayClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel dayClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel dayClicked> e: " + e, 0);
       if (getEnabled() && isADayElement(e))
       {
         setSelectedDate(createDate(currentDateObject.getFullYear()
@@ -579,8 +584,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dayMouseOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " DatePanel dayMouseOver> called.", 1);
-      application.trace("<" + this + " DatePanel dayMouseOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel dayMouseOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel dayMouseOver> e: " + e, 0);
       if (getEnabled() && isADayElement(e))
       {
         markADayElement(TextLabel(e.target.parent), application.getComponentsConfig().getDatePanelAlphaMouseOver());
@@ -592,8 +597,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dayMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " DatePanel dayMouseDown> called.", 1);
-      application.trace("<" + this + " DatePanel dayMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel dayMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel dayMouseDown> e: " + e, 0);
       if (getEnabled() && isADayElement(e))
       {
         markADayElement(TextLabel(e.target.parent), application.getComponentsConfig().getDatePanelAlphaMouseDown());
@@ -605,8 +610,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dayMouseOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " DatePanel dayMouseOut> called.", 1);
-      application.trace("<" + this + " DatePanel dayMouseOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel dayMouseOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel dayMouseOut> e: " + e, 0);
       if (getEnabled())
       {
         paintDatesToBackground(true);
@@ -618,7 +623,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function isADayElement(e:MouseEvent):Boolean
     {
-      application.trace("<" + this + " DatePanel isADayElement> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel isADayElement> called.", 1);
       return e != null && e.target != null && e.target.parent is TextLabel;
     }
     /**
@@ -629,9 +634,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function markADayElement(textLabel:TextLabel, fillAlpha:Number):void
     {
-      application.trace("<" + this + " DatePanel markADayElement> called.", 1);
-      application.trace("<" + this + " DatePanel markADayElement> textLabel: " + textLabel, 0);
-      application.trace("<" + this + " DatePanel markADayElement> fillAlpha: " + fillAlpha, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel markADayElement> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel markADayElement> textLabel: " + textLabel, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel markADayElement> fillAlpha: " + fillAlpha, 0);
       background.graphics.clear();
       paintRect(textLabel, false, fillAlpha);
       paintDatesToBackground(false);
@@ -645,10 +650,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paintRect(textLabel:TextLabel, border:Boolean, fillAlpha:Number):void
     {
-      application.trace("<" + this + " DatePanel paintRect> called.", 1);
-      application.trace("<" + this + " DatePanel paintRect> textLabel: " + textLabel, 0);
-      application.trace("<" + this + " DatePanel paintRect> border: " + border, 0);
-      application.trace("<" + this + " DatePanel paintRect> fillAlpha: " + fillAlpha, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel paintRect> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel paintRect> textLabel: " + textLabel, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel paintRect> border: " + border, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel paintRect> fillAlpha: " + fillAlpha, 0);
       background.graphics.lineStyle(border ? application.getDynamicsConfig().getAppLineThickness() : 0
           , application.getDynamicsConfig().getAppFontColorDark()
           , border ? 1 : 0
@@ -664,8 +669,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paintDatesToBackground(toClear:Boolean):void
     {
-      application.trace("<" + this + " DatePanel paintDatesToBackground> called.", 1);
-      application.trace("<" + this + " DatePanel paintDatesToBackground> toClear: " + toClear, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel paintDatesToBackground> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel paintDatesToBackground> toClear: " + toClear, 0);
       if (toClear)
       {
         background.graphics.clear();
@@ -689,7 +694,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dateDisplay():void
     {
-      application.trace("<" + this + " DatePanel dateDisplay> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel dateDisplay> called.", 1);
       dateTextLabel.setLabel(dateFormatter.format(currentDateObject));
       paintDatesToBackground(false);
     }
@@ -698,7 +703,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposElements():void
     {
-      application.trace("<" + this + " DatePanel reposElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel reposElements> called.", 1);
       reposDaysWeeksWeekdays();
       reposStaticContent();
     }
@@ -710,7 +715,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposDaysWeeksWeekdays():void
     {
-      application.trace("<" + this + " DatePanel reposDaysWeeksWeekdays> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel reposDaysWeeksWeekdays> called.", 1);
       const lineThickness:int = application.getDynamicsConfig().getAppLineThickness();
       const padding:int = application.getDynamicsConfig().getAppPadding();
       // Every column of the calendar view is as wide as the widest weekday element.
@@ -773,7 +778,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposDateTextLabel():void
     {
-      application.trace("<" + this + " DatePanel reposDateTextLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel reposDateTextLabel> called.", 1);
       const lineThickness:int = application.getDynamicsConfig().getAppLineThickness();
       const padding:int = application.getDynamicsConfig().getAppPadding();
       dateTextLabel.setCxy((getDw() - dateTextLabel.getDw()) / 2, lineThickness + padding);
@@ -784,7 +789,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getFirstDayDelta():int
     {
-      application.trace("<" + this + " DatePanel getFirstDayDelta> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel getFirstDayDelta> called.", 1);
       const firstDayOfTheMonth:Date = new Date(currentDateObject.getFullYear(), currentDateObject.getMonth(), 1);
       return (firstDayOfTheMonth.getDay() - 1 + weekdaysElementsArray.length) % weekdaysElementsArray.length;
     }
@@ -797,8 +802,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getCurrentWeek(theDate:Date):int
     {
-      application.trace("<" + this + " DatePanel getCurrentWeek> called.", 1);
-      application.trace("<" + this + " DatePanel getCurrentWeek> theDate: " + theDate, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel getCurrentWeek> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel getCurrentWeek> theDate: " + theDate, 0);
       const firstDateOfTheYear:Date = new Date(theDate.getFullYear(), 0, 1);
       const firstDayOfTheYear:int = (firstDateOfTheYear.getDay() + (weekdaysCodesArray.length - 1)) % weekdaysCodesArray.length;
       const firstDateOfThatWeek:Date = new Date(theDate.getFullYear(), 0, 1);
@@ -823,7 +828,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         return getCurrentWeek(new Date(firstDateOfThatWeek.getFullYear(), firstDateOfThatWeek.getMonth(), firstDateOfThatWeek.getDate() - 1));
       }
-      application.trace("<" + this + " DatePanel getCurrentWeek> weekNumber: " + weekNumber, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel getCurrentWeek> weekNumber: " + weekNumber, 0);
       return weekNumber;
     }
     /**
@@ -831,7 +836,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function isLeapYear():Boolean
     {
-      application.trace("<" + this + " DatePanel isLeapYear> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel isLeapYear> called.", 1);
       const year:int = currentDateObject.getFullYear();
       return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
     }
@@ -840,7 +845,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getMonthLength():int
     {
-      application.trace("<" + this + " DatePanel getMonthLength> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel getMonthLength> called.", 1);
       const month:int = currentDateObject.getMonth() + 1;
       var monthLength:int = 31;
       if (month == 2)
@@ -851,7 +856,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         monthLength = 30;
       }
-      application.trace("<" + this + " DatePanel getMonthLength> monthLength: " + monthLength, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel getMonthLength> monthLength: " + monthLength, 0);
       return monthLength;
     }
     /**
@@ -868,8 +873,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function objectsSizesChanged(e:Event):void
     {
-      application.trace("<" + this + " DatePanel objectsSizesChanged> called.", 1);
-      application.trace("<" + this + " DatePanel objectsSizesChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel objectsSizesChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel objectsSizesChanged> e: " + e, 0);
       reposElements();
     }
     /**
@@ -879,8 +884,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dateTextLabelResized(e:Event):void
     {
-      application.trace("<" + this + " DatePanel dateTextLabelResized> called.", 1);
-      application.trace("<" + this + " DatePanel dateTextLabelResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel dateTextLabelResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel dateTextLabelResized> e: " + e, 0);
       reposDateTextLabel();
     }
     /**
@@ -890,8 +895,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function hoursOrMinutesResized(e:Event):void
     {
-      application.trace("<" + this + " DatePanel hoursOrMinutesResized> called.", 1);
-      application.trace("<" + this + " DatePanel hoursOrMinutesResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel hoursOrMinutesResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel hoursOrMinutesResized> e: " + e, 0);
       reposElements();
     }
     /**
@@ -904,8 +909,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function hoursOrMinutesChanged(e:Event):void
     {
-      application.trace("<" + this + " DatePanel hoursOrMinutesChanged> called.", 1);
-      application.trace("<" + this + " DatePanel hoursOrMinutesChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel hoursOrMinutesChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel hoursOrMinutesChanged> e: " + e, 0);
       refreshSelectedDateFromPickers();
       dispatchSelectedStepped();
     }
@@ -914,7 +919,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshSelectedDateFromPickers():void
     {
-      application.trace("<" + this + " DatePanel refreshSelectedDateFromPickers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel refreshSelectedDateFromPickers> called.", 1);
       setSelectedDate(createDate(currentDateObject.getFullYear()
           , currentDateObject.getMonth()
           , currentDateObject.getDate()));
@@ -926,8 +931,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paddingChanged(e:Event):void
     {
-      application.trace("<" + this + " DatePanel paddingChanged> called.", 1);
-      application.trace("<" + this + " DatePanel paddingChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel paddingChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel paddingChanged> e: " + e, 0);
       reposElements();
     }
     /**
@@ -937,8 +942,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function lineThicknessChanged(e:Event):void
     {
-      application.trace("<" + this + " DatePanel lineThicknessChanged> called.", 1);
-      application.trace("<" + this + " DatePanel lineThicknessChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel lineThicknessChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel lineThicknessChanged> e: " + e, 0);
       reposElements();
       paintDatesToBackground(true);
     }
@@ -949,8 +954,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textFormatDarkChanged(e:Event):void
     {
-      application.trace("<" + this + " DatePanel textFormatDarkChanged> called.", 1);
-      application.trace("<" + this + " DatePanel textFormatDarkChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel textFormatDarkChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel textFormatDarkChanged> e: " + e, 0);
       paintDatesToBackground(true);
     }
     /**
@@ -958,7 +963,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchSelectedChanged():void
     {
-      application.trace("<" + this + " DatePanel dispatchSelectedChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel dispatchSelectedChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventChanged);
@@ -969,7 +974,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchSelectedStepped():void
     {
-      application.trace("<" + this + " DatePanel dispatchSelectedStepped> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel dispatchSelectedStepped> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventStepped);
@@ -980,8 +985,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " DatePanel destroy> called.", 1);
-      application.trace("<" + this + " DatePanel destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePanel destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_DARK_CHANGED(), textFormatDarkChanged);
@@ -993,7 +998,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         dayLabel.removeEventListener(MouseEvent.MOUSE_OUT, dayMouseOut);
         dayLabel.removeEventListener(MouseEvent.MOUSE_DOWN, dayMouseDown);
       }
-      application.trace("<" + this + " DatePanel destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       eventStepped.stopImmediatePropagation();
       background.graphics.clear();
@@ -1009,7 +1014,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       weekdaysElementsArray.splice(0);
       weeksElementsArray.splice(0);
       daysElementsArray.splice(0);
-      application.trace("<" + this + " DatePanel destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePanel destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       eventChanged = null;
       eventStepped = null;

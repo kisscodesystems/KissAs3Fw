@@ -46,8 +46,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Rater(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Rater> called.", 1);
-      application.trace("<" + this + " Rater> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       background = new BaseShape(application);
       addChild(background);
@@ -67,7 +67,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), redrawBackgroundAndForeground);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), redrawBackgroundAndForeground);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), redrawBackgroundAndForeground);
-      application.trace("<" + this + " Rater> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater> constructed.", 1);
     }
     /**
      * Returns the rate this object displays at the moment.
@@ -82,8 +82,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setRate(newRate:Number):void
     {
-      application.trace("<" + this + " Rater setRate> called.", 1);
-      application.trace("<" + this + " Rater setRate> newRate: " + newRate, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater setRate> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater setRate> newRate: " + newRate, 0);
       rate = newRate;
       updateRateDisplaying(rate);
     }
@@ -100,8 +100,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setReadonly(b:Boolean):void
     {
-      application.trace("<" + this + " Rater setReadonly> called.", 1);
-      application.trace("<" + this + " Rater setReadonly> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater setReadonly> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater setReadonly> b: " + b, 0);
       readonly = b;
       if (readonly)
       {
@@ -115,9 +115,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Rater setDw> called.", 1);
-      application.trace("<" + this + " Rater setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " Rater setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from the number and the size of its stars,
@@ -126,9 +126,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Rater setDh> called.", 1);
-      application.trace("<" + this + " Rater setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Rater setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from the number and the size of its stars,
@@ -138,10 +138,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Rater setDwh> called.", 1);
-      application.trace("<" + this + " Rater setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Rater setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Rater setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater setDwh> do nothing.", 1);
     }
     /**
      * Renders this object in its initialized state as soon as it gets onto the stage.
@@ -149,8 +149,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Rater addedToStage> called.", 1);
-      application.trace("<" + this + " Rater addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater addedToStage> e: " + e, 0);
       super.addedToStage(e);
       reposResizeStars();
     }
@@ -161,8 +161,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function rollOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " Rater rollOver> called.", 1);
-      application.trace("<" + this + " Rater rollOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater rollOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater rollOver> e: " + e, 0);
       if (!readonly && getEnabled())
       {
         foreground.addEventListener(MouseEvent.MOUSE_MOVE, mouseMove, false, 0, true);
@@ -175,8 +175,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function rollOut(e:MouseEvent = null):void
     {
-      application.trace("<" + this + " Rater rollOut> called.", 1);
-      application.trace("<" + this + " Rater rollOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater rollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater rollOut> e: " + e, 0);
       foreground.removeEventListener(MouseEvent.MOUSE_MOVE, mouseMove);
       foreground.removeEventListener(MouseEvent.CLICK, click);
       updateRateDisplaying(rate);
@@ -189,8 +189,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function click(e:MouseEvent):void
     {
-      application.trace("<" + this + " Rater click> called.", 1);
-      application.trace("<" + this + " Rater click> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater click> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater click> e: " + e, 0);
       rate = getRateValueByMouse();
       if (getBaseEventDispatcher() != null)
       {
@@ -204,8 +204,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function mouseMove(e:MouseEvent):void
     {
-      application.trace("<" + this + " Rater mouseMove> called.", 0);
-      application.trace("<" + this + " Rater mouseMove> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater mouseMove> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater mouseMove> e: " + e, 0);
       updateRateDisplaying(getRateValueByMouse());
     }
     /**
@@ -215,10 +215,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getRateValueByMouse():Number
     {
-      application.trace("<" + this + " Rater getRateValueByMouse> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater getRateValueByMouse> called.", 0);
       const rateValue:Number = Math.max(0, Math.min(application.getComponentsConfig().getRaterNumOfStars()
           , Math.round((foreground.mouseX - application.getDynamicsConfig().getAppPadding()) / starsw * 2) / 2));
-      application.trace("<" + this + " Rater getRateValueByMouse> rateValue: " + rateValue, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater getRateValueByMouse> rateValue: " + rateValue, 0);
       return rateValue;
     }
     /**
@@ -226,7 +226,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createStars():void
     {
-      application.trace("<" + this + " Rater createStars> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater createStars> called.", 1);
       clearStars();
       for (var i:int = 0; i < application.getComponentsConfig().getRaterNumOfStars(); i++)
       {
@@ -242,7 +242,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function clearStars():void
     {
-      application.trace("<" + this + " Rater clearStars> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater clearStars> called.", 1);
       for (var i:int = 0; i < starsArray.length; i++)
       {
         if (starsArray[i] is Icon)
@@ -263,9 +263,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updateStarsw():void
     {
-      application.trace("<" + this + " Rater updateStarsw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater updateStarsw> called.", 1);
       starsw = application.getDynamicsConfig().getTextFieldHeight(EnumTextTypes.TEXT_TYPE_MID());
-      application.trace("<" + this + " Rater updateStarsw> starsw: " + starsw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater updateStarsw> starsw: " + starsw, 0);
     }
     /**
      * Displays the given rate on the stars of this object.
@@ -273,8 +273,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updateRateDisplaying(rateToDisplay:Number):void
     {
-      application.trace("<" + this + " Rater updateRateDisplaying> called.", 1);
-      application.trace("<" + this + " Rater updateRateDisplaying> rateToDisplay: " + rateToDisplay, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater updateRateDisplaying> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater updateRateDisplaying> rateToDisplay: " + rateToDisplay, 0);
       for (var i:int = 0; i < starsArray.length; i++)
       {
         if (starsArray[i] is Icon)
@@ -298,7 +298,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResizeStars():void
     {
-      application.trace("<" + this + " Rater reposResizeStars> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater reposResizeStars> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       for (var i:int = 0; i < starsArray.length; i++)
       {
@@ -318,8 +318,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paddingChanged(e:Event):void
     {
-      application.trace("<" + this + " Rater paddingChanged> called.", 1);
-      application.trace("<" + this + " Rater paddingChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater paddingChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater paddingChanged> e: " + e, 0);
       reposResizeStars();
     }
     /**
@@ -329,8 +329,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textFormatMidChanged(e:Event):void
     {
-      application.trace("<" + this + " Rater textFormatMidChanged> called.", 1);
-      application.trace("<" + this + " Rater textFormatMidChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater textFormatMidChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater textFormatMidChanged> e: " + e, 0);
       updateStarsw();
       reposResizeStars();
     }
@@ -342,8 +342,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawBackgroundAndForeground(e:Event = null):void
     {
-      application.trace("<" + this + " Rater redrawBackgroundAndForeground> called.", 1);
-      application.trace("<" + this + " Rater redrawBackgroundAndForeground> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater redrawBackgroundAndForeground> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater redrawBackgroundAndForeground> e: " + e, 0);
       background.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorMid()
@@ -363,8 +363,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Rater destroy> called.", 1);
-      application.trace("<" + this + " Rater destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Rater destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), textFormatMidChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), redrawBackgroundAndForeground);
@@ -378,10 +378,10 @@ package com.kisscodesystems.KissAs3Fw.ui
       foreground.removeEventListener(MouseEvent.ROLL_OUT, rollOut);
       foreground.removeEventListener(MouseEvent.MOUSE_MOVE, mouseMove);
       foreground.removeEventListener(MouseEvent.CLICK, click);
-      application.trace("<" + this + " Rater destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       starsArray.splice(0);
-      application.trace("<" + this + " Rater destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Rater destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       readonly = false;
       background = null;

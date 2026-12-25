@@ -50,7 +50,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       openSound = new files.openClass() as Sound;
       screenlockSound = new files.screenlockClass() as Sound;
       settingsSound = new files.settingsClass() as Sound;
-      application.trace("<SoundManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<SoundManager> constructed.", 1);
     }
     public function playSound(soundType:String, startTime:Number = 0):SoundChannel
     {
@@ -92,7 +92,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<SoundManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<SoundManager destroy> called.", 1);
       buttonSound = null;
       confirmSound = null;
       errorSound = null;

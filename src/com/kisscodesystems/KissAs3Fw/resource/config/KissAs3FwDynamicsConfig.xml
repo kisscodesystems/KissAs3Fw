@@ -41,9 +41,9 @@
   <value key="appBoxFrame">[BOX_FRAME_FULL]</value>
   <value key="appBackgroundColorRand">false</value>
   <value key="appBackgroundColorToFont">false</value>
-  <value key="appBackgroundColorDark">0xC7C7C7</value>
-  <value key="appBackgroundColorMid">0x090909</value>
-  <value key="appBackgroundColorBright">0x050505</value>
+  <value key="appBackgroundColorDark">0xC2AEB8</value>
+  <value key="appBackgroundColorMid">0x2B2D3E</value>
+  <value key="appBackgroundColorBright">0x366F94</value>
   <value key="appBackgroundColorAlpha">0.16</value>
   <value key="appBackgroundAlign">[BACKGROUND_ALIGN_MOSAIC]</value>
   <value key="appBackgroundAlpha">1</value>
@@ -54,8 +54,8 @@
   <value key="appFontColorRand">false</value>
   <value key="appFontColorToBackground">false</value>
   <value key="appFontColorBright">0xFEFEFE</value>
-  <value key="appFontColorMid">0xF9F9F9</value>
-  <value key="appFontColorDark">0x373737</value>
+  <value key="appFontColorMid">0xF3F8F7</value>
+  <value key="appFontColorDark">0x383A4F</value>
   <value key="appFontBold">false</value>
   <value key="appFontItalic">false</value>
 </config>

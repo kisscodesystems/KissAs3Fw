@@ -97,8 +97,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Widget(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Widget> called.", 1);
-      application.trace("<" + this + " Widget> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget> applicationRef: " + applicationRef, 0);
       if (application.getComponentsConfig().getWidgetEnableManualResize())
       {
         widgetResizer = new WidgetResizer(application, this);
@@ -119,6 +119,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       backLabel.setIsBright(true);
       backLabel.setType(1);
       textLabel = new TextLabel(application);
+      textLabel.setPaddingEnabled(false);
       addChild(textLabel);
       textLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
       widgetMover = new WidgetMover(application, this);
@@ -149,7 +150,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       eventWidgetClosed = new Event(EnumEvents.EVENT_WIDGET_CLOSED());
       setEventDispatcherObjectToThis();
       setDwh(application.getComponentsConfig().getWidgetSizeStandardWidth(), application.getComponentsConfig().getWidgetSizeStandardHeight());
-      application.trace("<" + this + " Widget> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget> constructed.", 1);
     }
     /**
      * Returns the index of the widget container this widget belongs to.
@@ -164,8 +165,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setContentId(cid:int):void
     {
-      application.trace("<" + this + " Widget setContentId> called.", 1);
-      application.trace("<" + this + " Widget setContentId> cid: " + cid, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setContentId> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentId> cid: " + cid, 0);
       contentId = cid;
     }
     /**
@@ -181,8 +182,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setWidgetId(id:int):void
     {
-      application.trace("<" + this + " Widget setWidgetId> called.", 1);
-      application.trace("<" + this + " Widget setWidgetId> id: " + id, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setWidgetId> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setWidgetId> id: " + id, 0);
       if (widgetId == -1)
       {
         widgetId = id;
@@ -201,8 +202,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setWidgetHeaderCode(header:String):void
     {
-      application.trace("<" + this + " Widget setWidgetHeaderCode> called.", 1);
-      application.trace("<" + this + " Widget setWidgetHeaderCode> header: " + header, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setWidgetHeaderCode> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setWidgetHeaderCode> header: " + header, 0);
       if (widgetHeader == null)
       {
         changeWidgetHeaderCode(header);
@@ -214,8 +215,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setWidgetHeaderIcon(icon:String):void
     {
-      application.trace("<" + this + " Widget setWidgetHeaderIcon> called.", 1);
-      application.trace("<" + this + " Widget setWidgetHeaderIcon> icon: " + icon, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setWidgetHeaderIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setWidgetHeaderIcon> icon: " + icon, 0);
       if (textLabel != null)
       {
         textLabel.setIcon(icon);
@@ -228,8 +229,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setWidgetHeaderEmoji(emoji:String):void
     {
-      application.trace("<" + this + " Widget setWidgetHeaderEmoji> called.", 1);
-      application.trace("<" + this + " Widget setWidgetHeaderEmoji> emoji: " + emoji, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setWidgetHeaderEmoji> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setWidgetHeaderEmoji> emoji: " + emoji, 0);
       if (textLabel != null)
       {
         textLabel.setEmoji(emoji);
@@ -248,8 +249,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setWidgetType(type:String):void
     {
-      application.trace("<" + this + " Widget setWidgetType> called.", 1);
-      application.trace("<" + this + " Widget setWidgetType> type: " + type, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setWidgetType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setWidgetType> type: " + type, 0);
       if (widgetType == null)
       {
         widgetType = type;
@@ -268,8 +269,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setHidden(hidden:Boolean):void
     {
-      application.trace("<" + this + " Widget setHidden> called.", 1);
-      application.trace("<" + this + " Widget setHidden> hidden: " + hidden, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setHidden> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setHidden> hidden: " + hidden, 0);
       if (mask == null)
       {
         if (hidden)
@@ -311,8 +312,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIsWidgetInFullscreen(b:Boolean):void
     {
-      application.trace("<" + this + " Widget setIsWidgetInFullscreen> called.", 1);
-      application.trace("<" + this + " Widget setIsWidgetInFullscreen> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setIsWidgetInFullscreen> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setIsWidgetInFullscreen> b: " + b, 0);
       if (widgetInFullscreen != b)
       {
         widgetInFullscreen = b;
@@ -358,7 +359,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getActiveIndex():int
     {
-      application.trace("<" + this + " Widget getActiveIndex> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget getActiveIndex> called.", 1);
       if (contentMultiple != null)
       {
         return contentMultiple.getActiveIndex();
@@ -380,11 +381,15 @@ package com.kisscodesystems.KissAs3Fw.ui
       return contentMultiple.getCy();
     }
     /**
-     * Returns the width available for the content of this widget.
+     * Returns the width available for the content of this widget: the width the elements of
+     * it can be laid out to, without the room the side strips of the scroll keep on the left
+     * and on the right of a content that is scrolled vertically. It changes with that room,
+     * which is told by the edge insets changed event of the dispatcher of the content, see
+     * getContentBaseEventDispatcher.
      */
     public function getContentDw():int
     {
-      return contentMultiple.getContentDw();
+      return contentMultiple.getContentInnerDw();
     }
     /**
      * Returns the height available for the content of this widget.
@@ -432,9 +437,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementsFix(index:int, es:int):void
     {
-      application.trace("<" + this + " Widget setElementsFix> called.", 1);
-      application.trace("<" + this + " Widget setElementsFix> index: " + index, 0);
-      application.trace("<" + this + " Widget setElementsFix> es: " + es, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setElementsFix> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementsFix> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementsFix> es: " + es, 0);
       contentMultiple.setElementsFix(index, es);
     }
     /**
@@ -454,10 +459,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function changeCellIndex(index:int, displayObject:DisplayObject, cellIndex:int):void
     {
-      application.trace("<" + this + " Widget changeCellIndex> called.", 1);
-      application.trace("<" + this + " Widget changeCellIndex> index: " + index, 0);
-      application.trace("<" + this + " Widget changeCellIndex> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " Widget changeCellIndex> cellIndex: " + cellIndex, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget changeCellIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget changeCellIndex> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget changeCellIndex> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget changeCellIndex> cellIndex: " + cellIndex, 0);
       contentMultiple.changeCellIndex(index, displayObject, cellIndex);
     }
     /**
@@ -480,10 +485,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementAlignHorizontal(index:int, displayObject:DisplayObject, align:String):void
     {
-      application.trace("<" + this + " Widget setElementAlignHorizontal> called.", 1);
-      application.trace("<" + this + " Widget setElementAlignHorizontal> index: " + index, 0);
-      application.trace("<" + this + " Widget setElementAlignHorizontal> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " Widget setElementAlignHorizontal> align: " + align, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setElementAlignHorizontal> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementAlignHorizontal> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementAlignHorizontal> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementAlignHorizontal> align: " + align, 0);
       contentMultiple.setElementAlignHorizontal(index, displayObject, align);
     }
     /**
@@ -506,10 +511,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementAlignVertical(index:int, displayObject:DisplayObject, align:String):void
     {
-      application.trace("<" + this + " Widget setElementAlignVertical> called.", 1);
-      application.trace("<" + this + " Widget setElementAlignVertical> index: " + index, 0);
-      application.trace("<" + this + " Widget setElementAlignVertical> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " Widget setElementAlignVertical> align: " + align, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setElementAlignVertical> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementAlignVertical> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementAlignVertical> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementAlignVertical> align: " + align, 0);
       contentMultiple.setElementAlignVertical(index, displayObject, align);
     }
     /**
@@ -533,10 +538,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementFill(index:int, displayObject:DisplayObject, fill:Boolean):void
     {
-      application.trace("<" + this + " Widget setElementFill> called.", 1);
-      application.trace("<" + this + " Widget setElementFill> index: " + index, 0);
-      application.trace("<" + this + " Widget setElementFill> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " Widget setElementFill> fill: " + fill, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setElementFill> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementFill> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementFill> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementFill> fill: " + fill, 0);
       contentMultiple.setElementFill(index, displayObject, fill);
     }
     /**
@@ -559,10 +564,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementDock(index:int, displayObject:DisplayObject, dock:String):void
     {
-      application.trace("<" + this + " Widget setElementDock> called.", 1);
-      application.trace("<" + this + " Widget setElementDock> index: " + index, 0);
-      application.trace("<" + this + " Widget setElementDock> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " Widget setElementDock> dock: " + dock, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setElementDock> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementDock> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementDock> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setElementDock> dock: " + dock, 0);
       contentMultiple.setElementDock(index, displayObject, dock);
     }
     /**
@@ -583,9 +588,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setGapFactor(index:int, factor:int):void
     {
-      application.trace("<" + this + " Widget setGapFactor> called.", 1);
-      application.trace("<" + this + " Widget setGapFactor> index: " + index, 0);
-      application.trace("<" + this + " Widget setGapFactor> factor: " + factor, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setGapFactor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setGapFactor> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setGapFactor> factor: " + factor, 0);
       contentMultiple.setGapFactor(index, factor);
     }
     /**
@@ -596,7 +601,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getDwFromParentContent():int
     {
-      application.trace("<" + this + " Widget getDwFromParentContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget getDwFromParentContent> called.", 1);
       const contentSingle:ContentSingle = getParentContentSingle();
       var dwFromParentContent:int = 0;
       if (contentSingle != null)
@@ -605,7 +610,7 @@ package com.kisscodesystems.KissAs3Fw.ui
           ? contentSingle.getDw()
           : contentSingle.getDw() - application.getComponentsConfig().getWidgetsMargin() * 2;
       }
-      application.trace("<" + this + " Widget getDwFromParentContent> dwFromParentContent: " + dwFromParentContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget getDwFromParentContent> dwFromParentContent: " + dwFromParentContent, 0);
       return dwFromParentContent;
     }
     /**
@@ -616,7 +621,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getDhFromParentContent():int
     {
-      application.trace("<" + this + " Widget getDhFromParentContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget getDhFromParentContent> called.", 1);
       const contentSingle:ContentSingle = getParentContentSingle();
       var dhFromParentContent:int = 0;
       if (contentSingle != null)
@@ -625,7 +630,7 @@ package com.kisscodesystems.KissAs3Fw.ui
           ? contentSingle.getDh()
           : contentSingle.getDh() - application.getComponentsConfig().getWidgetsMargin() * 2;
       }
-      application.trace("<" + this + " Widget getDhFromParentContent> dhFromParentContent: " + dhFromParentContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget getDhFromParentContent> dhFromParentContent: " + dhFromParentContent, 0);
       return dhFromParentContent;
     }
     /**
@@ -643,8 +648,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMenuOpen(o:Boolean):void
     {
-      application.trace("<" + this + " Widget setMenuOpen> called.", 1);
-      application.trace("<" + this + " Widget setMenuOpen> o: " + o, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setMenuOpen> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setMenuOpen> o: " + o, 0);
       if (widgetMenu != null && buttonLinkMore != null && menuOpen != o)
       {
         menuOpen = o;
@@ -680,10 +685,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setButtonsVisible(prev:Boolean, next:Boolean, list:Boolean):void
     {
-      application.trace("<" + this + " Widget setButtonsVisible> called.", 1);
-      application.trace("<" + this + " Widget setButtonsVisible> prev: " + prev, 0);
-      application.trace("<" + this + " Widget setButtonsVisible> next: " + next, 0);
-      application.trace("<" + this + " Widget setButtonsVisible> list: " + list, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setButtonsVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setButtonsVisible> prev: " + prev, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setButtonsVisible> next: " + next, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setButtonsVisible> list: " + list, 0);
       if (widgetMenu != null)
       {
         widgetMenu.setNavigationRowsVisible(prev, next, list);
@@ -696,8 +701,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setButtonMoveVisible(move:Boolean):void
     {
-      application.trace("<" + this + " Widget setButtonMoveVisible> called.", 1);
-      application.trace("<" + this + " Widget setButtonMoveVisible> move: " + move, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setButtonMoveVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setButtonMoveVisible> move: " + move, 0);
       if (widgetMenu != null)
       {
         if ((move && buttonMoveEventPossible) || !move)
@@ -713,8 +718,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setButtonClosVisible(clos:Boolean):void
     {
-      application.trace("<" + this + " Widget setButtonClosVisible> called.", 1);
-      application.trace("<" + this + " Widget setButtonClosVisible> clos: " + clos, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setButtonClosVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setButtonClosVisible> clos: " + clos, 0);
       if (buttonLinkClos != null)
       {
         if ((clos && buttonClosEventPossible) || !clos)
@@ -729,8 +734,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setButtonMoveEventPossible(p:Boolean):void
     {
-      application.trace("<" + this + " Widget setButtonMoveEventPossible> called.", 1);
-      application.trace("<" + this + " Widget setButtonMoveEventPossible> p: " + p, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setButtonMoveEventPossible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setButtonMoveEventPossible> p: " + p, 0);
       buttonMoveEventPossible = p;
       if (!buttonMoveEventPossible)
       {
@@ -743,8 +748,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setButtonClosEventPossible(p:Boolean):void
     {
-      application.trace("<" + this + " Widget setButtonClosEventPossible> called.", 1);
-      application.trace("<" + this + " Widget setButtonClosEventPossible> p: " + p, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setButtonClosEventPossible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setButtonClosEventPossible> p: " + p, 0);
       buttonClosEventPossible = p;
       if (!buttonClosEventPossible)
       {
@@ -761,11 +766,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setContentPosition(index:int, newCxContent:int, newCyContent:int, toDispatchEvents:Boolean):void
     {
-      application.trace("<" + this + " Widget setContentPosition> called.", 1);
-      application.trace("<" + this + " Widget setContentPosition> index: " + index, 0);
-      application.trace("<" + this + " Widget setContentPosition> newCxContent: " + newCxContent, 0);
-      application.trace("<" + this + " Widget setContentPosition> newCyContent: " + newCyContent, 0);
-      application.trace("<" + this + " Widget setContentPosition> toDispatchEvents: " + toDispatchEvents, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setContentPosition> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentPosition> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentPosition> newCxContent: " + newCxContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentPosition> newCyContent: " + newCyContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentPosition> toDispatchEvents: " + toDispatchEvents, 0);
       contentMultiple.setContentPosition(index, newCxContent, newCyContent, toDispatchEvents);
     }
     /**
@@ -792,10 +797,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDwhContent(index:int, newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Widget setDwhContent> called.", 1);
-      application.trace("<" + this + " Widget setDwhContent> index: " + index, 0);
-      application.trace("<" + this + " Widget setDwhContent> newdw: " + newdw, 0);
-      application.trace("<" + this + " Widget setDwhContent> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setDwhContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setDwhContent> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setDwhContent> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setDwhContent> newdh: " + newdh, 0);
       contentMultiple.setDwhContent(index, newdw, newdh);
     }
     /**
@@ -805,9 +810,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setOrientation(index:int, o:String):void
     {
-      application.trace("<" + this + " Widget setOrientation> called.", 1);
-      application.trace("<" + this + " Widget setOrientation> index: " + index, 0);
-      application.trace("<" + this + " Widget setOrientation> o: " + o, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setOrientation> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setOrientation> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setOrientation> o: " + o, 0);
       contentMultiple.setOrientation(index, o);
     }
     /**
@@ -817,9 +822,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setInfoContent(tc:String, html:Boolean = false):void
     {
-      application.trace("<" + this + " Widget setInfoContent> called.", 1);
-      application.trace("<" + this + " Widget setInfoContent> tc: " + tc, 0);
-      application.trace("<" + this + " Widget setInfoContent> html: " + html, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setInfoContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setInfoContent> tc: " + tc, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setInfoContent> html: " + html, 0);
       // this sets the visibility of the content, so the submenu has to give it back first
       setMenuOpen(false);
       if (hintTextBox == null)
@@ -860,13 +865,13 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setInfoContentVisible(b:Boolean):void
     {
-      application.trace("<" + this + " Widget setInfoContentVisible> called.", 1);
-      application.trace("<" + this + " Widget setInfoContentVisible> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setInfoContentVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setInfoContentVisible> b: " + b, 0);
       // this sets the visibility of the content, so the submenu has to give it back first
       setMenuOpen(false);
       if (contentMultiple == null || hintTextBox == null)
       {
-        application.trace("<" + this + " Widget setInfoContentVisible> there is no info content to be swapped.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Widget setInfoContentVisible> there is no info content to be swapped.", 1);
         return;
       }
       contentMultiple.visible = !b;
@@ -887,7 +892,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function clearInfoContent():void
     {
-      application.trace("<" + this + " Widget clearInfoContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget clearInfoContent> called.", 1);
       // this sets the visibility of the content, so the submenu has to give it back first
       setMenuOpen(false);
       if (hintTextBox != null)
@@ -915,7 +920,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIniSizes():void
     {
-      application.trace("<" + this + " Widget setIniSizes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setIniSizes> called.", 1);
       const factor:Number = application.getComponentsConfig().getWidgetSizeFromFontSizeFactor();
       const origFontSize:int = 16;
       const currFontSize:int = application.getFontSizeInUse();
@@ -944,7 +949,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDesktopSizes():void
     {
-      application.trace("<" + this + " Widget setDesktopSizes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setDesktopSizes> called.", 1);
       if (displayedInFullscreen)
       {
         // the pointer can stand on this widget at the very moment it takes its own
@@ -976,7 +981,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMobileSizes():void
     {
-      application.trace("<" + this + " Widget setMobileSizes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setMobileSizes> called.", 1);
       displayedInFullscreen = false;
       // every widget of a mobile mode covers the whole content it stands in already, so
       // there is nothing the fullscreen row could maximize there
@@ -994,7 +999,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFullscreenSizes():void
     {
-      application.trace("<" + this + " Widget setFullscreenSizes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setFullscreenSizes> called.", 1);
       displayedInFullscreen = true;
       if (widgetMenu != null)
       {
@@ -1007,7 +1012,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDefaultContent():void
     {
-      application.trace("<" + this + " Widget setDefaultContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setDefaultContent> called.", 1);
       if (contentMultiple != null)
       {
         contentMultiple.setDefaultContent();
@@ -1020,9 +1025,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function addContent(label:String, it:String = ""):int
     {
-      application.trace("<" + this + " Widget addContent> called.", 1);
-      application.trace("<" + this + " Widget addContent> label: " + label, 0);
-      application.trace("<" + this + " Widget addContent> it: " + it, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget addContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addContent> label: " + label, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addContent> it: " + it, 0);
       return contentMultiple.addContent(label, it);
     }
     /**
@@ -1033,8 +1038,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function addHiddenContent(label:String):int
     {
-      application.trace("<" + this + " Widget addHiddenContent> called.", 1);
-      application.trace("<" + this + " Widget addHiddenContent> label: " + label, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget addHiddenContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addHiddenContent> label: " + label, 0);
       return contentMultiple.addHiddenContent(label);
     }
     /**
@@ -1043,8 +1048,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function removeContent(index:int):void
     {
-      application.trace("<" + this + " Widget removeContent> called.", 1);
-      application.trace("<" + this + " Widget removeContent> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget removeContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget removeContent> index: " + index, 0);
       if (contentMultiple != null)
       {
         contentMultiple.removeContent(index);
@@ -1056,8 +1061,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setActiveContent(index:int):void
     {
-      application.trace("<" + this + " Widget setActiveContent> called.", 1);
-      application.trace("<" + this + " Widget setActiveContent> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setActiveContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setActiveContent> index: " + index, 0);
       if (contentMultiple != null)
       {
         contentMultiple.setActiveIndex(index);
@@ -1069,8 +1074,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setButtonBarVisible(v:Boolean):void
     {
-      application.trace("<" + this + " Widget setButtonBarVisible> called.", 1);
-      application.trace("<" + this + " Widget setButtonBarVisible> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setButtonBarVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setButtonBarVisible> v: " + v, 0);
       if (contentMultiple != null)
       {
         contentMultiple.setButtonBarVisible(v);
@@ -1094,12 +1099,39 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setContentButtonVisible(index:int, v:Boolean):void
     {
-      application.trace("<" + this + " Widget setContentButtonVisible> called.", 1);
-      application.trace("<" + this + " Widget setContentButtonVisible> index: " + index, 0);
-      application.trace("<" + this + " Widget setContentButtonVisible> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setContentButtonVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentButtonVisible> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentButtonVisible> v: " + v, 0);
       if (contentMultiple != null)
       {
         contentMultiple.setContentButtonVisible(index, v);
+      }
+    }
+    /**
+     * Returns true when the button of the content of the given index is enabled on the
+     * button bar of this widget.
+     * @param index the index of the content
+     */
+    public function getContentButtonEnabled(index:int):Boolean
+    {
+      return contentMultiple.getContentButtonEnabled(index);
+    }
+    /**
+     * Enables or disables the button of the content of the given index. The button stays
+     * on the button bar, faded while it is disabled, and the content stays the one that
+     * can be activated by its index and found by its label, but the one using the
+     * application can not navigate to it from the button bar while it is disabled.
+     * @param index the index of the content
+     * @param e true when the button of that content has to be enabled
+     */
+    public function setContentButtonEnabled(index:int, e:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setContentButtonEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentButtonEnabled> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setContentButtonEnabled> e: " + e, 0);
+      if (contentMultiple != null)
+      {
+        contentMultiple.setContentButtonEnabled(index, e);
       }
     }
     /**
@@ -1109,8 +1141,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function destIcon(index:int):void
     {
-      application.trace("<" + this + " Widget destIcon> called.", 1);
-      application.trace("<" + this + " Widget destIcon> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget destIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget destIcon> index: " + index, 0);
       contentMultiple.destIcon(index);
     }
     /**
@@ -1120,9 +1152,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIcon(index:int, it:String):void
     {
-      application.trace("<" + this + " Widget setIcon> called.", 1);
-      application.trace("<" + this + " Widget setIcon> index: " + index, 0);
-      application.trace("<" + this + " Widget setIcon> it: " + it, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setIcon> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setIcon> it: " + it, 0);
       contentMultiple.setIcon(index, it);
     }
     /**
@@ -1132,9 +1164,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIconIfNotActive(index:int, it:String):void
     {
-      application.trace("<" + this + " Widget setIconIfNotActive> called.", 1);
-      application.trace("<" + this + " Widget setIconIfNotActive> index: " + index, 0);
-      application.trace("<" + this + " Widget setIconIfNotActive> it: " + it, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setIconIfNotActive> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setIconIfNotActive> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setIconIfNotActive> it: " + it, 0);
       contentMultiple.setIconIfNotActive(index, it);
     }
     /**
@@ -1145,9 +1177,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setEmoji(index:int, et:String):void
     {
-      application.trace("<" + this + " Widget setEmoji> called.", 1);
-      application.trace("<" + this + " Widget setEmoji> index: " + index, 0);
-      application.trace("<" + this + " Widget setEmoji> et: " + et, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setEmoji> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setEmoji> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setEmoji> et: " + et, 0);
       contentMultiple.setEmoji(index, et);
     }
     /**
@@ -1157,9 +1189,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setEmojiIfNotActive(index:int, et:String):void
     {
-      application.trace("<" + this + " Widget setEmojiIfNotActive> called.", 1);
-      application.trace("<" + this + " Widget setEmojiIfNotActive> index: " + index, 0);
-      application.trace("<" + this + " Widget setEmojiIfNotActive> et: " + et, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setEmojiIfNotActive> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setEmojiIfNotActive> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setEmojiIfNotActive> et: " + et, 0);
       contentMultiple.setEmojiIfNotActive(index, et);
     }
     /**
@@ -1172,12 +1204,12 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function addToContent(index:int, displayObject:DisplayObject, cellIndex:int, sizeConsider:Boolean = true, to0:Boolean = false):void
     {
-      application.trace("<" + this + " Widget addToContent> called.", 1);
-      application.trace("<" + this + " Widget addToContent> index: " + index, 0);
-      application.trace("<" + this + " Widget addToContent> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " Widget addToContent> cellIndex: " + cellIndex, 0);
-      application.trace("<" + this + " Widget addToContent> sizeConsider: " + sizeConsider, 0);
-      application.trace("<" + this + " Widget addToContent> to0: " + to0, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget addToContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addToContent> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addToContent> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addToContent> cellIndex: " + cellIndex, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addToContent> sizeConsider: " + sizeConsider, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addToContent> to0: " + to0, 0);
       contentMultiple.addToContent(index, displayObject, cellIndex, sizeConsider, to0);
     }
     /**
@@ -1187,9 +1219,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function removeFromContent(index:int, displayObject:DisplayObject):void
     {
-      application.trace("<" + this + " Widget removeFromContent> called.", 1);
-      application.trace("<" + this + " Widget removeFromContent> index: " + index, 0);
-      application.trace("<" + this + " Widget removeFromContent> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget removeFromContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget removeFromContent> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget removeFromContent> displayObject: " + displayObject, 0);
       contentMultiple.removeFromContent(index, displayObject);
     }
     /**
@@ -1199,7 +1231,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function safePlace():void
     {
-      application.trace("<" + this + " Widget safePlace> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget safePlace> called.", 1);
       var safePos:int = 0;
       if (!isFillingTheWholeContent())
       {
@@ -1220,7 +1252,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function onClose():Boolean
     {
-      application.trace("<" + this + " Widget onClose> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget onClose> called.", 1);
       dispatchClosedEvent();
       return true;
     }
@@ -1229,7 +1261,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function getDh():int
     {
-      application.trace("<" + this + " Widget getDh> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget getDh> called.", 1);
       if (getHidden())
       {
         return textLabel.getDh() + application.getDynamicsConfig().getAppMargin() * 4;
@@ -1246,8 +1278,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Widget setDw> called.", 1);
-      application.trace("<" + this + " Widget setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setDw> newdw: " + newdw, 0);
       if (!isFillingTheWholeContent())
       {
         super.setDw(Math.max(application.getComponentsConfig().getWidgetSizeMinWidth(), newdw));
@@ -1261,8 +1293,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Widget setDh> called.", 1);
-      application.trace("<" + this + " Widget setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setDh> newdh: " + newdh, 0);
       if (!getHidden())
       {
         if (!isFillingTheWholeContent())
@@ -1280,9 +1312,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Widget setDwh> called.", 1);
-      application.trace("<" + this + " Widget setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Widget setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setDwh> newdh: " + newdh, 0);
       if (isFillingTheWholeContent())
       {
         return;
@@ -1302,8 +1334,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Widget addedToStage> called.", 1);
-      application.trace("<" + this + " Widget addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget addedToStage> e: " + e, 0);
       super.addedToStage(e);
       onCreate();
       if (stage != null)
@@ -1318,8 +1350,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " Widget removedFromStage> called.", 1);
-      application.trace("<" + this + " Widget removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget removedFromStage> e: " + e, 0);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
@@ -1331,7 +1363,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " Widget doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget doDimensionsChanged> called.", 1);
       resizeElements();
       safeResizeInfoTextLabel();
       super.doDimensionsChanged();
@@ -1342,7 +1374,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function onCreate():void
     {
-      application.trace("<" + this + " Widget onCreate> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget onCreate> called.", 1);
     }
     /**
      * Changes the text code of the header of this widget.
@@ -1350,8 +1382,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function changeWidgetHeaderCode(header:String):void
     {
-      application.trace("<" + this + " Widget changeWidgetHeaderCode> called.", 1);
-      application.trace("<" + this + " Widget changeWidgetHeaderCode> header: " + header, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget changeWidgetHeaderCode> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget changeWidgetHeaderCode> header: " + header, 0);
       widgetHeader = header;
       textLabel.setLabel(header);
     }
@@ -1361,8 +1393,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function setInfoTextLabel(t:String):void
     {
-      application.trace("<" + this + " Widget setInfoTextLabel> called.", 1);
-      application.trace("<" + this + " Widget setInfoTextLabel> t: " + t, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setInfoTextLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget setInfoTextLabel> t: " + t, 0);
       if (widgetInfoLabel == null)
       {
         widgetInfoLabel = new WidgetInfoLabel(application, this);
@@ -1375,7 +1407,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function removeInfoTextLabel():void
     {
-      application.trace("<" + this + " Widget removeInfoTextLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget removeInfoTextLabel> called.", 1);
       if (widgetInfoLabel != null)
       {
         widgetInfoLabel.destroy(); // destroy() first to still have stage property inside
@@ -1392,8 +1424,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function buttonLinkClosClick(e:Event = null):void
     {
-      application.trace("<" + this + " Widget buttonLinkClosClick> called.", 1);
-      application.trace("<" + this + " Widget buttonLinkClosClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget buttonLinkClosClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget buttonLinkClosClick> e: " + e, 0);
       if (application.getComponentsConfig().getWidgetEnableManualClose())
       {
         getBaseEventDispatcher().dispatchEvent(eventWidgetCloseMe);
@@ -1404,7 +1436,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function dispatchClosedEvent():void
     {
-      application.trace("<" + this + " Widget dispatchClosedEvent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget dispatchClosedEvent> called.", 1);
       if (getBaseEventDispatcher() != null && eventWidgetClosed != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventWidgetClosed);
@@ -1417,9 +1449,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createHeaderButton(iconType:String, clickListener:Function):ButtonLink
     {
-      application.trace("<" + this + " Widget createHeaderButton> called.", 1);
-      application.trace("<" + this + " Widget createHeaderButton> iconType: " + iconType, 0);
-      application.trace("<" + this + " Widget createHeaderButton> clickListener: " + clickListener, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget createHeaderButton> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget createHeaderButton> iconType: " + iconType, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget createHeaderButton> clickListener: " + clickListener, 0);
       const buttonLink:ButtonLink = new ButtonLink(application);
       addChild(buttonLink);
       buttonLink.setIcon(iconType);
@@ -1433,13 +1465,13 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function hideContentBehindMenu():void
     {
-      application.trace("<" + this + " Widget hideContentBehindMenu> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget hideContentBehindMenu> called.", 1);
       contentMultipleWasVisible = contentMultiple != null && contentMultiple.visible;
       hintTextBoxWasVisible = hintTextBox != null && hintTextBox.visible;
       infoTextLabelWasVisible = widgetInfoLabel != null && widgetInfoLabel.visible;
-      application.trace("<" + this + " Widget hideContentBehindMenu> contentMultipleWasVisible: " + contentMultipleWasVisible, 0);
-      application.trace("<" + this + " Widget hideContentBehindMenu> hintTextBoxWasVisible: " + hintTextBoxWasVisible, 0);
-      application.trace("<" + this + " Widget hideContentBehindMenu> infoTextLabelWasVisible: " + infoTextLabelWasVisible, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget hideContentBehindMenu> contentMultipleWasVisible: " + contentMultipleWasVisible, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget hideContentBehindMenu> hintTextBoxWasVisible: " + hintTextBoxWasVisible, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget hideContentBehindMenu> infoTextLabelWasVisible: " + infoTextLabelWasVisible, 0);
       if (contentMultiple != null)
       {
         contentMultiple.visible = false;
@@ -1459,7 +1491,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function showContentBehindMenu():void
     {
-      application.trace("<" + this + " Widget showContentBehindMenu> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget showContentBehindMenu> called.", 1);
       if (contentMultiple != null)
       {
         contentMultiple.visible = contentMultipleWasVisible;
@@ -1480,14 +1512,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshMenu():void
     {
-      application.trace("<" + this + " Widget refreshMenu> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget refreshMenu> called.", 1);
       if (widgetMenu == null || buttonLinkMore == null)
       {
         return;
       }
       widgetMenu.refreshRows();
       const rows:int = widgetMenu.getRowCount();
-      application.trace("<" + this + " Widget refreshMenu> rows: " + rows, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget refreshMenu> rows: " + rows, 0);
       if (rows == 0)
       {
         setMenuOpen(false);
@@ -1503,8 +1535,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function buttonLinkMoreClick(e:Event):void
     {
-      application.trace("<" + this + " Widget buttonLinkMoreClick> called.", 1);
-      application.trace("<" + this + " Widget buttonLinkMoreClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget buttonLinkMoreClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget buttonLinkMoreClick> e: " + e, 0);
       if (getHidden() && widgetMenu != null)
       {
         widgetMenu.toggleHidden();
@@ -1517,8 +1549,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function buttonLinkResized(e:Event):void
     {
-      application.trace("<" + this + " Widget buttonLinkResized> called.", 1);
-      application.trace("<" + this + " Widget buttonLinkResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget buttonLinkResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget buttonLinkResized> e: " + e, 0);
       resizeElements();
     }
     /**
@@ -1530,7 +1562,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setWholeContentSizes():void
     {
-      application.trace("<" + this + " Widget setWholeContentSizes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget setWholeContentSizes> called.", 1);
       refreshPressesOfMoverAndResizer();
       setHidden(false);
       if (widgetMenu != null && application.getComponentsConfig().getWidgetEnableManualHide())
@@ -1559,11 +1591,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshPressesOfMoverAndResizer():void
     {
-      application.trace("<" + this + " Widget refreshPressesOfMoverAndResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget refreshPressesOfMoverAndResizer> called.", 1);
       const handsOver:Boolean = isFillingTheWholeContent();
       const desktopMode:Boolean = application.getDynamicsConfig().weAreInDesktopMode();
-      application.trace("<" + this + " Widget refreshPressesOfMoverAndResizer> handsOver: " + handsOver, 0);
-      application.trace("<" + this + " Widget refreshPressesOfMoverAndResizer> desktopMode: " + desktopMode, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget refreshPressesOfMoverAndResizer> handsOver: " + handsOver, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget refreshPressesOfMoverAndResizer> desktopMode: " + desktopMode, 0);
       if (widgetMover != null)
       {
         widgetMover.mouseDownForScrollingEnabled = handsOver && desktopMode;
@@ -1579,8 +1611,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawOnStyleChanged(e:Event):void
     {
-      application.trace("<" + this + " Widget redrawOnStyleChanged> called.", 1);
-      application.trace("<" + this + " Widget redrawOnStyleChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget redrawOnStyleChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget redrawOnStyleChanged> e: " + e, 0);
       resizeElements();
     }
     /**
@@ -1588,7 +1620,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function safeResizeInfoTextLabel():void
     {
-      application.trace("<" + this + " Widget safeResizeInfoTextLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget safeResizeInfoTextLabel> called.", 1);
       if (widgetInfoLabel != null)
       {
         widgetInfoLabel.safeResize();
@@ -1601,7 +1633,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getWidgetsHoldingThisWidget():Widgets
     {
-      application.trace("<" + this + " Widget getWidgetsHoldingThisWidget> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget getWidgetsHoldingThisWidget> called.", 1);
       if (application.getMiddleground() != null)
       {
         const widgets:Widgets = application.getMiddleground().getWidgets();
@@ -1620,13 +1652,13 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getParentContentSingle():ContentSingle
     {
-      application.trace("<" + this + " Widget getParentContentSingle> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget getParentContentSingle> called.", 1);
       var parentObject:DisplayObject = parent;
       while (parentObject != null && !(parentObject is ContentSingle))
       {
         parentObject = parentObject.parent;
       }
-      application.trace("<" + this + " Widget getParentContentSingle> parentObject: " + parentObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget getParentContentSingle> parentObject: " + parentObject, 0);
       return ContentSingle(parentObject);
     }
     /**
@@ -1640,11 +1672,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function widgetRollOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " Widget widgetRollOver> called.", 1);
-      application.trace("<" + this + " Widget widgetRollOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget widgetRollOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget widgetRollOver> e: " + e, 0);
       if (!widgetInFullscreen || isFillingTheWholeContent() || !rollOverBringsBackFullscreen)
       {
-        application.trace("<" + this + " Widget widgetRollOver> there is no fullscreen to be given back.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Widget widgetRollOver> there is no fullscreen to be given back.", 1);
         return;
       }
       const widgets:Widgets = getWidgetsHoldingThisWidget();
@@ -1661,8 +1693,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function widgetRollOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " Widget widgetRollOut> called.", 1);
-      application.trace("<" + this + " Widget widgetRollOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget widgetRollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget widgetRollOut> e: " + e, 0);
       rollOverBringsBackFullscreen = true;
     }
     /**
@@ -1693,8 +1725,8 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       if (isMoverOrResizerPressed())
       {
-        application.trace("<" + this + " Widget stageMouseUp> called.", 1);
-        application.trace("<" + this + " Widget stageMouseUp> e: " + e, 0);
+        if (application.isTraced(1)) application.trace("<" + this + " Widget stageMouseUp> called.", 1);
+        if (application.isTraced(0)) application.trace("<" + this + " Widget stageMouseUp> e: " + e, 0);
         if (!isFillingTheWholeContent())
         {
           if (widgetMover != null)
@@ -1726,7 +1758,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeElements():void
     {
-      application.trace("<" + this + " Widget resizeElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget resizeElements> called.", 1);
       if (application != null)
       {
         resizeBackground();
@@ -1743,7 +1775,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeBackground():void
     {
-      application.trace("<" + this + " Widget resizeBackground> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget resizeBackground> called.", 1);
       baseShape.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark(), application.getDynamicsConfig().getAppBackgroundColorDark(), application.getDynamicsConfig().getAppBackgroundColorMid(), application.getDynamicsConfig().getAppBackgroundColorAlpha() / 4, application.getDynamicsConfig().getAppBackgroundColorBright());
       baseShape.x = 0;
       baseShape.y = 0;
@@ -1758,7 +1790,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshResizerArea():void
     {
-      application.trace("<" + this + " Widget refreshResizerArea> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget refreshResizerArea> called.", 1);
       if (widgetResizer != null)
       {
         widgetResizer.refreshArea(getDw(), super.getDh());
@@ -1769,7 +1801,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeHeader():void
     {
-      application.trace("<" + this + " Widget resizeHeader> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget resizeHeader> called.", 1);
       const margin:int = application.getDynamicsConfig().getAppMargin();
       const padding:int = application.getDynamicsConfig().getAppPadding();
       const radius:int = application.getDynamicsConfig().getAppRadius();
@@ -1792,7 +1824,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposHeaderButtons():void
     {
-      application.trace("<" + this + " Widget reposHeaderButtons> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget reposHeaderButtons> called.", 1);
       var currx:int = getDw() - textLabel.getDh() - 2 * application.getDynamicsConfig().getAppPadding() - application.getDynamicsConfig().getAppMargin();
       currx = reposHeaderButton(buttonLinkClos, currx);
       currx = reposHeaderButton(buttonLinkMore, currx);
@@ -1804,9 +1836,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposHeaderButton(buttonLink:ButtonLink, currx:int):int
     {
-      application.trace("<" + this + " Widget reposHeaderButton> called.", 1);
-      application.trace("<" + this + " Widget reposHeaderButton> buttonLink: " + buttonLink, 0);
-      application.trace("<" + this + " Widget reposHeaderButton> currx: " + currx, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget reposHeaderButton> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget reposHeaderButton> buttonLink: " + buttonLink, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget reposHeaderButton> currx: " + currx, 0);
       if (buttonLink.visible)
       {
         buttonLink.setCxy(currx, application.getDynamicsConfig().getAppMargin());
@@ -1820,7 +1852,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeContentMultiple():void
     {
-      application.trace("<" + this + " Widget resizeContentMultiple> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget resizeContentMultiple> called.", 1);
       const margin:int = application.getDynamicsConfig().getAppMargin();
       const padding:int = application.getDynamicsConfig().getAppPadding();
       contentMultiple.setCxy(margin, textLabel.getDh() + padding * 2 + margin * 2);
@@ -1833,7 +1865,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeMenuContent():void
     {
-      application.trace("<" + this + " Widget resizeMenuContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget resizeMenuContent> called.", 1);
       if (widgetMenu != null && contentMultiple != null)
       {
         widgetMenu.setContentArea(contentMultiple.getCy(), contentMultiple.getDw(), contentMultiple.getDh());
@@ -1844,7 +1876,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeHintTextBox():void
     {
-      application.trace("<" + this + " Widget resizeHintTextBox> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget resizeHintTextBox> called.", 1);
       if (hintTextBox != null && contentMultiple != null)
       {
         hintTextBox.setCxy(contentMultiple.getCx(), contentMultiple.getCy());
@@ -1856,8 +1888,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Widget destroy> called.", 1);
-      application.trace("<" + this + " Widget destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Widget destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       removeEventListener(MouseEvent.ROLL_OVER, widgetRollOver);
       removeEventListener(MouseEvent.ROLL_OUT, widgetRollOut);
       if (stage != null)
@@ -1872,10 +1904,10 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), redrawOnStyleChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), redrawOnStyleChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_SIZE_CHANGED(), redrawOnStyleChanged);
-      application.trace("<" + this + " Widget destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventWidgetCloseMe.stopImmediatePropagation();
       eventWidgetClosed.stopImmediatePropagation();
-      application.trace("<" + this + " Widget destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Widget destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       iniSizeWidth = 0;
       iniSizeHeight = 0;
@@ -1943,11 +1975,11 @@ internal class WidgetPart extends BaseSprite
   public function WidgetPart(applicationRef:Application, widgetRef:Widget):void
   {
     super(applicationRef);
-    application.trace("<" + this + " WidgetPart> called.", 1);
-    application.trace("<" + this + " WidgetPart> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " WidgetPart> widgetRef: " + widgetRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetPart> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetPart> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetPart> widgetRef: " + widgetRef, 0);
     widget = widgetRef;
-    application.trace("<" + this + " WidgetPart> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetPart> constructed.", 1);
   }
   /**
    * Frees every reference held by this part. The widget itself is not destroyed here: it is
@@ -1955,8 +1987,8 @@ internal class WidgetPart extends BaseSprite
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " WidgetPart destroy> called.", 1);
-    application.trace("<" + this + " WidgetPart destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetPart destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetPart destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     widget = null;
   }
@@ -1978,11 +2010,11 @@ internal class WidgetGrabber extends WidgetPart
   public function WidgetGrabber(applicationRef:Application, widgetRef:Widget):void
   {
     super(applicationRef, widgetRef);
-    application.trace("<" + this + " WidgetGrabber> called.", 1);
-    application.trace("<" + this + " WidgetGrabber> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " WidgetGrabber> widgetRef: " + widgetRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetGrabber> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetGrabber> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetGrabber> widgetRef: " + widgetRef, 0);
     addEventListener(MouseEvent.MOUSE_DOWN, grabberMouseDown);
-    application.trace("<" + this + " WidgetGrabber> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetGrabber> constructed.", 1);
   }
   /**
    * Tells whether this grabber is the one being pressed right now.
@@ -1998,14 +2030,14 @@ internal class WidgetGrabber extends WidgetPart
    */
   public function finishPress():void
   {
-    application.trace("<" + this + " WidgetGrabber finishPress> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetGrabber finishPress> called.", 1);
   }
   /**
    * Forgets the press of this grabber, so the next mouse up of the stage is left alone.
    */
   public function clearPress():void
   {
-    application.trace("<" + this + " WidgetGrabber clearPress> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetGrabber clearPress> called.", 1);
     pressed = false;
   }
   /**
@@ -2015,18 +2047,18 @@ internal class WidgetGrabber extends WidgetPart
    */
   protected function grabberMouseDown(e:MouseEvent):void
   {
-    application.trace("<" + this + " WidgetGrabber grabberMouseDown> called.", 1);
-    application.trace("<" + this + " WidgetGrabber grabberMouseDown> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetGrabber grabberMouseDown> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetGrabber grabberMouseDown> e: " + e, 0);
   }
   /**
    * Frees all listeners and values held by this grabber.
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " WidgetGrabber destroy> called.", 1);
-    application.trace("<" + this + " WidgetGrabber destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetGrabber destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetGrabber destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
     removeEventListener(MouseEvent.MOUSE_DOWN, grabberMouseDown);
-    application.trace("<" + this + " WidgetGrabber destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetGrabber destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     pressed = false;
   }
@@ -2055,12 +2087,12 @@ internal class WidgetMover extends WidgetGrabber
   public function WidgetMover(applicationRef:Application, widgetRef:Widget):void
   {
     super(applicationRef, widgetRef);
-    application.trace("<" + this + " WidgetMover> called.", 1);
-    application.trace("<" + this + " WidgetMover> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " WidgetMover> widgetRef: " + widgetRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMover> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover> widgetRef: " + widgetRef, 0);
     eventWidgetDragStart = new Event(EnumEvents.EVENT_WIDGET_DRAG_START());
     eventWidgetDragStop = new Event(EnumEvents.EVENT_WIDGET_DRAG_STOP());
-    application.trace("<" + this + " WidgetMover> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMover> constructed.", 1);
   }
   /**
    * Redraws the invisible press area of this mover onto the header of the widget.
@@ -2068,8 +2100,8 @@ internal class WidgetMover extends WidgetGrabber
    */
   public function refreshArea(labelDh:int):void
   {
-    application.trace("<" + this + " WidgetMover refreshArea> called.", 1);
-    application.trace("<" + this + " WidgetMover refreshArea> labelDh: " + labelDh, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMover refreshArea> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover refreshArea> labelDh: " + labelDh, 0);
     const margin:int = application.getDynamicsConfig().getAppMargin();
     const padding:int = application.getDynamicsConfig().getAppPadding();
     const radius:int = application.getDynamicsConfig().getAppRadius();
@@ -2087,7 +2119,7 @@ internal class WidgetMover extends WidgetGrabber
    */
   override public function finishPress():void
   {
-    application.trace("<" + this + " WidgetMover finishPress> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMover finishPress> called.", 1);
     super.finishPress();
     if (pressed)
     {
@@ -2105,8 +2137,8 @@ internal class WidgetMover extends WidgetGrabber
    */
   override protected function grabberMouseDown(e:MouseEvent):void
   {
-    application.trace("<" + this + " WidgetMover grabberMouseDown> called.", 1);
-    application.trace("<" + this + " WidgetMover grabberMouseDown> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMover grabberMouseDown> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover grabberMouseDown> e: " + e, 0);
     super.grabberMouseDown(e);
     if (!widget.isFillingTheWholeContent())
     {
@@ -2125,8 +2157,8 @@ internal class WidgetMover extends WidgetGrabber
    */
   private function enterFrameCheckMovement(e:Event):void
   {
-    application.trace("<" + this + " WidgetMover enterFrameCheckMovement> called.", 0);
-    application.trace("<" + this + " WidgetMover enterFrameCheckMovement> e: " + e, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover enterFrameCheckMovement> called.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover enterFrameCheckMovement> e: " + e, 0);
     if (prevX != widget.x || prevY != widget.y)
     {
       prevX = widget.x;
@@ -2143,13 +2175,13 @@ internal class WidgetMover extends WidgetGrabber
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " WidgetMover destroy> called.", 1);
-    application.trace("<" + this + " WidgetMover destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMover destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
     removeEventListener(Event.ENTER_FRAME, enterFrameCheckMovement);
-    application.trace("<" + this + " WidgetMover destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
     eventWidgetDragStart.stopImmediatePropagation();
     eventWidgetDragStop.stopImmediatePropagation();
-    application.trace("<" + this + " WidgetMover destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMover destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     prevX = 0;
     prevY = 0;
@@ -2180,10 +2212,10 @@ internal class WidgetResizer extends WidgetGrabber
   public function WidgetResizer(applicationRef:Application, widgetRef:Widget):void
   {
     super(applicationRef, widgetRef);
-    application.trace("<" + this + " WidgetResizer> called.", 1);
-    application.trace("<" + this + " WidgetResizer> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " WidgetResizer> widgetRef: " + widgetRef, 0);
-    application.trace("<" + this + " WidgetResizer> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetResizer> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer> widgetRef: " + widgetRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetResizer> constructed.", 1);
   }
   /**
    * Redraws the invisible press area of this resizer over the whole widget, so the rectangle
@@ -2195,9 +2227,9 @@ internal class WidgetResizer extends WidgetGrabber
    */
   public function refreshArea(newAreaDw:int, newAreaDh:int):void
   {
-    application.trace("<" + this + " WidgetResizer refreshArea> called.", 1);
-    application.trace("<" + this + " WidgetResizer refreshArea> newAreaDw: " + newAreaDw, 0);
-    application.trace("<" + this + " WidgetResizer refreshArea> newAreaDh: " + newAreaDh, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetResizer refreshArea> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer refreshArea> newAreaDw: " + newAreaDw, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer refreshArea> newAreaDh: " + newAreaDh, 0);
     areaDw = newAreaDw;
     areaDh = newAreaDh;
     const resizeMargin:int = application.getComponentsConfig().getResizeMargin();
@@ -2217,7 +2249,7 @@ internal class WidgetResizer extends WidgetGrabber
    */
   override public function finishPress():void
   {
-    application.trace("<" + this + " WidgetResizer finishPress> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetResizer finishPress> called.", 1);
     super.finishPress();
     if (pressed)
     {
@@ -2238,7 +2270,7 @@ internal class WidgetResizer extends WidgetGrabber
    */
   override public function clearPress():void
   {
-    application.trace("<" + this + " WidgetResizer clearPress> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetResizer clearPress> called.", 1);
     super.clearPress();
     prevMouseX = 0;
     prevMouseY = 0;
@@ -2252,8 +2284,8 @@ internal class WidgetResizer extends WidgetGrabber
    */
   override protected function grabberMouseDown(e:MouseEvent):void
   {
-    application.trace("<" + this + " WidgetResizer grabberMouseDown> called.", 1);
-    application.trace("<" + this + " WidgetResizer grabberMouseDown> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetResizer grabberMouseDown> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer grabberMouseDown> e: " + e, 0);
     super.grabberMouseDown(e);
     if (!widget.isFillingTheWholeContent())
     {
@@ -2276,8 +2308,8 @@ internal class WidgetResizer extends WidgetGrabber
    */
   private function enterFrameUpdateResizer(e:Event):void
   {
-    application.trace("<" + this + " WidgetResizer enterFrameUpdateResizer> called.", 0);
-    application.trace("<" + this + " WidgetResizer enterFrameUpdateResizer> e: " + e, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer enterFrameUpdateResizer> called.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer enterFrameUpdateResizer> e: " + e, 0);
     const resizeMargin:int = application.getComponentsConfig().getResizeMargin();
     const lineThickness:int = application.getDynamicsConfig().getAppLineThickness();
     graphics.clear();
@@ -2289,10 +2321,10 @@ internal class WidgetResizer extends WidgetGrabber
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " WidgetResizer destroy> called.", 1);
-    application.trace("<" + this + " WidgetResizer destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetResizer destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
     removeEventListener(Event.ENTER_FRAME, enterFrameUpdateResizer);
-    application.trace("<" + this + " WidgetResizer destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetResizer destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     prevMouseX = 0;
     prevMouseY = 0;
@@ -2336,9 +2368,9 @@ internal class WidgetMenu extends WidgetPart
   public function WidgetMenu(applicationRef:Application, widgetRef:Widget):void
   {
     super(applicationRef, widgetRef);
-    application.trace("<" + this + " WidgetMenu> called.", 1);
-    application.trace("<" + this + " WidgetMenu> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " WidgetMenu> widgetRef: " + widgetRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu> widgetRef: " + widgetRef, 0);
     menuBackLabel = new BaseShape(application);
     addChild(menuBackLabel);
     menuBackLabel.setIsBright(true);
@@ -2366,7 +2398,7 @@ internal class WidgetMenu extends WidgetPart
     {
       buttonLinkFull.setSpriteVisible(false);
     }
-    application.trace("<" + this + " WidgetMenu> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu> constructed.", 1);
   }
   /**
    * Returns the number of the rows this submenu holds at the moment.
@@ -2381,7 +2413,7 @@ internal class WidgetMenu extends WidgetPart
    */
   public function refreshRows():void
   {
-    application.trace("<" + this + " WidgetMenu refreshRows> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu refreshRows> called.", 1);
     var cellIndex:int = 0;
     cellIndex = refreshRow(buttonLinkInfo, cellIndex);
     cellIndex = refreshRow(buttonLinkMima, cellIndex);
@@ -2390,7 +2422,7 @@ internal class WidgetMenu extends WidgetPart
     cellIndex = refreshRow(buttonLinkNext, cellIndex);
     cellIndex = refreshRow(buttonLinkList, cellIndex);
     cellIndex = refreshRow(buttonLinkMove, cellIndex);
-    application.trace("<" + this + " WidgetMenu refreshRows> rows: " + cellIndex, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu refreshRows> rows: " + cellIndex, 0);
     rows = cellIndex;
   }
   /**
@@ -2400,11 +2432,11 @@ internal class WidgetMenu extends WidgetPart
    */
   public function refreshInfoRow():void
   {
-    application.trace("<" + this + " WidgetMenu refreshInfoRow> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu refreshInfoRow> called.", 1);
     if (buttonLinkInfo != null)
     {
       const infoShown:Boolean = widget.getInfoContentVisible();
-      application.trace("<" + this + " WidgetMenu refreshInfoRow> infoShown: " + infoShown, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu refreshInfoRow> infoShown: " + infoShown, 0);
       buttonLinkInfo.setLabel(infoShown ? EnumTextKeys.WIDGET_MENU_CONTENT() : EnumTextKeys.WIDGET_MENU_INFO());
     }
   }
@@ -2415,11 +2447,11 @@ internal class WidgetMenu extends WidgetPart
    */
   public function refreshFullRow():void
   {
-    application.trace("<" + this + " WidgetMenu refreshFullRow> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu refreshFullRow> called.", 1);
     if (buttonLinkFull != null)
     {
       const inFullscreen:Boolean = widget.getIsWidgetInFullscreen();
-      application.trace("<" + this + " WidgetMenu refreshFullRow> inFullscreen: " + inFullscreen, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu refreshFullRow> inFullscreen: " + inFullscreen, 0);
       buttonLinkFull.setIcon(inFullscreen ? EnumIcons.minimize() : EnumIcons.maximize());
       buttonLinkFull.setLabel(inFullscreen
         ? EnumTextKeys.WIDGET_MENU_FULLSCREENOFF() : EnumTextKeys.WIDGET_MENU_FULLSCREEN());
@@ -2434,10 +2466,10 @@ internal class WidgetMenu extends WidgetPart
    */
   public function setContentArea(cy:int, dw:int, dh:int):void
   {
-    application.trace("<" + this + " WidgetMenu setContentArea> called.", 1);
-    application.trace("<" + this + " WidgetMenu setContentArea> cy: " + cy, 0);
-    application.trace("<" + this + " WidgetMenu setContentArea> dw: " + dw, 0);
-    application.trace("<" + this + " WidgetMenu setContentArea> dh: " + dh, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setContentArea> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setContentArea> cy: " + cy, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setContentArea> dw: " + dw, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setContentArea> dh: " + dh, 0);
     contentAreaCy = cy;
     contentAreaDw = dw;
     contentAreaDh = dh;
@@ -2450,7 +2482,7 @@ internal class WidgetMenu extends WidgetPart
    */
   public function resizeRows():void
   {
-    application.trace("<" + this + " WidgetMenu resizeRows> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu resizeRows> called.", 1);
     if (menuContent == null || menuBackLabel == null)
     {
       return;
@@ -2461,7 +2493,7 @@ internal class WidgetMenu extends WidgetPart
     // otherwise a row that has got a longer label meanwhile would stay cut to the old width
     setRowsMaxWidth(0);
     const maxw:int = rowsMaxDw();
-    application.trace("<" + this + " WidgetMenu resizeRows> maxw: " + maxw, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu resizeRows> maxw: " + maxw, 0);
     if (maxw > 2 * padding)
     {
       // a row is its label plus a padding on both sides, so this makes every row as wide
@@ -2471,7 +2503,7 @@ internal class WidgetMenu extends WidgetPart
     // the heights are asked for after the widths have been settled, a row that has been
     // widened can become lower because its label does not need more than one line any more
     const sumh:int = rowsSumDh();
-    application.trace("<" + this + " WidgetMenu resizeRows> sumh: " + sumh, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu resizeRows> sumh: " + sumh, 0);
     // the content puts a margin before the first row and one between every two rows, so
     // the widest row and the sum of the row heights need one more margin to close them,
     // and that leaves the very same margin around the rows on all of the four sides.
@@ -2494,7 +2526,7 @@ internal class WidgetMenu extends WidgetPart
    */
   public function raiseRows():void
   {
-    application.trace("<" + this + " WidgetMenu raiseRows> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu raiseRows> called.", 1);
     if (menuBackLabel != null && menuContent != null)
     {
       setChildIndex(menuBackLabel, numChildren - 1);
@@ -2510,8 +2542,8 @@ internal class WidgetMenu extends WidgetPart
    */
   public function closeIfClickedOutside(exceptSprite:BaseSprite):void
   {
-    application.trace("<" + this + " WidgetMenu closeIfClickedOutside> called.", 1);
-    application.trace("<" + this + " WidgetMenu closeIfClickedOutside> exceptSprite: " + exceptSprite, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu closeIfClickedOutside> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu closeIfClickedOutside> exceptSprite: " + exceptSprite, 0);
     const mx:int = mouseX;
     const my:int = mouseY;
     if (!mouseIsOver(exceptSprite, mx, my) && !mouseIsOver(menuContent, mx, my))
@@ -2526,7 +2558,7 @@ internal class WidgetMenu extends WidgetPart
    */
   public function toggleHidden():void
   {
-    application.trace("<" + this + " WidgetMenu toggleHidden> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu toggleHidden> called.", 1);
     if (buttonLinkMima != null && application.getComponentsConfig().getWidgetEnableManualHide())
     {
       widget.setHidden(!widget.getHidden());
@@ -2540,8 +2572,8 @@ internal class WidgetMenu extends WidgetPart
    */
   public function setInfoRowVisible(v:Boolean):void
   {
-    application.trace("<" + this + " WidgetMenu setInfoRowVisible> called.", 1);
-    application.trace("<" + this + " WidgetMenu setInfoRowVisible> v: " + v, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setInfoRowVisible> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setInfoRowVisible> v: " + v, 0);
     setRowVisible(buttonLinkInfo, v);
   }
   /**
@@ -2550,8 +2582,8 @@ internal class WidgetMenu extends WidgetPart
    */
   public function setMimaRowVisible(v:Boolean):void
   {
-    application.trace("<" + this + " WidgetMenu setMimaRowVisible> called.", 1);
-    application.trace("<" + this + " WidgetMenu setMimaRowVisible> v: " + v, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setMimaRowVisible> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setMimaRowVisible> v: " + v, 0);
     setRowVisible(buttonLinkMima, v);
   }
   /**
@@ -2560,8 +2592,8 @@ internal class WidgetMenu extends WidgetPart
    */
   public function setFullRowVisible(v:Boolean):void
   {
-    application.trace("<" + this + " WidgetMenu setFullRowVisible> called.", 1);
-    application.trace("<" + this + " WidgetMenu setFullRowVisible> v: " + v, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setFullRowVisible> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setFullRowVisible> v: " + v, 0);
     setRowVisible(buttonLinkFull, v);
   }
   /**
@@ -2570,8 +2602,8 @@ internal class WidgetMenu extends WidgetPart
    */
   public function setMoveRowVisible(v:Boolean):void
   {
-    application.trace("<" + this + " WidgetMenu setMoveRowVisible> called.", 1);
-    application.trace("<" + this + " WidgetMenu setMoveRowVisible> v: " + v, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setMoveRowVisible> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setMoveRowVisible> v: " + v, 0);
     setRowVisible(buttonLinkMove, v);
   }
   /**
@@ -2582,10 +2614,10 @@ internal class WidgetMenu extends WidgetPart
    */
   public function setNavigationRowsVisible(prev:Boolean, next:Boolean, list:Boolean):void
   {
-    application.trace("<" + this + " WidgetMenu setNavigationRowsVisible> called.", 1);
-    application.trace("<" + this + " WidgetMenu setNavigationRowsVisible> prev: " + prev, 0);
-    application.trace("<" + this + " WidgetMenu setNavigationRowsVisible> next: " + next, 0);
-    application.trace("<" + this + " WidgetMenu setNavigationRowsVisible> list: " + list, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setNavigationRowsVisible> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setNavigationRowsVisible> prev: " + prev, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setNavigationRowsVisible> next: " + next, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setNavigationRowsVisible> list: " + list, 0);
     setRowVisible(buttonLinkPrev, prev);
     setRowVisible(buttonLinkNext, next);
     setRowVisible(buttonLinkList, list);
@@ -2601,10 +2633,10 @@ internal class WidgetMenu extends WidgetPart
    */
   private function createRowButton(iconType:String, label:String, clickListener:Function):ButtonLink
   {
-    application.trace("<" + this + " WidgetMenu createRowButton> called.", 1);
-    application.trace("<" + this + " WidgetMenu createRowButton> iconType: " + iconType, 0);
-    application.trace("<" + this + " WidgetMenu createRowButton> label: " + label, 0);
-    application.trace("<" + this + " WidgetMenu createRowButton> clickListener: " + clickListener, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu createRowButton> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu createRowButton> iconType: " + iconType, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu createRowButton> label: " + label, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu createRowButton> clickListener: " + clickListener, 0);
     const buttonLink:ButtonLink = new ButtonLink(application);
     buttonLink.setIcon(iconType);
     buttonLink.setLabel(label);
@@ -2618,9 +2650,9 @@ internal class WidgetMenu extends WidgetPart
    */
   private function setRowVisible(buttonLink:ButtonLink, v:Boolean):void
   {
-    application.trace("<" + this + " WidgetMenu setRowVisible> called.", 1);
-    application.trace("<" + this + " WidgetMenu setRowVisible> buttonLink: " + buttonLink, 0);
-    application.trace("<" + this + " WidgetMenu setRowVisible> v: " + v, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setRowVisible> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setRowVisible> buttonLink: " + buttonLink, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setRowVisible> v: " + v, 0);
     if (buttonLink != null)
     {
       buttonLink.setSpriteVisible(v);
@@ -2634,9 +2666,9 @@ internal class WidgetMenu extends WidgetPart
    */
   private function refreshRow(buttonLink:ButtonLink, cellIndex:int):int
   {
-    application.trace("<" + this + " WidgetMenu refreshRow> called.", 1);
-    application.trace("<" + this + " WidgetMenu refreshRow> buttonLink: " + buttonLink, 0);
-    application.trace("<" + this + " WidgetMenu refreshRow> cellIndex: " + cellIndex, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu refreshRow> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu refreshRow> buttonLink: " + buttonLink, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu refreshRow> cellIndex: " + cellIndex, 0);
     if (buttonLink == null)
     {
       return cellIndex;
@@ -2658,7 +2690,7 @@ internal class WidgetMenu extends WidgetPart
    */
   private function mouseIsOver(baseSprite:BaseSprite, mx:int, my:int):Boolean
   {
-    application.trace("<" + this + " WidgetMenu mouseIsOver> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu mouseIsOver> called.", 1);
     if (baseSprite == null)
     {
       return false;
@@ -2671,7 +2703,7 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowsMaxDw():int
   {
-    application.trace("<" + this + " WidgetMenu rowsMaxDw> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowsMaxDw> called.", 1);
     var maxw:int = 0;
     maxw = maxRowDw(buttonLinkInfo, maxw);
     maxw = maxRowDw(buttonLinkMima, maxw);
@@ -2687,7 +2719,7 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowsSumDh():int
   {
-    application.trace("<" + this + " WidgetMenu rowsSumDh> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowsSumDh> called.", 1);
     var sumh:int = 0;
     sumh = sumRowDh(buttonLinkInfo, sumh);
     sumh = sumRowDh(buttonLinkMima, sumh);
@@ -2705,8 +2737,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function setRowsMaxWidth(w:int):void
   {
-    application.trace("<" + this + " WidgetMenu setRowsMaxWidth> called.", 1);
-    application.trace("<" + this + " WidgetMenu setRowsMaxWidth> w: " + w, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setRowsMaxWidth> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu setRowsMaxWidth> w: " + w, 0);
     setRowMaxWidth(buttonLinkInfo, w);
     setRowMaxWidth(buttonLinkMima, w);
     setRowMaxWidth(buttonLinkFull, w);
@@ -2722,7 +2754,7 @@ internal class WidgetMenu extends WidgetPart
    */
   private function setRowMaxWidth(buttonLink:ButtonLink, w:int):void
   {
-    application.trace("<" + this + " WidgetMenu setRowMaxWidth> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu setRowMaxWidth> called.", 1);
     if (buttonLink != null && buttonLink.visible)
     {
       buttonLink.setMaxWidth(w, false);
@@ -2736,7 +2768,7 @@ internal class WidgetMenu extends WidgetPart
    */
   private function maxRowDw(buttonLink:ButtonLink, maxw:int):int
   {
-    application.trace("<" + this + " WidgetMenu maxRowDw> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu maxRowDw> called.", 1);
     if (buttonLink != null && buttonLink.visible && maxw < buttonLink.getDw())
     {
       return buttonLink.getDw();
@@ -2751,7 +2783,7 @@ internal class WidgetMenu extends WidgetPart
    */
   private function sumRowDh(buttonLink:ButtonLink, sumh:int):int
   {
-    application.trace("<" + this + " WidgetMenu sumRowDh> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu sumRowDh> called.", 1);
     if (buttonLink != null && buttonLink.visible)
     {
       return sumh + buttonLink.getDh();
@@ -2767,8 +2799,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowInfoClick(e:Event):void
   {
-    application.trace("<" + this + " WidgetMenu rowInfoClick> called.", 1);
-    application.trace("<" + this + " WidgetMenu rowInfoClick> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowInfoClick> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu rowInfoClick> e: " + e, 0);
     widget.setMenuOpen(false);
     widget.setInfoContentVisible(!widget.getInfoContentVisible());
   }
@@ -2778,8 +2810,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowMimaClick(e:Event):void
   {
-    application.trace("<" + this + " WidgetMenu rowMimaClick> called.", 1);
-    application.trace("<" + this + " WidgetMenu rowMimaClick> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowMimaClick> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu rowMimaClick> e: " + e, 0);
     widget.setMenuOpen(false);
     toggleHidden();
   }
@@ -2789,8 +2821,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowFullClick(e:Event):void
   {
-    application.trace("<" + this + " WidgetMenu rowFullClick> called.", 1);
-    application.trace("<" + this + " WidgetMenu rowFullClick> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowFullClick> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu rowFullClick> e: " + e, 0);
     widget.setMenuOpen(false);
     widget.setIsWidgetInFullscreen(!widget.getIsWidgetInFullscreen());
   }
@@ -2800,8 +2832,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowPrevClick(e:Event):void
   {
-    application.trace("<" + this + " WidgetMenu rowPrevClick> called.", 1);
-    application.trace("<" + this + " WidgetMenu rowPrevClick> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowPrevClick> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu rowPrevClick> e: " + e, 0);
     widget.setMenuOpen(false);
     if (application.getMiddleground() != null)
     {
@@ -2814,8 +2846,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowNextClick(e:Event):void
   {
-    application.trace("<" + this + " WidgetMenu rowNextClick> called.", 1);
-    application.trace("<" + this + " WidgetMenu rowNextClick> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowNextClick> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu rowNextClick> e: " + e, 0);
     widget.setMenuOpen(false);
     if (application.getMiddleground() != null)
     {
@@ -2828,8 +2860,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowListClick(e:Event):void
   {
-    application.trace("<" + this + " WidgetMenu rowListClick> called.", 1);
-    application.trace("<" + this + " WidgetMenu rowListClick> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowListClick> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu rowListClick> e: " + e, 0);
     widget.setMenuOpen(false);
     if (application.getForeground() != null)
     {
@@ -2842,8 +2874,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function rowMoveClick(e:Event):void
   {
-    application.trace("<" + this + " WidgetMenu rowMoveClick> called.", 1);
-    application.trace("<" + this + " WidgetMenu rowMoveClick> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu rowMoveClick> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu rowMoveClick> e: " + e, 0);
     widget.setMenuOpen(false);
     if (application.getForeground() != null)
     {
@@ -2859,8 +2891,8 @@ internal class WidgetMenu extends WidgetPart
    */
   private function destroyRowButton(buttonLink:ButtonLink):void
   {
-    application.trace("<" + this + " WidgetMenu destroyRowButton> called.", 1);
-    application.trace("<" + this + " WidgetMenu destroyRowButton> buttonLink: " + buttonLink, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu destroyRowButton> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu destroyRowButton> buttonLink: " + buttonLink, 0);
     if (buttonLink != null)
     {
       buttonLink.destroy(); // destroy() first to still have stage property inside
@@ -2875,8 +2907,8 @@ internal class WidgetMenu extends WidgetPart
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " WidgetMenu destroy> called.", 1);
-    application.trace("<" + this + " WidgetMenu destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetMenu destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
     destroyRowButton(buttonLinkInfo);
     destroyRowButton(buttonLinkMima);
     destroyRowButton(buttonLinkFull);
@@ -2884,7 +2916,7 @@ internal class WidgetMenu extends WidgetPart
     destroyRowButton(buttonLinkNext);
     destroyRowButton(buttonLinkList);
     destroyRowButton(buttonLinkMove);
-    application.trace("<" + this + " WidgetMenu destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetMenu destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     menuBackLabel = null;
     menuContent = null;
@@ -2918,14 +2950,15 @@ internal class WidgetInfoLabel extends WidgetPart
   public function WidgetInfoLabel(applicationRef:Application, widgetRef:Widget):void
   {
     super(applicationRef, widgetRef);
-    application.trace("<" + this + " WidgetInfoLabel> called.", 1);
-    application.trace("<" + this + " WidgetInfoLabel> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " WidgetInfoLabel> widgetRef: " + widgetRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetInfoLabel> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetInfoLabel> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetInfoLabel> widgetRef: " + widgetRef, 0);
     textLabel = new TextLabel(application);
+    textLabel.setPaddingEnabled(false);
     addChild(textLabel);
     textLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
     textLabel.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), textLabelDimensionsChanged);
-    application.trace("<" + this + " WidgetInfoLabel> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetInfoLabel> constructed.", 1);
   }
   /**
    * Sets the text of this info label and lays it out again.
@@ -2933,8 +2966,8 @@ internal class WidgetInfoLabel extends WidgetPart
    */
   public function setLabel(t:String):void
   {
-    application.trace("<" + this + " WidgetInfoLabel setLabel> called.", 1);
-    application.trace("<" + this + " WidgetInfoLabel setLabel> t: " + t, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetInfoLabel setLabel> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetInfoLabel setLabel> t: " + t, 0);
     textLabel.setLabel(t);
     safeResize();
   }
@@ -2943,11 +2976,11 @@ internal class WidgetInfoLabel extends WidgetPart
    */
   public function safeResize():void
   {
-    application.trace("<" + this + " WidgetInfoLabel safeResize> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetInfoLabel safeResize> called.", 1);
     if (textLabel != null)
     {
       const max:int = widget.getDw() - 2 * application.getDynamicsConfig().getAppMargin();
-      application.trace("<" + this + " WidgetInfoLabel safeResize> max: " + max, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " WidgetInfoLabel safeResize> max: " + max, 0);
       textLabel.setMaxWidth(textLabel.getDw() > max ? max : 0, textLabel.getDw() > max);
     }
     repos();
@@ -2957,7 +2990,7 @@ internal class WidgetInfoLabel extends WidgetPart
    */
   private function repos():void
   {
-    application.trace("<" + this + " WidgetInfoLabel repos> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetInfoLabel repos> called.", 1);
     if (textLabel != null)
     {
       textLabel.setCxy((widget.getDw() - textLabel.getDw()) / 2, (widget.getDh() - textLabel.getDh()) / 2);
@@ -2969,8 +3002,8 @@ internal class WidgetInfoLabel extends WidgetPart
    */
   private function textLabelDimensionsChanged(e:Event):void
   {
-    application.trace("<" + this + " WidgetInfoLabel textLabelDimensionsChanged> called.", 1);
-    application.trace("<" + this + " WidgetInfoLabel textLabelDimensionsChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetInfoLabel textLabelDimensionsChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetInfoLabel textLabelDimensionsChanged> e: " + e, 0);
     repos();
   }
   /**
@@ -2978,8 +3011,8 @@ internal class WidgetInfoLabel extends WidgetPart
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " WidgetInfoLabel destroy> called.", 1);
-    application.trace("<" + this + " WidgetInfoLabel destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " WidgetInfoLabel destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " WidgetInfoLabel destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     textLabel = null;
   }

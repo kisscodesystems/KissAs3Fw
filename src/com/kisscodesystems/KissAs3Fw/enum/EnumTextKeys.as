@@ -40,6 +40,42 @@ package com.kisscodesystems.KissAs3Fw.enum
     {
       return "[OC_CANCEL]";
     }
+    public static function TOAST_INFO():String
+    {
+      return "[TOAST_INFO]";
+    }
+    public static function TOAST_WARNING():String
+    {
+      return "[TOAST_WARNING]";
+    }
+    public static function TOAST_ERROR():String
+    {
+      return "[TOAST_ERROR]";
+    }
+    public static function BUTTON_FILE_BROWSE():String
+    {
+      return "[BUTTON_FILE_BROWSE]";
+    }
+    public static function BUTTON_FILE_SELECTED():String
+    {
+      return "[BUTTON_FILE_SELECTED]";
+    }
+    public static function BUTTON_FILE_UPLOADING():String
+    {
+      return "[BUTTON_FILE_UPLOADING]";
+    }
+    public static function BUTTON_FILE_UPLOADED():String
+    {
+      return "[BUTTON_FILE_UPLOADED]";
+    }
+    public static function BUTTON_FILE_DIALOG_TITLE():String
+    {
+      return "[BUTTON_FILE_DIALOG_TITLE]";
+    }
+    public static function COUNTRY_SELECT():String
+    {
+      return "[COUNTRY_SELECT]";
+    }
     public static function BACKGROUND_ALIGN_NONE():String
     {
       return "[BACKGROUND_ALIGN_NONE]";
@@ -175,6 +211,10 @@ package com.kisscodesystems.KissAs3Fw.enum
     public static function SETTINGS_PANEL_FONTING():String
     {
       return "[SETTINGS_PANEL_FONTING]";
+    }
+    public static function SETTINGS_PANEL_MAIN():String
+    {
+      return "[SETTINGS_PANEL_MAIN]";
     }
     public static function SETTINGS_PANEL_ABOUT():String
     {

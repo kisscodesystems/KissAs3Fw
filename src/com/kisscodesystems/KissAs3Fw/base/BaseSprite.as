@@ -40,15 +40,15 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         System.exit(1);
       }
-      application.trace("<" + this + " BaseSprite> called.", 1);
-      application.trace("<" + this + " BaseSprite> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite> applicationRef: " + applicationRef, 0);
       allReset();
       eventCoordinatesChanged = new Event(EnumEvents.EVENT_COORDINATES_CHANGED());
       eventDimensionsChanged = new Event(EnumEvents.EVENT_DIMENSIONS_CHANGED());
       addEventListener(Event.ADDED_TO_STAGE, addedToStage, false, 0, true);
       addEventListener(Event.REMOVED_FROM_STAGE, removedFromStage, false, 0, true);
       baseEventDispatcher = new BaseEventDispatcher();
-      application.trace("<" + this + " BaseSprite> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite> constructed.", 1);
     }
     /**
      * Returns the base event dispatcher of this object.
@@ -63,11 +63,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCx(newcx:int):void
     {
-      application.trace("<" + this + " BaseSprite setCx> called.", 1);
-      application.trace("<" + this + " BaseSprite setCx> newcx: " + newcx, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setCx> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setCx> newcx: " + newcx, 0);
       if (cx != newcx)
       {
-        application.trace("<" + this + " BaseSprite setCx> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setCx> conditions OK.", 1);
         cx = newcx;
         x = cx;
         doCoordinatesChanged();
@@ -80,11 +80,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCy(newcy:int):void
     {
-      application.trace("<" + this + " BaseSprite setCy> called.", 1);
-      application.trace("<" + this + " BaseSprite setCy> newcy: " + newcy, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setCy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setCy> newcy: " + newcy, 0);
       if (cy != newcy)
       {
-        application.trace("<" + this + " BaseSprite setCy> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setCy> conditions OK.", 1);
         cy = newcy;
         y = cy;
         doCoordinatesChanged();
@@ -98,12 +98,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCxy(newcx:int, newcy:int):void
     {
-      application.trace("<" + this + " BaseSprite setCxy> called.", 1);
-      application.trace("<" + this + " BaseSprite setCxy> newcx: " + newcx, 0);
-      application.trace("<" + this + " BaseSprite setCxy> newcy: " + newcy, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setCxy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setCxy> newcx: " + newcx, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setCxy> newcy: " + newcy, 0);
       if (cx != newcx || cy != newcy)
       {
-        application.trace("<" + this + " BaseSprite setCxy> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setCxy> conditions OK.", 1);
         cx = newcx;
         cy = newcy;
         x = cx;
@@ -118,12 +118,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " BaseSprite setDw> called.", 1);
-      application.trace("<" + this + " BaseSprite setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setDw> newdw: " + newdw, 0);
       const w:int = Math.max(newdw, application.getComponentsConfig().getBaseMinw());
       if (dw != w)
       {
-        application.trace("<" + this + " BaseSprite setDw> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setDw> conditions OK.", 1);
         dw = w;
         prevdw = dw;
         // calcFactorStageWidth ( ) ;
@@ -137,12 +137,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " BaseSprite setDh> called.", 1);
-      application.trace("<" + this + " BaseSprite setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setDh> newdh: " + newdh, 0);
       const h:int = Math.max(newdh, application.getComponentsConfig().getBaseMinh());
       if (dh != h)
       {
-        application.trace("<" + this + " BaseSprite setDh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setDh> conditions OK.", 1);
         dh = h;
         prevdh = dh;
         // calcFactorStageHeight ( ) ;
@@ -157,14 +157,14 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BaseSprite setDwh> called.", 1);
-      application.trace("<" + this + " BaseSprite setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseSprite setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setDwh> newdh: " + newdh, 0);
       const w:int = Math.max(newdw, application.getComponentsConfig().getBaseMinw());
       const h:int = Math.max(newdh, application.getComponentsConfig().getBaseMinh());
       if (dw != w || dh != h)
       {
-        application.trace("<" + this + " BaseSprite setDwh> conditions OK, dispatching dimensions changed event.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setDwh> conditions OK, dispatching dimensions changed event.", 1);
         dw = w;
         dh = h;
         prevdw = dw;
@@ -176,7 +176,7 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       else
       {
-        application.trace("<" + this + " BaseSprite setDwh> NOT dispatching dimensions changed event.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setDwh> NOT dispatching dimensions changed event.", 1);
       }
     }
     /**
@@ -184,7 +184,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function updateCxy():void
     {
-      application.trace("<" + this + " BaseSprite updateCxy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite updateCxy> called.", 1);
       cx = int(x);
       cy = int(y);
       x = cx;
@@ -198,10 +198,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getCx(wNeeded:Boolean = false, mNeeded:Boolean = false, pNeeded:Boolean = false):int
     {
-      application.trace("<" + this + " BaseSprite getCx> called.", 1);
-      application.trace("<" + this + " BaseSprite getCx> wNeeded: " + wNeeded, 0);
-      application.trace("<" + this + " BaseSprite getCx> mNeeded: " + mNeeded, 0);
-      application.trace("<" + this + " BaseSprite getCx> pNeeded: " + pNeeded, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite getCx> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite getCx> wNeeded: " + wNeeded, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite getCx> mNeeded: " + mNeeded, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite getCx> pNeeded: " + pNeeded, 0);
       var val:int = cx;
       if (wNeeded)
       {
@@ -215,7 +215,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         val += application.getDynamicsConfig().getAppPadding();
       }
-      application.trace("<" + this + " BaseSprite getCx> cx (" + wNeeded + " " + mNeeded + " " + pNeeded + "): " + val, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite getCx> cx (" + wNeeded + " " + mNeeded + " " + pNeeded + "): " + val, 0);
       return val;
     }
     /**
@@ -226,10 +226,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getCy(hNeeded:Boolean = false, mNeeded:Boolean = false, pNeeded:Boolean = false):int
     {
-      application.trace("<" + this + " BaseSprite getCy> called.", 1);
-      application.trace("<" + this + " BaseSprite getCy> hNeeded: " + hNeeded, 0);
-      application.trace("<" + this + " BaseSprite getCy> mNeeded: " + mNeeded, 0);
-      application.trace("<" + this + " BaseSprite getCy> pNeeded: " + pNeeded, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite getCy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite getCy> hNeeded: " + hNeeded, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite getCy> mNeeded: " + mNeeded, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite getCy> pNeeded: " + pNeeded, 0);
       var val:int = cy;
       if (hNeeded)
       {
@@ -243,7 +243,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         val += application.getDynamicsConfig().getAppPadding();
       }
-      application.trace("<" + this + " BaseSprite getCy> cy (" + hNeeded + " " + mNeeded + " " + pNeeded + "): " + val, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite getCy> cy (" + hNeeded + " " + mNeeded + " " + pNeeded + "): " + val, 0);
       return val;
     }
     /**
@@ -266,8 +266,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setValue(v:Object):void
     {
-      application.trace("<" + this + " BaseSprite setValue> called.", 1);
-      application.trace("<" + this + " BaseSprite setValue> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setValue> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setValue> v: " + v, 0);
       value = v;
     }
     /**
@@ -283,13 +283,13 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " BaseSprite setEnabled> called.", 1);
-      application.trace("<" + this + " BaseSprite setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setEnabled> e: " + e, 0);
       if (enabled)
       {
         if (!e)
         {
-          application.trace("<" + this + " BaseSprite setEnabled> set enabled to false.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setEnabled> set enabled to false.", 0);
           enabled = false;
           mouseEnabled = false;
           tabChildren = false;
@@ -300,7 +300,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         if (e)
         {
-          application.trace("<" + this + " BaseSprite setEnabled> set enabled to true.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setEnabled> set enabled to true.", 0);
           enabled = true;
           mouseEnabled = true;
           tabChildren = true;
@@ -316,11 +316,12 @@ package com.kisscodesystems.KissAs3Fw.base
       return enabled;
     }
     /**
-     * Moves this object to the highest depth within its parent.
+     * Moves this object to the highest depth within its parent. The toast messages stay
+     * over it all the same: they stand on the stage (see getToastLayer of the Application).
      */
     public function toTheHighestDepth():void
     {
-      application.trace("<" + this + " BaseSprite toTheHighestDepth> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite toTheHighestDepth> called.", 1);
       if (parent != null)
       {
         parent.setChildIndex(this, parent.numChildren - 1);
@@ -331,7 +332,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function toTheLowestDepth():void
     {
-      application.trace("<" + this + " BaseSprite toTheLowestDepth> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite toTheLowestDepth> called.", 1);
       if (parent != null)
       {
         parent.setChildIndex(this, 0);
@@ -343,13 +344,13 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setSpriteVisible(v:Boolean):void
     {
-      application.trace("<" + this + " BaseSprite setSpriteVisible> called.", 1);
-      application.trace("<" + this + " BaseSprite setSpriteVisible> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setSpriteVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setSpriteVisible> v: " + v, 0);
       if (v)
       {
         if (!visible)
         {
-          application.trace("<" + this + " BaseSprite setSpriteVisible> set sprite visible to true." + v, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setSpriteVisible> set sprite visible to true." + v, 0);
           visible = true;
           dw = prevdw;
           dh = prevdh;
@@ -362,7 +363,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         if (visible)
         {
-          application.trace("<" + this + " BaseSprite setSpriteVisible> set sprite visible to false." + v, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setSpriteVisible> set sprite visible to false." + v, 0);
           visible = false;
           dw = 0;
           dh = 0;
@@ -377,7 +378,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setEventDispatcherObjectToThis():void
     {
-      application.trace("<" + this + " BaseSprite setEventDispatcherObjectToThis> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setEventDispatcherObjectToThis> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().setParentObject(this);
@@ -388,7 +389,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function toBeVisible():void
     {
-      application.trace("<" + this + " BaseSprite toBeVisible> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite toBeVisible> called.", 1);
       if (parent != null)
       {
         /*
@@ -424,19 +425,19 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setSoundTypeClick(s:String):void
     {
-      application.trace("<" + this + " BaseSprite setSoundTypeClick> called.", 1);
-      application.trace("<" + this + " BaseSprite setSoundTypeClick> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setSoundTypeClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite setSoundTypeClick> s: " + s, 0);
       if (s == null || s == "")
       {
         soundTypeMouseDown = "";
         removeEventListener(MouseEvent.MOUSE_DOWN, mouseDownForSoundType);
-        application.trace("<" + this + " BaseSprite setSoundTypeClick> removed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setSoundTypeClick> removed.", 1);
       }
       else
       {
         soundTypeMouseDown = s;
         addEventListener(MouseEvent.MOUSE_DOWN, mouseDownForSoundType, false, 0, true);
-        application.trace("<" + this + " BaseSprite setSoundTypeClick> added.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite setSoundTypeClick> added.", 1);
       }
     }
     /**
@@ -445,8 +446,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " BaseSprite addedToStage> called.", 1);
-      application.trace("<" + this + " BaseSprite addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite addedToStage> e: " + e, 0);
       application.callContentDimensionsRecalculation(this);
       addEventListener(MouseEvent.MOUSE_DOWN, mouseDownForScrolling, false, 0, true);
     }
@@ -456,8 +457,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " BaseSprite removedFromStage> called.", 1);
-      application.trace("<" + this + " BaseSprite removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite removedFromStage> e: " + e, 0);
       application.callContentDimensionsRecalculation(this);
       removeEventListener(MouseEvent.MOUSE_DOWN, mouseDownForScrolling);
       // stage . removeEventListener ( Event . RESIZE , stageResized , false , 0 , true ) ;
@@ -471,7 +472,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " BaseSprite doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite doDimensionsChanged> called.", 1);
       application.callContentDimensionsRecalculation(this);
     }
     /**
@@ -479,7 +480,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function doCoordinatesChanged():void
     {
-      application.trace("<" + this + " BaseSprite doCoordinatesChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite doCoordinatesChanged> called.", 1);
       application.callContentDimensionsRecalculation(this);
     }
     /**
@@ -487,7 +488,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function dispatchEventDimensionsChanged():void
     {
-      application.trace("<" + this + " BaseSprite dispatchEventDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite dispatchEventDimensionsChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventDimensionsChanged);
@@ -498,7 +499,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function dispatchEventCoordinatesChanged():void
     {
-      application.trace("<" + this + " BaseSprite dispatchEventCoordinatesChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite dispatchEventCoordinatesChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventCoordinatesChanged);
@@ -509,7 +510,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function systemGc():void
     {
-      application.trace("<" + this + " BaseSprite systemGc> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite systemGc> called.", 1);
       for (var i:int = 0; i < 10; i++)
       {
         System.gc();
@@ -520,7 +521,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function allReset():void
     {
-      application.trace("<" + this + " BaseSprite allReset> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite allReset> called.", 1);
       cx = 0;
       cy = 0;
       dw = 0;
@@ -536,12 +537,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function mouseDownForSoundType(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseSprite mouseDownForSoundType> called.", 1);
-      application.trace("<" + this + " BaseSprite mouseDownForSoundType> e: " + e, 0);
-      application.trace("<" + this + " BaseSprite mouseDownForSoundType> current value of soundTypeMouseDown: " + soundTypeMouseDown, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite mouseDownForSoundType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseDownForSoundType> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseDownForSoundType> current value of soundTypeMouseDown: " + soundTypeMouseDown, 0);
       if (application != null && application.getSoundManager() != null && getEnabled())
       {
-        application.trace("<" + this + " BaseSprite mouseDownForSoundType> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite mouseDownForSoundType> conditions OK.", 1);
         application.getSoundManager().playSound(soundTypeMouseDown);
       }
     }
@@ -558,8 +559,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function pressedObjectHandsItsPressesOver(e:MouseEvent):Boolean
     {
-      application.trace("<" + this + " BaseSprite pressedObjectHandsItsPressesOver> called.", 1);
-      application.trace("<" + this + " BaseSprite pressedObjectHandsItsPressesOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite pressedObjectHandsItsPressesOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite pressedObjectHandsItsPressesOver> e: " + e, 0);
       var handsOver:Boolean = true;
       if (e != null && e.target is BaseSprite)
       {
@@ -569,24 +570,28 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         handsOver = BaseTextField(e.target).mouseDownForScrollingEnabled;
       }
-      application.trace("<" + this + " BaseSprite pressedObjectHandsItsPressesOver> handsOver: " + handsOver, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite pressedObjectHandsItsPressesOver> handsOver: " + handsOver, 0);
       return handsOver;
     }
     /**
      * Starts to follow the mouse when this object hands its presses over to the
-     * scrolling of the content it stands in.
+     * scrolling of the content it stands in. Every parent of the pressed object hears the
+     * very same press, and only the deepest one of them follows it: the first one claiming
+     * it (see claimPressForScrolling of the Application), so the drag goes to the content
+     * closest to the press and never to an outer one.
      * @param e the mouse down event of this object
      */
     private function mouseDownForScrolling(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseSprite mouseDownForScrolling> called.", 1);
-      application.trace("<" + this + " BaseSprite mouseDownForScrolling> e: " + e, 0);
-      application.trace("<" + this + " BaseSprite mouseDownForScrolling> e != null: " + (e != null), 0);
-      application.trace("<" + this + " BaseSprite mouseDownForScrolling> mouseDownForScrollingEnabled: " + mouseDownForScrollingEnabled, 0);
-      application.trace("<" + this + " BaseSprite mouseDownForScrolling> stage != null: " + (stage != null), 0);
-      if (mouseDownForScrollingEnabled && stage != null && pressedObjectHandsItsPressesOver(e))
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite mouseDownForScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseDownForScrolling> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseDownForScrolling> e != null: " + (e != null), 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseDownForScrolling> mouseDownForScrollingEnabled: " + mouseDownForScrollingEnabled, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseDownForScrolling> stage != null: " + (stage != null), 0);
+      if (mouseDownForScrollingEnabled && stage != null && pressedObjectHandsItsPressesOver(e)
+        && application.claimPressForScrolling(e))
       {
-        application.trace("<" + this + " BaseSprite mouseDownForScrolling> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite mouseDownForScrolling> conditions OK.", 1);
         mouseDownForScrollingStartx = stage.mouseX;
         mouseDownForScrollingStarty = stage.mouseY;
         addEventListener(MouseEvent.MOUSE_MOVE, mouseMoveForScrolling, false, 0, true);
@@ -602,8 +607,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function mouseUpForScrolling(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseSprite mouseUpForScrolling> called.", 1);
-      application.trace("<" + this + " BaseSprite mouseUpForScrolling> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite mouseUpForScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseUpForScrolling> e: " + e, 0);
       removeEventListener(MouseEvent.MOUSE_MOVE, mouseMoveForScrolling);
       if (stage != null)
       {
@@ -617,19 +622,19 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function mouseMoveForScrolling(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseSprite mouseMoveForScrolling> called.", 0);
-      application.trace("<" + this + " BaseSprite mouseMoveForScrolling> e: " + e, 0);
-      application.trace("<" + this + " BaseSprite mouseMoveForScrolling> e != null: " + (e != null), 0);
-      application.trace("<" + this + " BaseSprite mouseMoveForScrolling> stage != null: " + (stage != null), 0);
-      application.trace("<" + this + " BaseSprite mouseMoveForScrolling> e.buttonDown: " + (e && e.buttonDown), 0);
-      application.trace("<" + this + " BaseSprite mouseMoveForScrolling> mouseDownForScrollingEnabled: " + mouseDownForScrollingEnabled, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseMoveForScrolling> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseMoveForScrolling> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseMoveForScrolling> e != null: " + (e != null), 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseMoveForScrolling> stage != null: " + (stage != null), 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseMoveForScrolling> e.buttonDown: " + (e && e.buttonDown), 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite mouseMoveForScrolling> mouseDownForScrollingEnabled: " + mouseDownForScrollingEnabled, 0);
       if (e != null && stage != null && e.buttonDown && mouseDownForScrollingEnabled)
       {
-        application.trace("<" + this + " BaseSprite mouseMoveForScrolling> conditions OK (1).", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseSprite mouseMoveForScrolling> conditions OK (1).", 1);
         if (Math.abs(mouseDownForScrollingStartx - stage.mouseX) > application.getComponentsConfig().getClickGap()
          || Math.abs(mouseDownForScrollingStarty - stage.mouseY) > application.getComponentsConfig().getClickGap())
         {
-          application.trace("<" + this + " BaseSprite mouseMoveForScrolling> conditions OK (2).", 1);
+          if (application.isTraced(1)) application.trace("<" + this + " BaseSprite mouseMoveForScrolling> conditions OK (2).", 1);
           application.findFirstParentContentSingleAndStartScrolling(this);
           application.findFirstParentButtonAndPerformOnRollOut(this);
           removeEventListener(MouseEvent.MOUSE_MOVE, mouseMoveForScrolling);
@@ -641,8 +646,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function destroy():void
     {
-      application.trace("<" + this + " BaseSprite destroy> called.", 1);
-      application.trace("<" + this + " BaseSprite destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseSprite destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       removeEventListener(Event.ADDED_TO_STAGE, addedToStage);
       removeEventListener(Event.REMOVED_FROM_STAGE, removedFromStage);
       removeEventListener(MouseEvent.MOUSE_DOWN, mouseDownForSoundType);
@@ -653,7 +658,7 @@ package com.kisscodesystems.KissAs3Fw.base
         stage.removeEventListener(MouseEvent.MOUSE_UP, mouseUpForScrolling);
         // stage.removeEventListener(Event.RESIZE, stageResized);
       }
-      application.trace("<" + this + " BaseSprite destroy> remove every child object if there are any (necessary only in BaseSprite).", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite destroy> remove every child object if there are any (necessary only in BaseSprite).", 0);
       var displayObject:DisplayObject = null;
       while (numChildren > 0)
       {
@@ -673,13 +678,13 @@ package com.kisscodesystems.KissAs3Fw.base
         removeChild(displayObject);
       }
       displayObject = null;
-      application.trace("<" + this + " BaseSprite destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventCoordinatesChanged.stopImmediatePropagation();
       eventDimensionsChanged.stopImmediatePropagation();
       baseEventDispatcher.destroy();
       graphics.clear();
       filters = null;
-      application.trace("<" + this + " BaseSprite destroy> calling the super destroy (necessary only not in BaseSprite) and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseSprite destroy> calling the super destroy (necessary only not in BaseSprite) and clearing everything.", 0);
       systemGc();
       allReset();
       value = null;

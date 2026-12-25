@@ -55,12 +55,13 @@ package com.kisscodesystems.KissAs3Fw.app
     public function Middleground(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Middleground> called.", 1);
-      application.trace("<" + this + " Middleground> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground> applicationRef: " + applicationRef, 0);
       widgets = new Widgets(application);
       addChild(widgets);
       widgets.addWidgetContainer();
       applicationName = new TextLabel(application);
+      applicationName.setPaddingEnabled(false);
       addChild(applicationName);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_WATCH_REPOSITIONED(), appNameResize);
       // the watch stands above the name of the application
@@ -95,7 +96,8 @@ package com.kisscodesystems.KissAs3Fw.app
       }
       if (application.getComponentsConfig().getPanelSettingsEnabled())
       {
-        panelSettings = new PanelSettings(application);
+        // the application builds it, so an extender of the framework can build its own
+        panelSettings = application.createPanelSettings();
         addChild(panelSettings);
         panelSettings.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CLOSED(), panelSettingsClosed);
       }
@@ -103,7 +105,7 @@ package com.kisscodesystems.KissAs3Fw.app
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_WIDGET_MODE_CHANGED(), stuffsChanged);
-      application.trace("<" + this + " Middleground> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground> constructed.", 1);
     }
     /**
      * Returns the holder of every widget of this application.
@@ -132,14 +134,14 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getPanelWidth():int
     {
-      application.trace("<" + this + " Middleground getPanelWidth> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground getPanelWidth> called.", 1);
       const margin:int = application.getDynamicsConfig().getAppMargin();
       var panelWidth:int = getDw() - 2 * margin;
       if (application.getDynamicsConfig().weAreInDesktopMode())
       {
         panelWidth = application.getFontSizeInUse() * 20 + margin * 8 + application.getDynamicsConfig().getAppPadding() * 8;
       }
-      application.trace("<" + this + " Middleground getPanelWidth> panelWidth: " + panelWidth, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground getPanelWidth> panelWidth: " + panelWidth, 0);
       return panelWidth;
     }
     /**
@@ -147,13 +149,13 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getPanelMenuHeight():int
     {
-      application.trace("<" + this + " Middleground getPanelMenuHeight> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground getPanelMenuHeight> called.", 1);
       var panelMenuHeight:int = getDh();
       if (buttonTextMenu != null)
       {
         panelMenuHeight = getDh() - buttonTextMenu.getCy() - application.getDynamicsConfig().getAppMargin();
       }
-      application.trace("<" + this + " Middleground getPanelMenuHeight> panelMenuHeight: " + panelMenuHeight, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground getPanelMenuHeight> panelMenuHeight: " + panelMenuHeight, 0);
       return panelMenuHeight;
     }
     /**
@@ -161,14 +163,22 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getPanelSettingsHeight():int
     {
-      application.trace("<" + this + " Middleground getPanelSettingsHeight> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground getPanelSettingsHeight> called.", 1);
       var panelSettingsHeight:int = getDh();
       if (buttonTextSettings != null)
       {
         panelSettingsHeight = getDh() - buttonTextSettings.getCy(true) - 2 * application.getDynamicsConfig().getAppMargin();
       }
-      application.trace("<" + this + " Middleground getPanelSettingsHeight> panelSettingsHeight: " + panelSettingsHeight, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground getPanelSettingsHeight> panelSettingsHeight: " + panelSettingsHeight, 0);
       return panelSettingsHeight;
+    }
+    /**
+     * Returns the panel of the settings, null when the configuration of the application
+     * has switched it off: the application reaches the main content of it through this.
+     */
+    public function getPanelSettings():PanelSettings
+    {
+      return panelSettings;
     }
     /**
      * Sets the name of this application on the label displaying it, with an icon
@@ -177,8 +187,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setApplicationNameWithIcon(iconName:String):void
     {
-      application.trace("<" + this + " Middleground setApplicationNameWithIcon> called.", 1);
-      application.trace("<" + this + " Middleground setApplicationNameWithIcon> iconName: " + iconName, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground setApplicationNameWithIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground setApplicationNameWithIcon> iconName: " + iconName, 0);
       if (applicationName != null)
       {
         applicationName.setLabel(application.getApplicationType() != ""
@@ -205,8 +215,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Middleground setEnabled> called.", 1);
-      application.trace("<" + this + " Middleground setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground setEnabled> e: " + e, 0);
       super.setEnabled(e);
       if (buttonTextMenu != null)
       {
@@ -224,8 +234,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setVisible(b:Boolean):void
     {
-      application.trace("<" + this + " Middleground setVisible> called.", 1);
-      application.trace("<" + this + " Middleground setVisible> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground setVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground setVisible> b: " + b, 0);
       visible = b;
     }
     /**
@@ -234,8 +244,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setVisibleButtonTextMenu(v:Boolean):void
     {
-      application.trace("<" + this + " Middleground setVisibleButtonTextMenu> called.", 1);
-      application.trace("<" + this + " Middleground setVisibleButtonTextMenu> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground setVisibleButtonTextMenu> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground setVisibleButtonTextMenu> v: " + v, 0);
       panelMenuClosed(null);
       if (buttonTextMenu != null)
       {
@@ -248,8 +258,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setVisibleButtonTextSettings(v:Boolean):void
     {
-      application.trace("<" + this + " Middleground setVisibleButtonTextSettings> called.", 1);
-      application.trace("<" + this + " Middleground setVisibleButtonTextSettings> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground setVisibleButtonTextSettings> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground setVisibleButtonTextSettings> v: " + v, 0);
       panelSettingsClosed(null);
       if (buttonTextSettings != null)
       {
@@ -261,7 +271,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function openPanelMenu():void
     {
-      application.trace("<" + this + " Middleground openPanelMenu> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground openPanelMenu> called.", 1);
       if (panelMenu != null)
       {
         buttonTextMenu.visible = false;
@@ -273,7 +283,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function closePanelMenu():void
     {
-      application.trace("<" + this + " Middleground closePanelMenu> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground closePanelMenu> called.", 1);
       if (panelMenu != null)
       {
         buttonTextMenu.visible = true;
@@ -286,7 +296,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function openPanelSettings():void
     {
-      application.trace("<" + this + " Middleground openPanelSettings> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground openPanelSettings> called.", 1);
       if (panelSettings != null)
       {
         buttonTextSettings.visible = false;
@@ -298,7 +308,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function closePanelSettings():void
     {
-      application.trace("<" + this + " Middleground closePanelSettings> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground closePanelSettings> called.", 1);
       if (panelSettings != null)
       {
         buttonTextSettings.visible = true;
@@ -313,8 +323,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setLangCode(langCode:String):void
     {
-      application.trace("<" + this + " Middleground setLangCode> called.", 1);
-      application.trace("<" + this + " Middleground setLangCode> langCode: " + langCode, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground setLangCode> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground setLangCode> langCode: " + langCode, 0);
       if (panelSettings != null)
       {
         panelSettings.setLangCode(langCode);
@@ -329,7 +339,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function updateLangCodes():void
     {
-      application.trace("<" + this + " Middleground updateLangCodes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground updateLangCodes> called.", 1);
       if (panelSettings != null)
       {
         panelSettings.updateLangCodes();
@@ -340,7 +350,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function updateDisplayingStyles():void
     {
-      application.trace("<" + this + " Middleground updateDisplayingStyles> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground updateDisplayingStyles> called.", 1);
       if (panelSettings != null)
       {
         panelSettings.updateDisplayingStyles();
@@ -351,7 +361,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function updateMenuxml():void
     {
-      application.trace("<" + this + " Middleground updateMenuxml> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground updateMenuxml> called.", 1);
       if (panelMenu != null)
       {
         panelMenu.updateMenuxml();
@@ -362,9 +372,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getActiveWidgetContainer():int
     {
-      application.trace("<" + this + " Middleground getActiveWidgetContainer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground getActiveWidgetContainer> called.", 1);
       const index:int = panelSettings != null ? panelSettings.getActiveWidgetContainer() : 0;
-      application.trace("<" + this + " Middleground getActiveWidgetContainer> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground getActiveWidgetContainer> index: " + index, 0);
       return index;
     }
     /**
@@ -373,8 +383,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setActiveWidgetContainer(index:int):void
     {
-      application.trace("<" + this + " Middleground setActiveWidgetContainer> called.", 1);
-      application.trace("<" + this + " Middleground setActiveWidgetContainer> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground setActiveWidgetContainer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground setActiveWidgetContainer> index: " + index, 0);
       if (panelSettings != null)
       {
         panelSettings.setActiveWidgetContainer(index);
@@ -386,8 +396,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function showWidgetContainer(index:int):void
     {
-      application.trace("<" + this + " Middleground showWidgetContainer> called.", 1);
-      application.trace("<" + this + " Middleground showWidgetContainer> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground showWidgetContainer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground showWidgetContainer> index: " + index, 0);
       if (panelSettings != null)
       {
         panelSettings.showWidgetContainer(index);
@@ -399,9 +409,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function getUserBgHandler():BaseSprite
     {
-      application.trace("<" + this + " Middleground getUserBgHandler> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground getUserBgHandler> called.", 1);
       const baseSprite:BaseSprite = panelSettings != null ? panelSettings.getUserBgHandler() : null;
-      application.trace("<" + this + " Middleground getUserBgHandler> baseSprite: " + baseSprite, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground getUserBgHandler> baseSprite: " + baseSprite, 0);
       return baseSprite;
     }
     /**
@@ -411,8 +421,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function addUserBgHandler(baseSprite:BaseSprite):void
     {
-      application.trace("<" + this + " Middleground addUserBgHandler> called.", 1);
-      application.trace("<" + this + " Middleground addUserBgHandler> baseSprite: " + baseSprite, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground addUserBgHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground addUserBgHandler> baseSprite: " + baseSprite, 0);
       if (panelSettings != null)
       {
         panelSettings.addUserBgHandler(baseSprite);
@@ -424,8 +434,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setUserBgHandlerVisible(b:Boolean):void
     {
-      application.trace("<" + this + " Middleground setUserBgHandlerVisible> called.", 1);
-      application.trace("<" + this + " Middleground setUserBgHandlerVisible> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground setUserBgHandlerVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground setUserBgHandlerVisible> b: " + b, 0);
       if (panelSettings != null)
       {
         panelSettings.setUserBgHandlerVisible(b);
@@ -438,9 +448,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function addWidget(contentId:int, widget:Widget):void
     {
-      application.trace("<" + this + " Middleground addWidget> called.", 1);
-      application.trace("<" + this + " Middleground addWidget> contentId: " + contentId, 0);
-      application.trace("<" + this + " Middleground addWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground addWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground addWidget> contentId: " + contentId, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground addWidget> widget: " + widget, 0);
       if (widgets != null)
       {
         widgets.addWidget(contentId, widget);
@@ -452,8 +462,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function closeWidget(widget:Widget):void
     {
-      application.trace("<" + this + " Middleground closeWidget> called.", 1);
-      application.trace("<" + this + " Middleground closeWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground closeWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground closeWidget> widget: " + widget, 0);
       if (widgets != null)
       {
         widgets.closeWidget(widget);
@@ -465,7 +475,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function middlegroundRePosSize():void
     {
-      application.trace("<" + this + " Middleground middlegroundRePosSize> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground middlegroundRePosSize> called.", 1);
       if (application == null)
       {
         return;
@@ -518,7 +528,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " Middleground doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground doDimensionsChanged> called.", 1);
       middlegroundRePosSize();
       super.doDimensionsChanged();
     }
@@ -529,8 +539,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function watchDimensionsChanged(e:Event):void
     {
-      application.trace("<" + this + " Middleground watchDimensionsChanged> called.", 1);
-      application.trace("<" + this + " Middleground watchDimensionsChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground watchDimensionsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground watchDimensionsChanged> e: " + e, 0);
       if (watch != null)
       {
         const margin:int = application.getDynamicsConfig().getAppMargin();
@@ -544,8 +554,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function appNameResize(e:Event):void
     {
-      application.trace("<" + this + " Middleground appNameResize> called.", 1);
-      application.trace("<" + this + " Middleground appNameResize> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground appNameResize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground appNameResize> e: " + e, 0);
       if (applicationName == null)
       {
         return;
@@ -568,8 +578,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function stuffsChanged(e:Event):void
     {
-      application.trace("<" + this + " Middleground stuffsChanged> called.", 1);
-      application.trace("<" + this + " Middleground stuffsChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground stuffsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground stuffsChanged> e: " + e, 0);
       middlegroundRePosSize();
     }
     /**
@@ -578,8 +588,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function buttonTextMenuClick(e:Event):void
     {
-      application.trace("<" + this + " Middleground buttonTextMenuClick> called.", 1);
-      application.trace("<" + this + " Middleground buttonTextMenuClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground buttonTextMenuClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground buttonTextMenuClick> e: " + e, 0);
       openPanelMenu();
     }
     /**
@@ -588,8 +598,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function buttonTextSettingsClick(e:Event):void
     {
-      application.trace("<" + this + " Middleground buttonTextSettingsClick> called.", 1);
-      application.trace("<" + this + " Middleground buttonTextSettingsClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground buttonTextSettingsClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground buttonTextSettingsClick> e: " + e, 0);
       openPanelSettings();
     }
     /**
@@ -598,8 +608,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function panelMenuHandler(e:Event):void
     {
-      application.trace("<" + this + " Middleground panelMenuHandler> called.", 1);
-      application.trace("<" + this + " Middleground panelMenuHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground panelMenuHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground panelMenuHandler> e: " + e, 0);
       if (panelMenu.getSelectedItem() != "")
       {
         application.handleMenuSelect(panelMenu.getSelectedItem());
@@ -611,8 +621,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function panelMenuClosed(e:Event):void
     {
-      application.trace("<" + this + " Middleground panelMenuClosed> called.", 1);
-      application.trace("<" + this + " Middleground panelMenuClosed> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground panelMenuClosed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground panelMenuClosed> e: " + e, 0);
       if (buttonTextMenu != null)
       {
         buttonTextMenu.visible = true;
@@ -625,8 +635,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function panelSettingsClosed(e:Event):void
     {
-      application.trace("<" + this + " Middleground panelSettingsClosed> called.", 1);
-      application.trace("<" + this + " Middleground panelSettingsClosed> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground panelSettingsClosed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground panelSettingsClosed> e: " + e, 0);
       if (buttonTextSettings != null)
       {
         buttonTextSettings.visible = true;
@@ -638,18 +648,18 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Middleground destroy> called.", 1);
-      application.trace("<" + this + " Middleground destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Middleground destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_WIDGET_MODE_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_WATCH_REPOSITIONED(), appNameResize);
-      application.trace("<" + this + " Middleground destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
-      application.trace("<" + this + " Middleground destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " Middleground destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Middleground destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       widgets = null;
       widgetsDh = 0;

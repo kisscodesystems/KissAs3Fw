@@ -87,7 +87,7 @@ in the root of this repository, so it is asked only once. That file is in
 `read_setting.sh` about it. The `AIRSDK` environment variable overrides it:
 
 ```bash
-AIRSDK=/home/myUser/AIRSDK_51.2.1 bash test/KissAs3Fw_run_tests_linux.sh
+AIRSDK=/home/myUser/AIR_SDK_51.4.1 bash test/KissAs3Fw_run_tests_linux.sh
 ```
 
 The test application builds every component, checks it and writes

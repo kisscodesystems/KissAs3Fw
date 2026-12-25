@@ -134,9 +134,50 @@ package com.kisscodesystems.KissAs3Fw.suite
       // the dimensions survive the text changes
       assertEquals("getDw after the text changes", expectedDw(240), textBox.getDw());
       assertEquals("getDh after the text changes", expectedDh(180), textBox.getDh());
+      runTextDhTests(textBox);
       runScrollEventTests(textBox);
       runBaseSpriteTests(textBox);
       removeTested(textBox);
+    }
+    /**
+     * The height asked for the whole text follows the length of the text: a box resized to
+     * that height displays everything without scrolling, and a longer text asks for more.
+     * @param textBox the tested box
+     */
+    private function runTextDhTests(textBox:TextBox):void
+    {
+      textBox.setLabel("Kiss Code Systems");
+      const shortTextDh:int = textBox.getTextDh();
+      assertTrue("getTextDh of a one line text is a positive one", shortTextDh > 0);
+      var longText:String = "";
+      for (var i:int = 0; i < 20; i++)
+      {
+        longText += "The line " + i + " of a text asking for more height.\n";
+      }
+      textBox.setLabel(longText);
+      const longTextDh:int = textBox.getTextDh();
+      assertTrue("getTextDh of a longer text is a bigger one", longTextDh > shortTextDh);
+      textBox.setDh(longTextDh);
+      assertTrue("a box of the height of getTextDh stands at its bottom", textBox.getAtBottom());
+      // a text of no line break at all is broken into lines by the width of this box
+      const paragraph:String = longText.split("\n").join(" ");
+      textBox.setLabel(paragraph);
+      assertTrue("getTextDh of a long wrapped text is a bigger one", textBox.getTextDh() > shortTextDh);
+      // the text field lays out only as many lines as its height lets it display, so the
+      // whole text has to be measured even by a box that has not got its height yet
+      const measured:TextBox = new TextBox(application);
+      addTested(measured);
+      measured.setWordWrap(true);
+      measured.setDw(240);
+      measured.setLabel(paragraph);
+      const measuredDh:int = measured.getTextDh();
+      assertTrue("getTextDh of a box of no height yet counts every line", measuredDh > 2 * shortTextDh);
+      measured.setDh(150);
+      assertEquals("getTextDh does not depend on the height of the box", measuredDh, measured.getTextDh());
+      assertEquals("getTextDh gives the height of the box back", expectedDh(150), measured.getDh());
+      removeTested(measured);
+      textBox.setDh(180);
+      textBox.setLabel("Kiss Code Systems");
     }
     /**
      * Every step of the scrolling of the text is forwarded by the content y changed event:

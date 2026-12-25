@@ -14,6 +14,13 @@
  * MAIN FEATURES:
  * - the video arrives from an url over a plain progressive download, so it needs no
  *   streaming server and no net connection handling around it at all
+ * - or it arrives from a streaming server over a net connection given from the outside
+ *   (setNetConnection): the url of a chapter is the name of a stream of that server then,
+ *   played on that very connection. The connection belongs to the one giving it: this
+ *   player never opens or closes it, and it plays the name of a chapter by one single play
+ *   (the preview picture, the playing, the pausing, the stopping and the seeking all go on
+ *   with the very same stream), so a server giving names usable once serves it as well.
+ *   Such a chapter ends when its last frame is played, not when the server has sent it
  * - one video is a list of chapters: every chapter carries a name and an url of its
  *   own, and the player steps from one to the other by the two chapter buttons
  * - a chapter that is over takes the next one right away when the automatic
@@ -123,6 +130,7 @@ package com.kisscodesystems.KissAs3Fw.ui
   import flash.display.Shape;
   import flash.display.Sprite;
   import flash.events.Event;
+  import flash.net.NetConnection;
   import flash.events.MouseEvent;
   import flash.events.TimerEvent;
   import flash.utils.Timer;
@@ -248,8 +256,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function VideoPlayer(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " VideoPlayer> called.", 1);
-      application.trace("<" + this + " VideoPlayer> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer> applicationRef: " + applicationRef, 0);
       chapterNames = new Array();
       chapterUrls = new Array();
       chapterSecs = new Array();
@@ -306,8 +314,10 @@ package com.kisscodesystems.KissAs3Fw.ui
       controlsSprite.addChild(seekBar);
       seekBar.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CHANGED(), seekBarChanged);
       progressTimeTextLabel = new TextLabel(application);
+      progressTimeTextLabel.setPaddingEnabled(false);
       controlsSprite.addChild(progressTimeTextLabel);
       remainingTimeTextLabel = new TextLabel(application);
+      remainingTimeTextLabel.setPaddingEnabled(false);
       controlsSprite.addChild(remainingTimeTextLabel);
       remainingTimeTextLabel.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), reposRemainingTimeTextLabel);
       resetDisplayedTimes();
@@ -322,7 +332,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), appearanceChanged);
-      application.trace("<" + this + " VideoPlayer> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer> constructed.", 1);
     }
     /**
      * Returns the number of the chapters of the video of this player.
@@ -341,14 +351,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setChapters(names:Array, urls:Array):void
     {
-      application.trace("<" + this + " VideoPlayer setChapters> called.", 1);
-      application.trace("<" + this + " VideoPlayer setChapters> names: " + names, 0);
-      application.trace("<" + this + " VideoPlayer setChapters> urls: " + urls, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setChapters> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setChapters> names: " + names, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setChapters> urls: " + urls, 0);
       const prevIndex:int = selectedChapterIndex;
       dropChapters();
       if (names == null || urls == null || names.length != urls.length)
       {
-        application.trace("<" + this + " VideoPlayer setChapters> the names and the urls do not belong together!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " VideoPlayer setChapters> the names and the urls do not belong together!", 6);
       }
       else
       {
@@ -371,9 +381,32 @@ package com.kisscodesystems.KissAs3Fw.ui
      * Drops every chapter of this player: it holds no video at all afterwards. A player
      * playing something at the moment is stopped first.
      */
+    /**
+     * Returns the net connection the chapters are played on, a null one while they arrive
+     * over a plain progressive download (see the header).
+     */
+    public function getNetConnection():NetConnection
+    {
+      return videoPicture != null ? videoPicture.getNetConnection() : null;
+    }
+    /**
+     * Takes the net connection of a streaming server the chapters are played on from now
+     * on (see the header), a null one for the plain progressive download again. It counts
+     * for the chapters set after it: the chapter standing in the picture is not loaded again
+     * by it.
+     * @param nc the connection of the streaming server, it stays the one of the giver
+     */
+    public function setNetConnection(nc:NetConnection):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setNetConnection> called.", 1);
+      if (videoPicture != null)
+      {
+        videoPicture.setNetConnection(nc);
+      }
+    }
     public function clearChapters():void
     {
-      application.trace("<" + this + " VideoPlayer clearChapters> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer clearChapters> called.", 1);
       const prevIndex:int = selectedChapterIndex;
       dropChapters();
       displaySelectedChapter();
@@ -390,8 +423,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getChapterName(index:int):String
     {
-      application.trace("<" + this + " VideoPlayer getChapterName> called.", 1);
-      application.trace("<" + this + " VideoPlayer getChapterName> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer getChapterName> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer getChapterName> index: " + index, 0);
       return hasChapterOfIndex(index) ? String(chapterNames[index]) : "";
     }
     /**
@@ -401,8 +434,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getChapterUrl(index:int):String
     {
-      application.trace("<" + this + " VideoPlayer getChapterUrl> called.", 1);
-      application.trace("<" + this + " VideoPlayer getChapterUrl> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer getChapterUrl> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer getChapterUrl> index: " + index, 0);
       return hasChapterOfIndex(index) ? String(chapterUrls[index]) : "";
     }
     /**
@@ -413,8 +446,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getChapterSecs(index:int):int
     {
-      application.trace("<" + this + " VideoPlayer getChapterSecs> called.", 1);
-      application.trace("<" + this + " VideoPlayer getChapterSecs> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer getChapterSecs> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer getChapterSecs> index: " + index, 0);
       return hasChapterOfIndex(index) ? int(chapterSecs[index]) : 0;
     }
     /**
@@ -423,7 +456,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getTotalSecs():int
     {
-      application.trace("<" + this + " VideoPlayer getTotalSecs> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer getTotalSecs> called.", 1);
       var secs:int = 0;
       for (var i:int = 0; i < chapterSecs.length; i++)
       {
@@ -447,16 +480,16 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSelectedChapterIndex(index:int):void
     {
-      application.trace("<" + this + " VideoPlayer setSelectedChapterIndex> called.", 1);
-      application.trace("<" + this + " VideoPlayer setSelectedChapterIndex> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setSelectedChapterIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setSelectedChapterIndex> index: " + index, 0);
       if (!hasChapterOfIndex(index))
       {
-        application.trace("<" + this + " VideoPlayer setSelectedChapterIndex> there is no chapter of this index!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " VideoPlayer setSelectedChapterIndex> there is no chapter of this index!", 6);
         return;
       }
       if (selectedChapterIndex == index)
       {
-        application.trace("<" + this + " VideoPlayer setSelectedChapterIndex> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setSelectedChapterIndex> nothing to do.", 1);
         return;
       }
       const wasPlaying:Boolean = isPlaying();
@@ -476,7 +509,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function prevChapter():void
     {
-      application.trace("<" + this + " VideoPlayer prevChapter> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer prevChapter> called.", 1);
       setSelectedChapterIndex(selectedChapterIndex - 1);
     }
     /**
@@ -485,7 +518,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function nextChapter():void
     {
-      application.trace("<" + this + " VideoPlayer nextChapter> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer nextChapter> called.", 1);
       setSelectedChapterIndex(selectedChapterIndex + 1);
     }
     /**
@@ -504,7 +537,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setAutoContinue(b:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setAutoContinue> b: " + b, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setAutoContinue> b: " + b, 0);
       autoContinue = b;
     }
     /**
@@ -526,8 +559,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setPreview(b:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setPreview> called.", 1);
-      application.trace("<" + this + " VideoPlayer setPreview> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setPreview> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setPreview> b: " + b, 0);
       videoPicture.setPreview(b);
     }
     /**
@@ -546,11 +579,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFrame(b:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setFrame> called.", 1);
-      application.trace("<" + this + " VideoPlayer setFrame> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setFrame> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setFrame> b: " + b, 0);
       if (frame == b)
       {
-        application.trace("<" + this + " VideoPlayer setFrame> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setFrame> nothing to do.", 1);
         return;
       }
       frame = b;
@@ -575,8 +608,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setResizable(b:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setResizable> called.", 1);
-      application.trace("<" + this + " VideoPlayer setResizable> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setResizable> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setResizable> b: " + b, 0);
       if (b)
       {
         createResizer();
@@ -605,8 +638,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSoundVolume(v:int):void
     {
-      application.trace("<" + this + " VideoPlayer setSoundVolume> called.", 1);
-      application.trace("<" + this + " VideoPlayer setSoundVolume> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setSoundVolume> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setSoundVolume> v: " + v, 0);
       soundPotmeter.setCurValue(v, false);
       displaySound();
     }
@@ -625,8 +658,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSoundMuted(b:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setSoundMuted> called.", 1);
-      application.trace("<" + this + " VideoPlayer setSoundMuted> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setSoundMuted> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setSoundMuted> b: " + b, 0);
       videoPicture.setSoundMuted(b);
       displaySound();
     }
@@ -734,11 +767,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFullscreenEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setFullscreenEnabled> called.", 1);
-      application.trace("<" + this + " VideoPlayer setFullscreenEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setFullscreenEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setFullscreenEnabled> b: " + b, 0);
       if (fullscreenEnabled == b)
       {
-        application.trace("<" + this + " VideoPlayer setFullscreenEnabled> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setFullscreenEnabled> nothing to do.", 1);
         return;
       }
       fullscreenEnabled = b;
@@ -773,15 +806,15 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function openFullscreen():void
     {
-      application.trace("<" + this + " VideoPlayer openFullscreen> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer openFullscreen> called.", 1);
       if (!fullscreenEnabled || !hasAnyChapter() || !getEnabled() || stage == null)
       {
-        application.trace("<" + this + " VideoPlayer openFullscreen> there is nothing to be opened in fullscreen.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer openFullscreen> there is nothing to be opened in fullscreen.", 1);
         return;
       }
       if (isFullscreenOpened())
       {
-        application.trace("<" + this + " VideoPlayer openFullscreen> the fullscreen is opened already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer openFullscreen> the fullscreen is opened already.", 1);
         return;
       }
       // the list of the chapters is laid out from the picture of the video, and that
@@ -808,10 +841,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function closeFullscreen():void
     {
-      application.trace("<" + this + " VideoPlayer closeFullscreen> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer closeFullscreen> called.", 1);
       if (!isFullscreenOpened())
       {
-        application.trace("<" + this + " VideoPlayer closeFullscreen> there is no fullscreen to be closed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer closeFullscreen> there is no fullscreen to be closed.", 1);
         return;
       }
       // the picture of the video is drawn inside the box of this player again, so the list
@@ -860,11 +893,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setChapterListEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setChapterListEnabled> called.", 1);
-      application.trace("<" + this + " VideoPlayer setChapterListEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setChapterListEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setChapterListEnabled> b: " + b, 0);
       if (chapterListEnabled == b)
       {
-        application.trace("<" + this + " VideoPlayer setChapterListEnabled> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setChapterListEnabled> nothing to do.", 1);
         return;
       }
       chapterListEnabled = b;
@@ -896,10 +929,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function openChapterList():void
     {
-      application.trace("<" + this + " VideoPlayer openChapterList> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer openChapterList> called.", 1);
       if (!chapterListEnabled || !getEnabled() || chapterList == null)
       {
-        application.trace("<" + this + " VideoPlayer openChapterList> there is no list of the chapters to be opened.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer openChapterList> there is no list of the chapters to be opened.", 1);
         return;
       }
       // the list is laid out from the picture of the video before it is opened, so it is
@@ -913,7 +946,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function closeChapterList():void
     {
-      application.trace("<" + this + " VideoPlayer closeChapterList> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer closeChapterList> called.", 1);
       if (chapterList != null)
       {
         chapterList.close();
@@ -941,11 +974,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setControlsVisible(b:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setControlsVisible> called.", 1);
-      application.trace("<" + this + " VideoPlayer setControlsVisible> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setControlsVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setControlsVisible> b: " + b, 0);
       if (getControlsVisible() == b)
       {
-        application.trace("<" + this + " VideoPlayer setControlsVisible> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setControlsVisible> nothing to do.", 1);
         return;
       }
       controlsSprite.visible = b;
@@ -965,7 +998,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function play():void
     {
-      application.trace("<" + this + " VideoPlayer play> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer play> called.", 1);
       if (isPaused())
       {
         resumePlaying();
@@ -981,7 +1014,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function pause():void
     {
-      application.trace("<" + this + " VideoPlayer pause> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer pause> called.", 1);
       pausePlaying();
     }
     /**
@@ -989,7 +1022,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function stop():void
     {
-      application.trace("<" + this + " VideoPlayer stop> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer stop> called.", 1);
       stopButtonLinkClicked();
     }
     /**
@@ -1003,8 +1036,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " VideoPlayer setEnabled> called.", 1);
-      application.trace("<" + this + " VideoPlayer setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setEnabled> e: " + e, 0);
       if (getEnabled() && !e)
       {
         doTheStop();
@@ -1037,11 +1070,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " VideoPlayer setDw> called.", 1);
-      application.trace("<" + this + " VideoPlayer setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setDw> newdw: " + newdw, 0);
       if (boxDw != newdw)
       {
-        application.trace("<" + this + " VideoPlayer setDw> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setDw> conditions OK.", 1);
         boxDw = newdw;
         reposResize();
       }
@@ -1054,11 +1087,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " VideoPlayer setDh> called.", 1);
-      application.trace("<" + this + " VideoPlayer setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setDh> newdh: " + newdh, 0);
       if (boxDh != newdh)
       {
-        application.trace("<" + this + " VideoPlayer setDh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setDh> conditions OK.", 1);
         boxDh = newdh;
         reposResize();
       }
@@ -1071,12 +1104,12 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " VideoPlayer setDwh> called.", 1);
-      application.trace("<" + this + " VideoPlayer setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " VideoPlayer setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setDwh> newdh: " + newdh, 0);
       if (boxDw != newdw || boxDh != newdh)
       {
-        application.trace("<" + this + " VideoPlayer setDwh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setDwh> conditions OK.", 1);
         boxDw = newdw;
         boxDh = newdh;
         reposResize();
@@ -1089,9 +1122,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setSoundTypeClick(s:String):void
     {
-      application.trace("<" + this + " VideoPlayer setSoundTypeClick> called.", 1);
-      application.trace("<" + this + " VideoPlayer setSoundTypeClick> s: " + s, 0);
-      application.trace("<" + this + " VideoPlayer setSoundTypeClick> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setSoundTypeClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer setSoundTypeClick> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer setSoundTypeClick> do nothing.", 1);
     }
     /**
      * Renders this player in its initialized state as soon as it gets onto the stage. The
@@ -1101,8 +1134,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer addedToStage> called.", 1);
-      application.trace("<" + this + " VideoPlayer addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer addedToStage> e: " + e, 0);
       super.addedToStage(e);
       if (stage != null)
       {
@@ -1125,8 +1158,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer removedFromStage> called.", 1);
-      application.trace("<" + this + " VideoPlayer removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer removedFromStage> e: " + e, 0);
       closeChapterList();
       closeFullscreen();
       dropControlsTimer();
@@ -1145,9 +1178,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createPlayerButtonLink(icon:String, clickHandler:Function):ButtonLink
     {
-      application.trace("<" + this + " VideoPlayer createPlayerButtonLink> called.", 1);
-      application.trace("<" + this + " VideoPlayer createPlayerButtonLink> icon: " + icon, 0);
-      application.trace("<" + this + " VideoPlayer createPlayerButtonLink> clickHandler: " + clickHandler, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createPlayerButtonLink> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer createPlayerButtonLink> icon: " + icon, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer createPlayerButtonLink> clickHandler: " + clickHandler, 0);
       const buttonLink:ButtonLink = new ButtonLink(application);
       controlsSprite.addChild(buttonLink);
       buttonLink.setIcon(icon);
@@ -1161,7 +1194,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropChapters():void
     {
-      application.trace("<" + this + " VideoPlayer dropChapters> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dropChapters> called.", 1);
       doTheStop();
       chapterNames.splice(0);
       chapterUrls.splice(0);
@@ -1200,7 +1233,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displaySelectedChapter():void
     {
-      application.trace("<" + this + " VideoPlayer displaySelectedChapter> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displaySelectedChapter> called.", 1);
       videoPicture.setUrl(getChapterUrl(selectedChapterIndex));
       chapterTitle.setName(selectedChapterIndex > -1
           ? getChapterName(selectedChapterIndex) : " ");
@@ -1220,8 +1253,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function chapterTitleResized(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer chapterTitleResized> called.", 1);
-      application.trace("<" + this + " VideoPlayer chapterTitleResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer chapterTitleResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer chapterTitleResized> e: " + e, 0);
       reposResize();
     }
     /**
@@ -1236,7 +1269,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayPlayerState():void
     {
-      application.trace("<" + this + " VideoPlayer displayPlayerState> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayPlayerState> called.", 1);
       const enabled:Boolean = getEnabled();
       const playing:Boolean = isPlaying();
       const paused:Boolean = isPaused();
@@ -1269,15 +1302,15 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function doPlayingStuff():void
     {
-      application.trace("<" + this + " VideoPlayer doPlayingStuff> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer doPlayingStuff> called.", 1);
       if (getChapterUrl(selectedChapterIndex) == "")
       {
-        application.trace("<" + this + " VideoPlayer doPlayingStuff> there is no chapter to be played!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " VideoPlayer doPlayingStuff> there is no chapter to be played!", 6);
         return;
       }
       if (!videoPicture.startPlaying())
       {
-        application.trace("<" + this + " VideoPlayer doPlayingStuff> there is nothing to be played.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer doPlayingStuff> there is nothing to be played.", 1);
         return;
       }
       progressSecs = 0;
@@ -1291,7 +1324,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function doTheStop():void
     {
-      application.trace("<" + this + " VideoPlayer doTheStop> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer doTheStop> called.", 1);
       dropTimeDisplayingTimer();
       videoPicture.stopPlaying();
       progressSecs = 0;
@@ -1307,10 +1340,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resumePlaying():void
     {
-      application.trace("<" + this + " VideoPlayer resumePlaying> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer resumePlaying> called.", 1);
       if (!videoPicture.resumePlaying())
       {
-        application.trace("<" + this + " VideoPlayer resumePlaying> there is nothing to be continued.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer resumePlaying> there is nothing to be continued.", 1);
         return;
       }
       displayPlayerState();
@@ -1322,10 +1355,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function pausePlaying():void
     {
-      application.trace("<" + this + " VideoPlayer pausePlaying> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer pausePlaying> called.", 1);
       if (!videoPicture.pausePlaying())
       {
-        application.trace("<" + this + " VideoPlayer pausePlaying> there is nothing to be paused.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer pausePlaying> there is nothing to be paused.", 1);
         return;
       }
       dropTimeDisplayingTimer();
@@ -1337,8 +1370,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function playButtonLinkClicked(e:Event = null):void
     {
-      application.trace("<" + this + " VideoPlayer playButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " VideoPlayer playButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer playButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer playButtonLinkClicked> e: " + e, 0);
       if (isPaused())
       {
         resumePlaying();
@@ -1357,8 +1390,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function pausButtonLinkClicked(e:Event = null):void
     {
-      application.trace("<" + this + " VideoPlayer pausButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " VideoPlayer pausButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer pausButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer pausButtonLinkClicked> e: " + e, 0);
       const wasPaused:Boolean = isPaused();
       pausePlaying();
       if (!wasPaused && isPaused())
@@ -1372,8 +1405,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stopButtonLinkClicked(e:Event = null):void
     {
-      application.trace("<" + this + " VideoPlayer stopButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " VideoPlayer stopButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer stopButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer stopButtonLinkClicked> e: " + e, 0);
       doTheStop();
       dispatchEventStoppedByHand();
     }
@@ -1383,8 +1416,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function prevChapterButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer prevChapterButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " VideoPlayer prevChapterButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer prevChapterButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer prevChapterButtonLinkClicked> e: " + e, 0);
       prevChapter();
     }
     /**
@@ -1393,8 +1426,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function nextChapterButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer nextChapterButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " VideoPlayer nextChapterButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer nextChapterButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer nextChapterButtonLinkClicked> e: " + e, 0);
       nextChapter();
     }
     /**
@@ -1405,8 +1438,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function controlResized(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer controlResized> called.", 1);
-      application.trace("<" + this + " VideoPlayer controlResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer controlResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer controlResized> e: " + e, 0);
       reposResize();
     }
     /**
@@ -1417,8 +1450,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function videoPictureChanged(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer videoPictureChanged> called.", 1);
-      application.trace("<" + this + " VideoPlayer videoPictureChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer videoPictureChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer videoPictureChanged> e: " + e, 0);
       if (hasChapterOfIndex(selectedChapterIndex))
       {
         chapterSecs[selectedChapterIndex] = videoPicture.getMetaSecs();
@@ -1438,14 +1471,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function videoPictureEnded(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer videoPictureEnded> called.", 1);
-      application.trace("<" + this + " VideoPlayer videoPictureEnded> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer videoPictureEnded> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer videoPictureEnded> e: " + e, 0);
       const indexToContinue:int = selectedChapterIndex + 1;
       doTheStop();
       dispatchEventStoppedByEnd();
       if (!autoContinue || !hasChapterOfIndex(indexToContinue))
       {
-        application.trace("<" + this + " VideoPlayer videoPictureEnded> there is no chapter to be continued with.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer videoPictureEnded> there is no chapter to be continued with.", 1);
         closeFullscreen();
         return;
       }
@@ -1460,8 +1493,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function videoPictureCleared(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer videoPictureCleared> called.", 1);
-      application.trace("<" + this + " VideoPlayer videoPictureCleared> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer videoPictureCleared> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer videoPictureCleared> e: " + e, 0);
       doTheStop();
       // the playing has stopped without anybody having asked for it, and a picture that
       // has failed already reports nothing of its own
@@ -1473,7 +1506,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createTimeDisplayingTimer():void
     {
-      application.trace("<" + this + " VideoPlayer createTimeDisplayingTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createTimeDisplayingTimer> called.", 1);
       dropTimeDisplayingTimer();
       timeDisplayingTimer = new Timer(application.getComponentsConfig().getVideoPlayerSeekIconTimerDelay());
       timeDisplayingTimer.addEventListener(TimerEvent.TIMER, timeDisplayingTimerHandler);
@@ -1487,7 +1520,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropTimeDisplayingTimer():void
     {
-      application.trace("<" + this + " VideoPlayer dropTimeDisplayingTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dropTimeDisplayingTimer> called.", 1);
       if (timeDisplayingTimer != null)
       {
         timeDisplayingTimer.stop();
@@ -1510,11 +1543,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function timeDisplayingTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " VideoPlayer timeDisplayingTimerHandler> called.", 1);
-      application.trace("<" + this + " VideoPlayer timeDisplayingTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer timeDisplayingTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer timeDisplayingTimerHandler> e: " + e, 0);
       if (!videoPicture.hasTheStream())
       {
-        application.trace("<" + this + " VideoPlayer timeDisplayingTimerHandler> there is no stream to be followed!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " VideoPlayer timeDisplayingTimerHandler> there is no stream to be followed!", 6);
         stopButtonLinkClicked();
         return;
       }
@@ -1531,11 +1564,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function bufferDisplayingTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " VideoPlayer bufferDisplayingTimerHandler> called.", 1);
-      application.trace("<" + this + " VideoPlayer bufferDisplayingTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer bufferDisplayingTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer bufferDisplayingTimerHandler> e: " + e, 0);
       if (!videoPicture.hasTheStream())
       {
-        application.trace("<" + this + " VideoPlayer bufferDisplayingTimerHandler> there is no stream to be followed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer bufferDisplayingTimerHandler> there is no stream to be followed.", 1);
         return;
       }
       seekBar.displayArrived(videoPicture.getStreamSecs() + videoPicture.getBufferSecs());
@@ -1545,7 +1578,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayTimes():void
     {
-      application.trace("<" + this + " VideoPlayer displayTimes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayTimes> called.", 1);
       const chapterSecsOfIt:int = getChapterSecs(selectedChapterIndex);
       progressTimeTextLabel.setLabel(application.getUtils().secondsToDisplayedTime(Math.max(0, progressSecs)));
       remainingTimeTextLabel.setLabel("-" + application.getUtils()
@@ -1556,7 +1589,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resetDisplayedTimes():void
     {
-      application.trace("<" + this + " VideoPlayer resetDisplayedTimes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer resetDisplayedTimes> called.", 1);
       progressSecs = 0;
       displayTimes();
     }
@@ -1566,8 +1599,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposRemainingTimeTextLabel(e:Event = null):void
     {
-      application.trace("<" + this + " VideoPlayer reposRemainingTimeTextLabel> called.", 1);
-      application.trace("<" + this + " VideoPlayer reposRemainingTimeTextLabel> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposRemainingTimeTextLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer reposRemainingTimeTextLabel> e: " + e, 0);
       remainingTimeTextLabel.setCxy(controlsCx + controlsDw
           - remainingTimeTextLabel.getDw(), progressTimeTextLabel.getCy());
     }
@@ -1577,8 +1610,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function seekBarChanged(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer seekBarChanged> called.", 1);
-      application.trace("<" + this + " VideoPlayer seekBarChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer seekBarChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer seekBarChanged> e: " + e, 0);
       videoPicture.seekToSecs(seekBar.getSeekToSecs());
     }
     /**
@@ -1587,7 +1620,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displaySound():void
     {
-      application.trace("<" + this + " VideoPlayer displaySound> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displaySound> called.", 1);
       videoPicture.setSoundVolume(getSoundVolume());
       soundButtonLink.setIcon(getSoundIcon());
     }
@@ -1598,7 +1631,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getSoundIcon():String
     {
-      application.trace("<" + this + " VideoPlayer getSoundIcon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer getSoundIcon> called.", 1);
       if (isSoundMuted())
       {
         return EnumIcons.soundmuted();
@@ -1625,8 +1658,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function soundPotmeterChanged(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer soundPotmeterChanged> called.", 1);
-      application.trace("<" + this + " VideoPlayer soundPotmeterChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer soundPotmeterChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer soundPotmeterChanged> e: " + e, 0);
       displaySound();
       dispatchEventChanged();
     }
@@ -1637,8 +1670,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function soundButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer soundButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " VideoPlayer soundButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer soundButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer soundButtonLinkClicked> e: " + e, 0);
       setSoundMuted(!isSoundMuted());
       dispatchEventChanged();
     }
@@ -1746,7 +1779,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getVideoDwToDraw():int
     {
-      application.trace("<" + this + " VideoPlayer getVideoDwToDraw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer getVideoDwToDraw> called.", 1);
       const metaDw:int = videoPicture.getMetaDw();
       const metaDh:int = videoPicture.getMetaDh();
       if (boxDw < 1 || boxDh < 1)
@@ -1766,7 +1799,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getVideoDhToDraw():int
     {
-      application.trace("<" + this + " VideoPlayer getVideoDhToDraw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer getVideoDhToDraw> called.", 1);
       const metaDw:int = videoPicture.getMetaDw();
       const metaDh:int = videoPicture.getMetaDh();
       if (boxDw < 1 || boxDh < 1)
@@ -1793,7 +1826,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResize():void
     {
-      application.trace("<" + this + " VideoPlayer reposResize> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposResize> called.", 1);
       if (isFullscreenOpened())
       {
         reposResizeFullscreen();
@@ -1836,10 +1869,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResizeFullscreen():void
     {
-      application.trace("<" + this + " VideoPlayer reposResizeFullscreen> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposResizeFullscreen> called.", 1);
       if (fullscreenLayoutRunning)
       {
-        application.trace("<" + this + " VideoPlayer reposResizeFullscreen> one pass is running already, so one more is only marked.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposResizeFullscreen> one pass is running already, so one more is only marked.", 1);
         fullscreenLayoutAgain = true;
         return;
       }
@@ -1868,10 +1901,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResizeFullscreenOnePass():void
     {
-      application.trace("<" + this + " VideoPlayer reposResizeFullscreenOnePass> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposResizeFullscreenOnePass> called.", 1);
       if (!isFullscreenOpened() || stage == null)
       {
-        application.trace("<" + this + " VideoPlayer reposResizeFullscreenOnePass> there is no fullscreen to be laid out.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposResizeFullscreenOnePass> there is no fullscreen to be laid out.", 1);
         return;
       }
       const padding:int = application.getDynamicsConfig().getAppPadding();
@@ -1922,10 +1955,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposControlsOnThePicture(areaCx:int, areaCy:int, areaDw:int):void
     {
-      application.trace("<" + this + " VideoPlayer reposControlsOnThePicture> called.", 1);
-      application.trace("<" + this + " VideoPlayer reposControlsOnThePicture> areaCx: " + areaCx, 0);
-      application.trace("<" + this + " VideoPlayer reposControlsOnThePicture> areaCy: " + areaCy, 0);
-      application.trace("<" + this + " VideoPlayer reposControlsOnThePicture> areaDw: " + areaDw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposControlsOnThePicture> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer reposControlsOnThePicture> areaCx: " + areaCx, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer reposControlsOnThePicture> areaCy: " + areaCy, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer reposControlsOnThePicture> areaDw: " + areaDw, 0);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       const lineDw:int = getLineDw();
       const lineCx:int = Math.max(areaCx, Math.min(videoPicture.getCx()
@@ -1947,10 +1980,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposControls(lineCx:int, lineDw:int, lineCy:int):void
     {
-      application.trace("<" + this + " VideoPlayer reposControls> called.", 1);
-      application.trace("<" + this + " VideoPlayer reposControls> lineCx: " + lineCx, 0);
-      application.trace("<" + this + " VideoPlayer reposControls> lineDw: " + lineDw, 0);
-      application.trace("<" + this + " VideoPlayer reposControls> lineCy: " + lineCy, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposControls> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer reposControls> lineCx: " + lineCx, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer reposControls> lineDw: " + lineDw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer reposControls> lineCy: " + lineCy, 0);
       controlsCx = lineCx;
       controlsDw = lineDw;
       controlsCy = lineCy;
@@ -1977,8 +2010,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposMiddleControls(lineCy:int):void
     {
-      application.trace("<" + this + " VideoPlayer reposMiddleControls> called.", 1);
-      application.trace("<" + this + " VideoPlayer reposMiddleControls> lineCy: " + lineCy, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposMiddleControls> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer reposMiddleControls> lineCy: " + lineCy, 0);
       const margin:int = application.getDynamicsConfig().getAppMargin();
       // the play and the pause button stand on the very same place and they take each
       // other's place, so the group is as wide as one of them and the three elements
@@ -2005,10 +2038,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createResizer():void
     {
-      application.trace("<" + this + " VideoPlayer createResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createResizer> called.", 1);
       if (baseResizer != null)
       {
-        application.trace("<" + this + " VideoPlayer createResizer> there is a handle already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createResizer> there is a handle already.", 1);
         return;
       }
       baseResizer = new BaseResizer(application);
@@ -2024,7 +2057,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeResizer():void
     {
-      application.trace("<" + this + " VideoPlayer removeResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer removeResizer> called.", 1);
       if (baseResizer != null)
       {
         // the handle follows the appearance of the application on listeners of its own,
@@ -2048,7 +2081,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResizer():void
     {
-      application.trace("<" + this + " VideoPlayer reposResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposResizer> called.", 1);
       if (baseResizer != null)
       {
         baseResizer.setDimensions(boxDw > 0 ? boxDw : getDw(), boxDh > 0 ? boxDh : getDh());
@@ -2064,10 +2097,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayResizer():void
     {
-      application.trace("<" + this + " VideoPlayer displayResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayResizer> called.", 1);
       if (baseResizer == null)
       {
-        application.trace("<" + this + " VideoPlayer displayResizer> there is no handle of the resizing at all.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayResizer> there is no handle of the resizing at all.", 1);
         return;
       }
       baseResizer.setSpriteVisible(hasAnyChapter());
@@ -2081,8 +2114,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizerChanged(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer resizerChanged> called.", 1);
-      application.trace("<" + this + " VideoPlayer resizerChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer resizerChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer resizerChanged> e: " + e, 0);
       const prevBoxDw:int = boxDw;
       const prevBoxDh:int = boxDh;
       setDwh(baseResizer.getDimensionDw(), baseResizer.getDimensionDh());
@@ -2098,8 +2131,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizerResized(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer resizerResized> called.", 1);
-      application.trace("<" + this + " VideoPlayer resizerResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer resizerResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer resizerResized> e: " + e, 0);
       reposResizer();
     }
     /**
@@ -2108,10 +2141,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createFullscreenButtonLink():void
     {
-      application.trace("<" + this + " VideoPlayer createFullscreenButtonLink> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createFullscreenButtonLink> called.", 1);
       if (fullscreenButtonLink != null)
       {
-        application.trace("<" + this + " VideoPlayer createFullscreenButtonLink> there is a button already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createFullscreenButtonLink> there is a button already.", 1);
         return;
       }
       fullscreenButtonLink = new ButtonLink(application);
@@ -2127,7 +2160,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropFullscreenButtonLink():void
     {
-      application.trace("<" + this + " VideoPlayer dropFullscreenButtonLink> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dropFullscreenButtonLink> called.", 1);
       if (fullscreenButtonLink != null)
       {
         // the button follows the appearance of the application on listeners of its own,
@@ -2150,10 +2183,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayFullscreenButtonLink():void
     {
-      application.trace("<" + this + " VideoPlayer displayFullscreenButtonLink> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayFullscreenButtonLink> called.", 1);
       if (fullscreenButtonLink == null)
       {
-        application.trace("<" + this + " VideoPlayer displayFullscreenButtonLink> there is no button of the fullscreen at all.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayFullscreenButtonLink> there is no button of the fullscreen at all.", 1);
         return;
       }
       // the fullscreen is closed in front of the hiding below, so that the button is taken
@@ -2172,7 +2205,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayFullscreenButtonLinkIcon():void
     {
-      application.trace("<" + this + " VideoPlayer displayFullscreenButtonLinkIcon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayFullscreenButtonLinkIcon> called.", 1);
       if (fullscreenButtonLink != null)
       {
         fullscreenButtonLink.setIcon(isFullscreenOpened()
@@ -2185,7 +2218,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposFullscreenButtonLink():void
     {
-      application.trace("<" + this + " VideoPlayer reposFullscreenButtonLink> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposFullscreenButtonLink> called.", 1);
       if (fullscreenButtonLink != null)
       {
         fullscreenButtonLink.setCxy(videoPicture.getCx(true) - fullscreenButtonLink.getDw()
@@ -2199,8 +2232,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function fullscreenButtonLinkResized(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer fullscreenButtonLinkResized> called.", 1);
-      application.trace("<" + this + " VideoPlayer fullscreenButtonLinkResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer fullscreenButtonLinkResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer fullscreenButtonLinkResized> e: " + e, 0);
       reposFullscreenButtonLink();
     }
     /**
@@ -2210,8 +2243,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function fullscreenButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer fullscreenButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " VideoPlayer fullscreenButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer fullscreenButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer fullscreenButtonLinkClicked> e: " + e, 0);
       if (isFullscreenOpened())
       {
         closeFullscreen();
@@ -2225,10 +2258,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createChapterList():void
     {
-      application.trace("<" + this + " VideoPlayer createChapterList> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createChapterList> called.", 1);
       if (chapterList != null)
       {
-        application.trace("<" + this + " VideoPlayer createChapterList> there is a list already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createChapterList> there is a list already.", 1);
         return;
       }
       chapterList = new ChapterList(application);
@@ -2244,7 +2277,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropChapterList():void
     {
-      application.trace("<" + this + " VideoPlayer dropChapterList> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dropChapterList> called.", 1);
       if (chapterList != null)
       {
         // the list follows the appearance of the application on listeners of its own, so
@@ -2266,10 +2299,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayChapterList():void
     {
-      application.trace("<" + this + " VideoPlayer displayChapterList> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayChapterList> called.", 1);
       if (chapterList == null)
       {
-        application.trace("<" + this + " VideoPlayer displayChapterList> there is no list of the chapters at all.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer displayChapterList> there is no list of the chapters at all.", 1);
         return;
       }
       chapterList.setChapters(chapterNames.concat(), chapterUrls.concat(), selectedChapterIndex);
@@ -2284,10 +2317,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposChapterList():void
     {
-      application.trace("<" + this + " VideoPlayer reposChapterList> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposChapterList> called.", 1);
       if (chapterList == null)
       {
-        application.trace("<" + this + " VideoPlayer reposChapterList> there is no list of the chapters at all.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer reposChapterList> there is no list of the chapters at all.", 1);
         return;
       }
       const endCx:int = fullscreenButtonLink != null
@@ -2305,8 +2338,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function chapterListChanged(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer chapterListChanged> called.", 1);
-      application.trace("<" + this + " VideoPlayer chapterListChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer chapterListChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer chapterListChanged> e: " + e, 0);
       setSelectedChapterIndex(chapterList.getPickedIndex());
       if (!isPlaying())
       {
@@ -2321,8 +2354,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function chapterListOpenedOrClosed(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer chapterListOpenedOrClosed> called.", 1);
-      application.trace("<" + this + " VideoPlayer chapterListOpenedOrClosed> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer chapterListOpenedOrClosed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer chapterListOpenedOrClosed> e: " + e, 0);
       dispatchEventChanged();
     }
     /**
@@ -2333,8 +2366,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageResized(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer stageResized> called.", 1);
-      application.trace("<" + this + " VideoPlayer stageResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer stageResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer stageResized> e: " + e, 0);
       reposResizeFullscreen();
     }
     /**
@@ -2347,11 +2380,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " VideoPlayer stageMouseDown> called.", 1);
-      application.trace("<" + this + " VideoPlayer stageMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer stageMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer stageMouseDown> e: " + e, 0);
       if (!mouseIsOnThePicture())
       {
-        application.trace("<" + this + " VideoPlayer stageMouseDown> the press has arrived next to the picture.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer stageMouseDown> the press has arrived next to the picture.", 1);
         setControlsVisible(false);
         return;
       }
@@ -2367,8 +2400,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageMouseMove(e:MouseEvent):void
     {
-      application.trace("<" + this + " VideoPlayer stageMouseMove> called.", 0);
-      application.trace("<" + this + " VideoPlayer stageMouseMove> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer stageMouseMove> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer stageMouseMove> e: " + e, 0);
       if (getControlsVisible() && mouseIsOnThePicture())
       {
         restartControlsTimer();
@@ -2397,13 +2430,13 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createControlsTimer():void
     {
-      application.trace("<" + this + " VideoPlayer createControlsTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createControlsTimer> called.", 1);
       // the timer of a player that is put back onto the stage is dropped in front of the
       // new one, so there is one single timer running at any moment
       dropControlsTimer();
       if (stage == null)
       {
-        application.trace("<" + this + " VideoPlayer createControlsTimer> this player is not on the stage, so there is nothing to be timed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer createControlsTimer> this player is not on the stage, so there is nothing to be timed.", 1);
         return;
       }
       controlsTimer = new Timer(application.getComponentsConfig()
@@ -2420,7 +2453,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function restartControlsTimer():void
     {
-      application.trace("<" + this + " VideoPlayer restartControlsTimer> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer restartControlsTimer> called.", 0);
       if (controlsTimer != null)
       {
         controlsTimer.reset();
@@ -2437,11 +2470,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function controlsTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " VideoPlayer controlsTimerHandler> called.", 1);
-      application.trace("<" + this + " VideoPlayer controlsTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer controlsTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer controlsTimerHandler> e: " + e, 0);
       if (isChapterListOpened() || seekBar.isDragged())
       {
-        application.trace("<" + this + " VideoPlayer controlsTimerHandler> the layer of the controls is being used.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer controlsTimerHandler> the layer of the controls is being used.", 1);
         restartControlsTimer();
         return;
       }
@@ -2453,7 +2486,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropControlsTimer():void
     {
-      application.trace("<" + this + " VideoPlayer dropControlsTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dropControlsTimer> called.", 1);
       if (controlsTimer != null)
       {
         controlsTimer.stop();
@@ -2472,8 +2505,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moveElementsTo(container:DisplayObjectContainer):void
     {
-      application.trace("<" + this + " VideoPlayer moveElementsTo> called.", 1);
-      application.trace("<" + this + " VideoPlayer moveElementsTo> container: " + container, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer moveElementsTo> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer moveElementsTo> container: " + container, 0);
       container.addChild(videoPicture);
       container.addChild(chapterTitle);
       container.addChild(controlsSprite);
@@ -2484,11 +2517,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawFrameShape():void
     {
-      application.trace("<" + this + " VideoPlayer redrawFrameShape> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer redrawFrameShape> called.", 1);
       frameShape.visible = frame;
       if (!frame)
       {
-        application.trace("<" + this + " VideoPlayer redrawFrameShape> there is no frame to be drawn.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer redrawFrameShape> there is no frame to be drawn.", 1);
         return;
       }
       frameShape.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorBright()
@@ -2508,8 +2541,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function appearanceChanged(e:Event):void
     {
-      application.trace("<" + this + " VideoPlayer appearanceChanged> called.", 1);
-      application.trace("<" + this + " VideoPlayer appearanceChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer appearanceChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer appearanceChanged> e: " + e, 0);
       reposResize();
     }
     /**
@@ -2517,7 +2550,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventPlayedByHand():void
     {
-      application.trace("<" + this + " VideoPlayer dispatchEventPlayedByHand> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dispatchEventPlayedByHand> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventPlayedByHand);
     }
     /**
@@ -2525,7 +2558,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventPlayedByOutside():void
     {
-      application.trace("<" + this + " VideoPlayer dispatchEventPlayedByOutside> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dispatchEventPlayedByOutside> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventPlayedByOutside);
     }
     /**
@@ -2533,7 +2566,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventStoppedByHand():void
     {
-      application.trace("<" + this + " VideoPlayer dispatchEventStoppedByHand> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dispatchEventStoppedByHand> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventStoppedByHand);
     }
     /**
@@ -2541,7 +2574,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventStoppedByEnd():void
     {
-      application.trace("<" + this + " VideoPlayer dispatchEventStoppedByEnd> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dispatchEventStoppedByEnd> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventStoppedByEnd);
     }
     /**
@@ -2550,7 +2583,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " VideoPlayer dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dispatchEventChanged> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventChanged);
     }
     /**
@@ -2560,7 +2593,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChapterChanged():void
     {
-      application.trace("<" + this + " VideoPlayer dispatchEventChapterChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer dispatchEventChapterChanged> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventChapterChanged);
     }
     /**
@@ -2569,8 +2602,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " VideoPlayer destroy> called.", 1);
-      application.trace("<" + this + " VideoPlayer destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPlayer destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), appearanceChanged);
@@ -2584,7 +2617,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         stage.removeEventListener(MouseEvent.MOUSE_DOWN, stageMouseDown);
         stage.removeEventListener(MouseEvent.MOUSE_MOVE, stageMouseMove);
       }
-      application.trace("<" + this + " VideoPlayer destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       // the preview picture is switched off in front of the stop below, so that no stream
       // of it is opened while this player is being freed up
       videoPicture.setPreview(false);
@@ -2602,7 +2635,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       chapterNames.splice(0);
       chapterUrls.splice(0);
       chapterSecs.splice(0);
-      application.trace("<" + this + " VideoPlayer destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " VideoPlayer destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       chapterNames = null;
       chapterUrls = null;
@@ -2703,12 +2736,26 @@ internal class VideoPicture extends BaseSprite
   // shorter than that buffer
   private const CODE_BUFFER_FULL:String = "NetStream.Buffer.Full";
   private const CODE_BUFFER_FLUSH:String = "NetStream.Buffer.Flush";
+  // The end of a chapter streamed from a server (see setNetConnection of VideoPlayer). The
+  // server reports its stop as soon as it has sent the last byte of the file, ahead of the
+  // playing by every second still waiting in the buffer, so that stop is not the end there.
+  // The real end is the complete status the server sends in the stream itself, after the
+  // last frame: it is reported when the playing reaches that point. A buffer running empty
+  // after the server has sent everything is the end as well, in case that status is lost.
+  private const CODE_PLAY_COMPLETE:String = "NetStream.Play.Complete";
+  private const CODE_BUFFER_EMPTY:String = "NetStream.Buffer.Empty";
   // the url of the chapter this picture stands on, an empty string when it holds no
   // chapter at all
   private var url:String = "";
   // the stream of the video, the objects displaying it and the volume of it
   private var netConnection:NetConnection = null;
   private var netStream:NetStream = null;
+  // the connection of a streaming server given from the outside (see setNetConnection of
+  // VideoPlayer), a null one for the plain progressive download: it is never closed here
+  private var givenConnection:NetConnection = null;
+  // true when the server of a streamed chapter has sent the whole file: the playing goes on
+  // until the buffer of it is played (see CODE_PLAY_COMPLETE above)
+  private var streamSent:Boolean = false;
   private var video:Video = null;
   private var pictureSprite:BaseSprite = null;
   private var maskShape:BaseShape = null;
@@ -2750,8 +2797,8 @@ internal class VideoPicture extends BaseSprite
   public function VideoPicture(applicationRef:Application):void
   {
     super(applicationRef);
-    application.trace("<" + this + " VideoPicture> called.", 1);
-    application.trace("<" + this + " VideoPicture> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture> applicationRef: " + applicationRef, 0);
     eventChanged = new Event(EnumEvents.EVENT_CHANGED());
     eventStoppedByEnd = new Event(EnumEvents.EVENT_STOPPED_BY_END());
     eventCleared = new Event(EnumEvents.EVENT_CLEARED());
@@ -2767,7 +2814,7 @@ internal class VideoPicture extends BaseSprite
     application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), appearanceChanged);
     application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), appearanceChanged);
     application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), appearanceChanged);
-    application.trace("<" + this + " VideoPicture> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture> constructed.", 1);
   }
   /**
    * Returns the url of the chapter this picture stands on.
@@ -2793,8 +2840,8 @@ internal class VideoPicture extends BaseSprite
    */
   public function setUrl(u:String):void
   {
-    application.trace("<" + this + " VideoPicture setUrl> called.", 1);
-    application.trace("<" + this + " VideoPicture setUrl> u: " + u, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture setUrl> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture setUrl> u: " + u, 0);
     url = u;
     metaDw = 0;
     metaDh = 0;
@@ -2820,17 +2867,17 @@ internal class VideoPicture extends BaseSprite
    */
   public function setPreview(b:Boolean):void
   {
-    application.trace("<" + this + " VideoPicture setPreview> called.", 1);
-    application.trace("<" + this + " VideoPicture setPreview> b: " + b, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture setPreview> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture setPreview> b: " + b, 0);
     if (preview == b)
     {
-      application.trace("<" + this + " VideoPicture setPreview> nothing to do.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture setPreview> nothing to do.", 1);
       return;
     }
     preview = b;
     if (playing)
     {
-      application.trace("<" + this + " VideoPicture setPreview> this picture is playing, so it is not touched.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture setPreview> this picture is playing, so it is not touched.", 1);
       return;
     }
     if (preview)
@@ -2857,8 +2904,8 @@ internal class VideoPicture extends BaseSprite
    */
   public function setSoundVolume(v:int):void
   {
-    application.trace("<" + this + " VideoPicture setSoundVolume> called.", 1);
-    application.trace("<" + this + " VideoPicture setSoundVolume> v: " + v, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture setSoundVolume> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture setSoundVolume> v: " + v, 0);
     if (soundVolume != v && v >= 0 && v <= 100)
     {
       soundVolume = v;
@@ -2880,8 +2927,8 @@ internal class VideoPicture extends BaseSprite
    */
   public function setSoundMuted(b:Boolean):void
   {
-    application.trace("<" + this + " VideoPicture setSoundMuted> called.", 1);
-    application.trace("<" + this + " VideoPicture setSoundMuted> b: " + b, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture setSoundMuted> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture setSoundMuted> b: " + b, 0);
     if (soundMuted != b)
     {
       soundMuted = b;
@@ -2940,7 +2987,7 @@ internal class VideoPicture extends BaseSprite
    */
   public function getStreamSecs():Number
   {
-    application.trace("<" + this + " VideoPicture getStreamSecs> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture getStreamSecs> called.", 1);
     return netStream == null ? 0 : netStream.time;
   }
   /**
@@ -2949,7 +2996,7 @@ internal class VideoPicture extends BaseSprite
    */
   public function getBufferSecs():Number
   {
-    application.trace("<" + this + " VideoPicture getBufferSecs> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture getBufferSecs> called.", 1);
     return netStream == null ? 0 : netStream.bufferLength;
   }
   /**
@@ -2960,15 +3007,15 @@ internal class VideoPicture extends BaseSprite
    */
   public function startPlaying():Boolean
   {
-    application.trace("<" + this + " VideoPicture startPlaying> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture startPlaying> called.", 1);
     if (url == "")
     {
-      application.trace("<" + this + " VideoPicture startPlaying> there is no chapter to be played!", 6);
+      if (application.isTraced(6)) application.trace("<" + this + " VideoPicture startPlaying> there is no chapter to be played!", 6);
       return false;
     }
     if (previewHeld && netStream != null)
     {
-      application.trace("<" + this + " VideoPicture startPlaying> the preview picture is the beginning of this chapter.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture startPlaying> the preview picture is the beginning of this chapter.", 1);
       previewHeld = false;
       netStream.resume();
       playing = true;
@@ -2979,7 +3026,7 @@ internal class VideoPicture extends BaseSprite
     createNetStream();
     if (netStream == null)
     {
-      application.trace("<" + this + " VideoPicture startPlaying> the stream of the video could not be created!", 6);
+      if (application.isTraced(6)) application.trace("<" + this + " VideoPicture startPlaying> the stream of the video could not be created!", 6);
       return false;
     }
     createVideo();
@@ -2989,7 +3036,7 @@ internal class VideoPicture extends BaseSprite
     }
     catch (error:*)
     {
-      application.trace("<" + this + " VideoPicture startPlaying> the video could not be started: " + error, 7);
+      if (application.isTraced(7)) application.trace("<" + this + " VideoPicture startPlaying> the video could not be started: " + error, 7);
       dropPreview();
       return false;
     }
@@ -3004,10 +3051,10 @@ internal class VideoPicture extends BaseSprite
    */
   public function pausePlaying():Boolean
   {
-    application.trace("<" + this + " VideoPicture pausePlaying> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture pausePlaying> called.", 1);
     if (netStream == null || paused)
     {
-      application.trace("<" + this + " VideoPicture pausePlaying> there is nothing to be paused.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture pausePlaying> there is nothing to be paused.", 1);
       return false;
     }
     netStream.pause();
@@ -3020,10 +3067,10 @@ internal class VideoPicture extends BaseSprite
    */
   public function resumePlaying():Boolean
   {
-    application.trace("<" + this + " VideoPicture resumePlaying> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture resumePlaying> called.", 1);
     if (netStream == null || !paused)
     {
-      application.trace("<" + this + " VideoPicture resumePlaying> there is nothing to be continued.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture resumePlaying> there is nothing to be continued.", 1);
       return false;
     }
     netStream.resume();
@@ -3037,9 +3084,10 @@ internal class VideoPicture extends BaseSprite
    */
   public function stopPlaying():void
   {
-    application.trace("<" + this + " VideoPicture stopPlaying> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture stopPlaying> called.", 1);
     playing = false;
     paused = false;
+    streamSent = false;
     keepPreview();
   }
   /**
@@ -3049,13 +3097,15 @@ internal class VideoPicture extends BaseSprite
    */
   public function seekToSecs(secs:int):void
   {
-    application.trace("<" + this + " VideoPicture seekToSecs> called.", 1);
-    application.trace("<" + this + " VideoPicture seekToSecs> secs: " + secs, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture seekToSecs> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture seekToSecs> secs: " + secs, 0);
     if (netStream == null)
     {
-      application.trace("<" + this + " VideoPicture seekToSecs> there is nothing to be seeked in.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture seekToSecs> there is nothing to be seeked in.", 1);
       return;
     }
+    // the server sends the chapter from that point again
+    streamSent = false;
     netStream.seek(secs);
   }
   /**
@@ -3067,9 +3117,9 @@ internal class VideoPicture extends BaseSprite
    */
   override public function setDwh(newdw:int, newdh:int):void
   {
-    application.trace("<" + this + " VideoPicture setDwh> called.", 1);
-    application.trace("<" + this + " VideoPicture setDwh> newdw: " + newdw, 0);
-    application.trace("<" + this + " VideoPicture setDwh> newdh: " + newdh, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture setDwh> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture setDwh> newdw: " + newdw, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture setDwh> newdh: " + newdh, 0);
     super.setDwh(newdw, newdh);
     pictureSprite.setDwh(getDw(), getDh());
     displayVideoDimensions();
@@ -3086,8 +3136,8 @@ internal class VideoPicture extends BaseSprite
    */
   override protected function addedToStage(e:Event):void
   {
-    application.trace("<" + this + " VideoPicture addedToStage> called.", 1);
-    application.trace("<" + this + " VideoPicture addedToStage> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture addedToStage> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture addedToStage> e: " + e, 0);
     super.addedToStage(e);
     loadPreview();
   }
@@ -3100,10 +3150,10 @@ internal class VideoPicture extends BaseSprite
    */
   private function keepPreview():void
   {
-    application.trace("<" + this + " VideoPicture keepPreview> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture keepPreview> called.", 1);
     if (previewLoading)
     {
-      application.trace("<" + this + " VideoPicture keepPreview> the preview picture is on its way already.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture keepPreview> the preview picture is on its way already.", 1);
       return;
     }
     if (preview && netStream != null && video != null)
@@ -3122,21 +3172,21 @@ internal class VideoPicture extends BaseSprite
    */
   private function loadPreview():void
   {
-    application.trace("<" + this + " VideoPicture loadPreview> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture loadPreview> called.", 1);
     if (!preview || previewFailed || previewLoading || previewHeld || playing)
     {
-      application.trace("<" + this + " VideoPicture loadPreview> there is no preview picture to be loaded.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture loadPreview> there is no preview picture to be loaded.", 1);
       return;
     }
     if (url == "")
     {
-      application.trace("<" + this + " VideoPicture loadPreview> there is no chapter to be previewed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture loadPreview> there is no chapter to be previewed.", 1);
       return;
     }
     createNetStream();
     if (netStream == null)
     {
-      application.trace("<" + this + " VideoPicture loadPreview> the stream of the preview picture could not be created!", 6);
+      if (application.isTraced(6)) application.trace("<" + this + " VideoPicture loadPreview> the stream of the preview picture could not be created!", 6);
       previewFailed = true;
       return;
     }
@@ -3151,7 +3201,7 @@ internal class VideoPicture extends BaseSprite
     }
     catch (error:*)
     {
-      application.trace("<" + this + " VideoPicture loadPreview> the preview picture could not be loaded: " + error, 7);
+      if (application.isTraced(7)) application.trace("<" + this + " VideoPicture loadPreview> the preview picture could not be loaded: " + error, 7);
       previewFailed = true;
       dropPreview();
       return;
@@ -3165,10 +3215,10 @@ internal class VideoPicture extends BaseSprite
    */
   private function holdPreview():void
   {
-    application.trace("<" + this + " VideoPicture holdPreview> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture holdPreview> called.", 1);
     if (netStream == null)
     {
-      application.trace("<" + this + " VideoPicture holdPreview> there is no stream to be paused!", 6);
+      if (application.isTraced(6)) application.trace("<" + this + " VideoPicture holdPreview> there is no stream to be paused!", 6);
       return;
     }
     try
@@ -3178,7 +3228,7 @@ internal class VideoPicture extends BaseSprite
     }
     catch (error:*)
     {
-      application.trace("<" + this + " VideoPicture holdPreview> the stream could not be paused on the first frame: " + error, 7);
+      if (application.isTraced(7)) application.trace("<" + this + " VideoPicture holdPreview> the stream could not be paused on the first frame: " + error, 7);
       previewFailed = true;
       dropPreview();
       return;
@@ -3193,26 +3243,52 @@ internal class VideoPicture extends BaseSprite
    */
   private function dropPreview():void
   {
-    application.trace("<" + this + " VideoPicture dropPreview> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture dropPreview> called.", 1);
     previewLoading = false;
     previewHeld = false;
     dropNetStream();
     dropVideo();
   }
   /**
-   * Creates the stream the video arrives on: a plain progressive download, so the
-   * connection of it is opened to no server at all.
+   * Returns the connection of a streaming server given from the outside, a null one for
+   * the plain progressive download.
+   */
+  public function getNetConnection():NetConnection
+  {
+    return givenConnection;
+  }
+  /**
+   * Takes the connection of a streaming server the next streams are opened on, a null one
+   * for the plain progressive download (see setNetConnection of VideoPlayer).
+   * @param nc the connection, it stays the one of the giver
+   */
+  public function setNetConnection(nc:NetConnection):void
+  {
+    givenConnection = nc;
+  }
+  /**
+   * Creates the stream the video arrives on: on the connection of a streaming server given
+   * from the outside, or a plain progressive download, the connection of it opened to no
+   * server at all.
    */
   private function createNetStream():void
   {
-    application.trace("<" + this + " VideoPicture createNetStream> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture createNetStream> called.", 1);
     dropNetStream();
+    streamSent = false;
     try
     {
-      netConnection = new NetConnection();
-      netConnection.addEventListener(NetStatusEvent.NET_STATUS, netStatus);
-      netConnection.connect(null);
-      netStream = new NetStream(netConnection);
+      if (givenConnection != null)
+      {
+        netStream = new NetStream(givenConnection);
+      }
+      else
+      {
+        netConnection = new NetConnection();
+        netConnection.addEventListener(NetStatusEvent.NET_STATUS, netStatus);
+        netConnection.connect(null);
+        netStream = new NetStream(netConnection);
+      }
       netStream.addEventListener(NetStatusEvent.NET_STATUS, netStatus);
       netStream.addEventListener(AsyncErrorEvent.ASYNC_ERROR, asyncError);
       netStream.client = createNetStreamClient();
@@ -3221,16 +3297,17 @@ internal class VideoPicture extends BaseSprite
     }
     catch (error:*)
     {
-      application.trace("<" + this + " VideoPicture createNetStream> the stream of the video could not be created: " + error, 7);
+      if (application.isTraced(7)) application.trace("<" + this + " VideoPicture createNetStream> the stream of the video could not be created: " + error, 7);
       dropNetStream();
     }
   }
   /**
-   * Stops and frees up the stream of the video and the connection of it.
+   * Stops and frees up the stream of the video and the connection of it (one given from
+   * the outside is left alone: its stream is closed only).
    */
   private function dropNetStream():void
   {
-    application.trace("<" + this + " VideoPicture dropNetStream> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture dropNetStream> called.", 1);
     if (netStream != null)
     {
       netStream.removeEventListener(NetStatusEvent.NET_STATUS, netStatus);
@@ -3241,7 +3318,7 @@ internal class VideoPicture extends BaseSprite
       }
       catch (error:*)
       {
-        application.trace("<" + this + " VideoPicture dropNetStream> there was no stream to be closed: " + error, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " VideoPicture dropNetStream> there was no stream to be closed: " + error, 7);
       }
       netStream = null;
     }
@@ -3254,7 +3331,7 @@ internal class VideoPicture extends BaseSprite
       }
       catch (error:*)
       {
-        application.trace("<" + this + " VideoPicture dropNetStream> there was no connection to be closed: " + error, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " VideoPicture dropNetStream> there was no connection to be closed: " + error, 7);
       }
       netConnection = null;
     }
@@ -3266,11 +3343,11 @@ internal class VideoPicture extends BaseSprite
    */
   private function createNetStreamClient():Object
   {
-    application.trace("<" + this + " VideoPicture createNetStreamClient> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture createNetStreamClient> called.", 1);
     const client:Object = new Object();
     client.onMetaData = metaDataArrived;
     client.onCuePoint = fileDataIgnored;
-    client.onPlayStatus = fileDataIgnored;
+    client.onPlayStatus = playStatusArrived;
     client.onTextData = fileDataIgnored;
     client.onXMPData = fileDataIgnored;
     return client;
@@ -3284,31 +3361,64 @@ internal class VideoPicture extends BaseSprite
    */
   private function metaDataArrived(info:Object):void
   {
-    application.trace("<" + this + " VideoPicture metaDataArrived> called.", 1);
-    application.trace("<" + this + " VideoPicture metaDataArrived> info: " + info, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture metaDataArrived> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture metaDataArrived> info: " + info, 0);
     if (info == null)
     {
-      application.trace("<" + this + " VideoPicture metaDataArrived> this file carries no metadata at all!", 6);
+      if (application.isTraced(6)) application.trace("<" + this + " VideoPicture metaDataArrived> this file carries no metadata at all!", 6);
       return;
     }
     metaDw = int(info.width);
     metaDh = int(info.height);
     metaSecs = int(info.duration);
-    application.trace("<" + this + " VideoPicture metaDataArrived> the picture: " + metaDw + " x " + metaDh, 0);
-    application.trace("<" + this + " VideoPicture metaDataArrived> the length: " + metaSecs, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture metaDataArrived> the picture: " + metaDw + " x " + metaDh, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture metaDataArrived> the length: " + metaSecs, 0);
     // the file of the chapter has arrived after all, so it is not missing any more
     dropContentNotFound();
     dispatchEventChanged();
   }
   /**
-   * Takes the data of the file this picture does not work with: the cue points, the play
-   * status, the texts and the metadata of the publisher of it.
+   * Takes the play status the server of a streamed chapter sends in the stream itself:
+   * the complete status of it is reported when the playing reaches the last frame, so that
+   * is the end of such a chapter. A progressive download ends on the stop of the stream
+   * (see netStatus below), so this status is left alone there.
+   * @param info the play status object of the stream
+   */
+  private function playStatusArrived(info:Object):void
+  {
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture playStatusArrived> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture playStatusArrived> info: " + info, 0);
+    const code:String = info == null ? "" : String(info.code);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture playStatusArrived> code: " + code, 0);
+    if (code == CODE_PLAY_COMPLETE)
+    {
+      streamedChapterEnded();
+    }
+  }
+  /**
+   * Ends a streamed chapter whose playing has reached its last frame. A picture that is
+   * not playing anything, or that plays a progressive download, has nothing to end here.
+   */
+  private function streamedChapterEnded():void
+  {
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture streamedChapterEnded> called.", 1);
+    if (givenConnection == null || !playing || previewLoading)
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture streamedChapterEnded> there is nothing streamed that could have come to an end.", 1);
+      return;
+    }
+    streamSent = false;
+    dispatchEventStoppedByEnd();
+  }
+  /**
+   * Takes the data of the file this picture does not work with: the cue points, the
+   * texts and the metadata of the publisher of it.
    * @param info the data object of the file
    */
   private function fileDataIgnored(info:Object):void
   {
-    application.trace("<" + this + " VideoPicture fileDataIgnored> called.", 1);
-    application.trace("<" + this + " VideoPicture fileDataIgnored> info: " + info, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture fileDataIgnored> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture fileDataIgnored> info: " + info, 0);
   }
   /**
    * Answers the reports of the stream and of the connection of it: the end of a chapter
@@ -3320,13 +3430,13 @@ internal class VideoPicture extends BaseSprite
    */
   private function netStatus(e:NetStatusEvent):void
   {
-    application.trace("<" + this + " VideoPicture netStatus> called.", 1);
-    application.trace("<" + this + " VideoPicture netStatus> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture netStatus> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture netStatus> e: " + e, 0);
     const code:String = e.info == null ? "" : String(e.info.code);
-    application.trace("<" + this + " VideoPicture netStatus> code: " + code, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture netStatus> code: " + code, 0);
     if (code == CODE_PLAY_START)
     {
-      application.trace("<" + this + " VideoPicture netStatus> the chapter has been started.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture netStatus> the chapter has been started.", 1);
       return;
     }
     if (previewLoading)
@@ -3340,15 +3450,29 @@ internal class VideoPicture extends BaseSprite
       // as the whole file has arrived, and there is nothing to be ended there
       if (!playing)
       {
-        application.trace("<" + this + " VideoPicture netStatus> there is nothing that could have come to an end.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPicture netStatus> there is nothing that could have come to an end.", 1);
+        return;
+      }
+      // the server of a streamed chapter has sent the last byte only: the buffer of it is
+      // still to be played (see CODE_PLAY_COMPLETE above)
+      if (givenConnection != null)
+      {
+        if (application.isTraced(1)) application.trace("<" + this + " VideoPicture netStatus> the server has sent the whole chapter, its buffer is still playing.", 1);
+        streamSent = true;
         return;
       }
       dispatchEventStoppedByEnd();
       return;
     }
+    if (code == CODE_BUFFER_EMPTY && streamSent)
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture netStatus> the buffer of a chapter sent completely has been played.", 1);
+      streamedChapterEnded();
+      return;
+    }
     if (code == CODE_PLAY_FAILED || code == CODE_PLAY_NOT_FOUND)
     {
-      application.trace("<" + this + " VideoPicture netStatus> this chapter could not be played: " + url, 6);
+      if (application.isTraced(6)) application.trace("<" + this + " VideoPicture netStatus> this chapter could not be played: " + url, 6);
       previewFailed = true;
       dropPreview();
       displayContentNotFound();
@@ -3364,8 +3488,8 @@ internal class VideoPicture extends BaseSprite
    */
   private function previewStatus(code:String):void
   {
-    application.trace("<" + this + " VideoPicture previewStatus> called.", 1);
-    application.trace("<" + this + " VideoPicture previewStatus> code: " + code, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture previewStatus> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture previewStatus> code: " + code, 0);
     if (code == CODE_BUFFER_FULL || code == CODE_BUFFER_FLUSH || code == CODE_PLAY_STOP)
     {
       holdPreview();
@@ -3373,7 +3497,7 @@ internal class VideoPicture extends BaseSprite
     }
     if (code == CODE_PLAY_FAILED || code == CODE_PLAY_NOT_FOUND)
     {
-      application.trace("<" + this + " VideoPicture previewStatus> this chapter could not be previewed: " + url, 6);
+      if (application.isTraced(6)) application.trace("<" + this + " VideoPicture previewStatus> this chapter could not be previewed: " + url, 6);
       previewFailed = true;
       dropPreview();
       displayContentNotFound();
@@ -3386,10 +3510,10 @@ internal class VideoPicture extends BaseSprite
    */
   private function displayContentNotFound():void
   {
-    application.trace("<" + this + " VideoPicture displayContentNotFound> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture displayContentNotFound> called.", 1);
     if (contentNotFound != null)
     {
-      application.trace("<" + this + " VideoPicture displayContentNotFound> there is a dummy picture already.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture displayContentNotFound> there is a dummy picture already.", 1);
       return;
     }
     contentNotFound = new ContentNotFound(application);
@@ -3402,7 +3526,7 @@ internal class VideoPicture extends BaseSprite
    */
   private function dropContentNotFound():void
   {
-    application.trace("<" + this + " VideoPicture dropContentNotFound> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture dropContentNotFound> called.", 1);
     if (contentNotFound != null)
     {
       // the dummy picture follows the appearance of the application on listeners of its
@@ -3422,20 +3546,20 @@ internal class VideoPicture extends BaseSprite
    */
   private function asyncError(e:AsyncErrorEvent):void
   {
-    application.trace("<" + this + " VideoPicture asyncError> called.", 1);
-    application.trace("<" + this + " VideoPicture asyncError> e: " + e, 0);
-    application.trace("<" + this + " VideoPicture asyncError> the stream has reported something nobody answers: " + e.text, 7);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture asyncError> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture asyncError> e: " + e, 0);
+    if (application.isTraced(7)) application.trace("<" + this + " VideoPicture asyncError> the stream has reported something nobody answers: " + e.text, 7);
   }
   /**
    * Creates the video object the picture of the stream is displayed on.
    */
   private function createVideo():void
   {
-    application.trace("<" + this + " VideoPicture createVideo> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture createVideo> called.", 1);
     dropVideo();
     if (netStream == null)
     {
-      application.trace("<" + this + " VideoPicture createVideo> there is no stream to be displayed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " VideoPicture createVideo> there is no stream to be displayed.", 1);
       return;
     }
     video = new Video();
@@ -3449,7 +3573,7 @@ internal class VideoPicture extends BaseSprite
    */
   private function dropVideo():void
   {
-    application.trace("<" + this + " VideoPicture dropVideo> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture dropVideo> called.", 1);
     if (video != null)
     {
       video.attachNetStream(null);
@@ -3467,7 +3591,7 @@ internal class VideoPicture extends BaseSprite
    */
   private function displayVideoDimensions():void
   {
-    application.trace("<" + this + " VideoPicture displayVideoDimensions> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture displayVideoDimensions> called.", 1);
     if (video != null)
     {
       video.width = Math.max(1, getDw());
@@ -3481,7 +3605,7 @@ internal class VideoPicture extends BaseSprite
    */
   private function redrawMaskShape():void
   {
-    application.trace("<" + this + " VideoPicture redrawMaskShape> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture redrawMaskShape> called.", 1);
     maskShape.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark()
         , application.getDynamicsConfig().getAppBackgroundColorDark()
         , application.getDynamicsConfig().getAppBackgroundColorMid()
@@ -3498,8 +3622,8 @@ internal class VideoPicture extends BaseSprite
    */
   private function appearanceChanged(e:Event):void
   {
-    application.trace("<" + this + " VideoPicture appearanceChanged> called.", 1);
-    application.trace("<" + this + " VideoPicture appearanceChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture appearanceChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture appearanceChanged> e: " + e, 0);
     redrawMaskShape();
   }
   /**
@@ -3512,7 +3636,7 @@ internal class VideoPicture extends BaseSprite
    */
   private function soundVolumeChanged():void
   {
-    application.trace("<" + this + " VideoPicture soundVolumeChanged> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture soundVolumeChanged> called.", 1);
     soundTransform = new SoundTransform();
     soundTransform.volume = soundMuted ? 0 : soundVolume / 100;
     if (netStream != null && !previewLoading)
@@ -3527,7 +3651,7 @@ internal class VideoPicture extends BaseSprite
    */
   private function dispatchEventChanged():void
   {
-    application.trace("<" + this + " VideoPicture dispatchEventChanged> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture dispatchEventChanged> called.", 1);
     getBaseEventDispatcher().dispatchEvent(eventChanged);
   }
   /**
@@ -3535,7 +3659,7 @@ internal class VideoPicture extends BaseSprite
    */
   private function dispatchEventStoppedByEnd():void
   {
-    application.trace("<" + this + " VideoPicture dispatchEventStoppedByEnd> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture dispatchEventStoppedByEnd> called.", 1);
     getBaseEventDispatcher().dispatchEvent(eventStoppedByEnd);
   }
   /**
@@ -3544,7 +3668,7 @@ internal class VideoPicture extends BaseSprite
    */
   private function dispatchEventCleared():void
   {
-    application.trace("<" + this + " VideoPicture dispatchEventCleared> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture dispatchEventCleared> called.", 1);
     getBaseEventDispatcher().dispatchEvent(eventCleared);
   }
   /**
@@ -3553,27 +3677,29 @@ internal class VideoPicture extends BaseSprite
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " VideoPicture destroy> called.", 1);
-    application.trace("<" + this + " VideoPicture destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VideoPicture destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), appearanceChanged);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), appearanceChanged);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), appearanceChanged);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), appearanceChanged);
-    application.trace("<" + this + " VideoPicture destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
     // the preview picture is switched off in front of the drop below, so that no stream of
     // it is opened while this picture is being freed up
     preview = false;
     playing = false;
     paused = false;
+    streamSent = false;
     dropPreview();
     eventChanged.stopImmediatePropagation();
     eventStoppedByEnd.stopImmediatePropagation();
     eventCleared.stopImmediatePropagation();
     pictureSprite.mask = null;
-    application.trace("<" + this + " VideoPicture destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " VideoPicture destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     url = null;
     netConnection = null;
+    givenConnection = null;
     netStream = null;
     video = null;
     pictureSprite = null;
@@ -3613,14 +3739,15 @@ internal class ChapterTitle extends BaseSprite
   public function ChapterTitle(applicationRef:Application):void
   {
     super(applicationRef);
-    application.trace("<" + this + " ChapterTitle> called.", 1);
-    application.trace("<" + this + " ChapterTitle> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterTitle> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterTitle> applicationRef: " + applicationRef, 0);
     textLabel = new TextLabel(application);
+    textLabel.setPaddingEnabled(false);
     addChild(textLabel);
     textLabel.setLabel(" ");
     textLabel.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), textLabelResized);
     textLabelResized();
-    application.trace("<" + this + " ChapterTitle> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterTitle> constructed.", 1);
   }
   /**
    * Returns the name of the chapter standing in this object.
@@ -3635,8 +3762,8 @@ internal class ChapterTitle extends BaseSprite
    */
   public function setName(n:String):void
   {
-    application.trace("<" + this + " ChapterTitle setName> called.", 1);
-    application.trace("<" + this + " ChapterTitle setName> n: " + n, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterTitle setName> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterTitle setName> n: " + n, 0);
     textLabel.setLabel(n);
   }
   /**
@@ -3646,8 +3773,8 @@ internal class ChapterTitle extends BaseSprite
    */
   public function setMaxWidth(newWidth:int):void
   {
-    application.trace("<" + this + " ChapterTitle setMaxWidth> called.", 1);
-    application.trace("<" + this + " ChapterTitle setMaxWidth> newWidth: " + newWidth, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterTitle setMaxWidth> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterTitle setMaxWidth> newWidth: " + newWidth, 0);
     textLabel.setMaxWidth(newWidth, true);
   }
   /**
@@ -3657,8 +3784,8 @@ internal class ChapterTitle extends BaseSprite
    */
   private function textLabelResized(e:Event = null):void
   {
-    application.trace("<" + this + " ChapterTitle textLabelResized> called.", 1);
-    application.trace("<" + this + " ChapterTitle textLabelResized> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterTitle textLabelResized> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterTitle textLabelResized> e: " + e, 0);
     setDwh(textLabel.getDw(), textLabel.getDh());
   }
   /**
@@ -3666,10 +3793,10 @@ internal class ChapterTitle extends BaseSprite
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " ChapterTitle destroy> called.", 1);
-    application.trace("<" + this + " ChapterTitle destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
-    application.trace("<" + this + " ChapterTitle destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
-    application.trace("<" + this + " ChapterTitle destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterTitle destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterTitle destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterTitle destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterTitle destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     textLabel = null;
   }
@@ -3706,8 +3833,8 @@ internal class ChapterList extends BaseSprite
   public function ChapterList(applicationRef:Application):void
   {
     super(applicationRef);
-    application.trace("<" + this + " ChapterList> called.", 1);
-    application.trace("<" + this + " ChapterList> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList> applicationRef: " + applicationRef, 0);
     eventChanged = new Event(EnumEvents.EVENT_CHANGED());
     eventOpened = new Event(EnumEvents.EVENT_OPENED());
     eventClosed = new Event(EnumEvents.EVENT_CLOSED());
@@ -3729,7 +3856,7 @@ internal class ChapterList extends BaseSprite
     listPanel.setCanBeEmpty(false);
     listPanel.setAlwaysDispatchSelectedEvent(true);
     listPanel.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CHANGED(), listPanelChanged);
-    application.trace("<" + this + " ChapterList> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList> constructed.", 1);
   }
   /**
    * Returns the index of the chapter that has been picked from this list last.
@@ -3749,10 +3876,10 @@ internal class ChapterList extends BaseSprite
    */
   public function setChapters(names:Array, urls:Array, index:int):void
   {
-    application.trace("<" + this + " ChapterList setChapters> called.", 1);
-    application.trace("<" + this + " ChapterList setChapters> names: " + names, 0);
-    application.trace("<" + this + " ChapterList setChapters> urls: " + urls, 0);
-    application.trace("<" + this + " ChapterList setChapters> index: " + index, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList setChapters> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList setChapters> names: " + names, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList setChapters> urls: " + urls, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList setChapters> index: " + index, 0);
     numOfChapters = names == null ? 0 : names.length;
     selectedIndex = index;
     listPanel.setArrays(names, urls);
@@ -3788,25 +3915,25 @@ internal class ChapterList extends BaseSprite
    */
   public function open():void
   {
-    application.trace("<" + this + " ChapterList open> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList open> called.", 1);
     if (isOpened())
     {
-      application.trace("<" + this + " ChapterList open> this list is open already.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ChapterList open> this list is open already.", 1);
       return;
     }
     if (!getEnabled())
     {
-      application.trace("<" + this + " ChapterList open> this list is switched off.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ChapterList open> this list is switched off.", 1);
       return;
     }
     if (!hasPickableChapters())
     {
-      application.trace("<" + this + " ChapterList open> there is no chapter to be picked.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ChapterList open> there is no chapter to be picked.", 1);
       return;
     }
     if (getPanelDw() < 1 || listPanel.getNumOfElements() < 1)
     {
-      application.trace("<" + this + " ChapterList open> the picture of the video is too small to display this list.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ChapterList open> the picture of the video is too small to display this list.", 1);
       return;
     }
     listPanel.visible = true;
@@ -3826,10 +3953,10 @@ internal class ChapterList extends BaseSprite
    */
   public function close():void
   {
-    application.trace("<" + this + " ChapterList close> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList close> called.", 1);
     if (!isOpened())
     {
-      application.trace("<" + this + " ChapterList close> there is no list to be closed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ChapterList close> there is no list to be closed.", 1);
       return;
     }
     if (stage != null)
@@ -3847,8 +3974,8 @@ internal class ChapterList extends BaseSprite
    */
   override public function setEnabled(e:Boolean):void
   {
-    application.trace("<" + this + " ChapterList setEnabled> called.", 1);
-    application.trace("<" + this + " ChapterList setEnabled> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList setEnabled> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList setEnabled> e: " + e, 0);
     super.setEnabled(e);
     buttonLink.setEnabled(getEnabled());
     listPanel.setEnabled(getEnabled());
@@ -3866,9 +3993,9 @@ internal class ChapterList extends BaseSprite
    */
   override public function setDwh(newdw:int, newdh:int):void
   {
-    application.trace("<" + this + " ChapterList setDwh> called.", 1);
-    application.trace("<" + this + " ChapterList setDwh> newdw: " + newdw, 0);
-    application.trace("<" + this + " ChapterList setDwh> newdh: " + newdh, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList setDwh> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList setDwh> newdw: " + newdw, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList setDwh> newdh: " + newdh, 0);
     super.setDwh(newdw, newdh);
     reposElements();
   }
@@ -3878,8 +4005,8 @@ internal class ChapterList extends BaseSprite
    */
   override protected function addedToStage(e:Event):void
   {
-    application.trace("<" + this + " ChapterList addedToStage> called.", 1);
-    application.trace("<" + this + " ChapterList addedToStage> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList addedToStage> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList addedToStage> e: " + e, 0);
     super.addedToStage(e);
     reposElements();
   }
@@ -3890,8 +4017,8 @@ internal class ChapterList extends BaseSprite
    */
   override protected function removedFromStage(e:Event):void
   {
-    application.trace("<" + this + " ChapterList removedFromStage> called.", 1);
-    application.trace("<" + this + " ChapterList removedFromStage> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList removedFromStage> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList removedFromStage> e: " + e, 0);
     close();
     super.removedFromStage(e);
   }
@@ -3919,7 +4046,7 @@ internal class ChapterList extends BaseSprite
    */
   private function getPanelNumOfElements():int
   {
-    application.trace("<" + this + " ChapterList getPanelNumOfElements> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList getPanelNumOfElements> called.", 1);
     // the list draws one padding around its items on every side, and one more of them is
     // the room it keeps away from the bottom of the picture
     const room:int = getDh() - 3 * application.getDynamicsConfig().getAppPadding();
@@ -3933,7 +4060,7 @@ internal class ChapterList extends BaseSprite
    */
   private function reposElements():void
   {
-    application.trace("<" + this + " ChapterList reposElements> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList reposElements> called.", 1);
     buttonLink.setCxy(0, 0);
     listPanel.setCxy(buttonLink.getCx(true), 0);
     listPanel.setDw(getPanelDw());
@@ -3947,7 +4074,7 @@ internal class ChapterList extends BaseSprite
    */
   private function redrawBackShape():void
   {
-    application.trace("<" + this + " ChapterList redrawBackShape> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList redrawBackShape> called.", 1);
     backShape.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark()
         , application.getDynamicsConfig().getAppBackgroundColorDark()
         , application.getDynamicsConfig().getAppBackgroundColorMid()
@@ -3968,8 +4095,8 @@ internal class ChapterList extends BaseSprite
    */
   private function buttonLinkClicked(e:Event):void
   {
-    application.trace("<" + this + " ChapterList buttonLinkClicked> called.", 1);
-    application.trace("<" + this + " ChapterList buttonLinkClicked> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList buttonLinkClicked> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList buttonLinkClicked> e: " + e, 0);
     if (isOpened())
     {
       close();
@@ -3984,8 +4111,8 @@ internal class ChapterList extends BaseSprite
    */
   private function buttonLinkResized(e:Event):void
   {
-    application.trace("<" + this + " ChapterList buttonLinkResized> called.", 1);
-    application.trace("<" + this + " ChapterList buttonLinkResized> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList buttonLinkResized> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList buttonLinkResized> e: " + e, 0);
     reposElements();
   }
   /**
@@ -3996,13 +4123,13 @@ internal class ChapterList extends BaseSprite
    */
   private function listPanelChanged(e:Event):void
   {
-    application.trace("<" + this + " ChapterList listPanelChanged> called.", 1);
-    application.trace("<" + this + " ChapterList listPanelChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList listPanelChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList listPanelChanged> e: " + e, 0);
     pickedIndex = int(listPanel.getSelectedIndexes()[0]);
     close();
     if (pickedIndex == selectedIndex)
     {
-      application.trace("<" + this + " ChapterList listPanelChanged> the player stands on that chapter already.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ChapterList listPanelChanged> the player stands on that chapter already.", 1);
       return;
     }
     dispatchEventChanged();
@@ -4014,8 +4141,8 @@ internal class ChapterList extends BaseSprite
    */
   private function hasToClose(e:MouseEvent):void
   {
-    application.trace("<" + this + " ChapterList hasToClose> called.", 1);
-    application.trace("<" + this + " ChapterList hasToClose> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList hasToClose> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList hasToClose> e: " + e, 0);
     if (!mouseIsOnTheList())
     {
       close();
@@ -4028,7 +4155,7 @@ internal class ChapterList extends BaseSprite
    */
   private function mouseIsOnTheList():Boolean
   {
-    application.trace("<" + this + " ChapterList mouseIsOnTheList> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList mouseIsOnTheList> called.", 1);
     return mouseIsOnTheSprite(listPanel) || mouseIsOnTheSprite(buttonLink);
   }
   /**
@@ -4037,8 +4164,8 @@ internal class ChapterList extends BaseSprite
    */
   private function mouseIsOnTheSprite(baseSprite:BaseSprite):Boolean
   {
-    application.trace("<" + this + " ChapterList mouseIsOnTheSprite> called.", 1);
-    application.trace("<" + this + " ChapterList mouseIsOnTheSprite> baseSprite: " + baseSprite, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList mouseIsOnTheSprite> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList mouseIsOnTheSprite> baseSprite: " + baseSprite, 0);
     return baseSprite.mouseX >= 0 && baseSprite.mouseX <= baseSprite.getDw()
         && baseSprite.mouseY >= 0 && baseSprite.mouseY <= baseSprite.getDh();
   }
@@ -4047,7 +4174,7 @@ internal class ChapterList extends BaseSprite
    */
   private function dispatchEventChanged():void
   {
-    application.trace("<" + this + " ChapterList dispatchEventChanged> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList dispatchEventChanged> called.", 1);
     getBaseEventDispatcher().dispatchEvent(eventChanged);
   }
   /**
@@ -4056,7 +4183,7 @@ internal class ChapterList extends BaseSprite
    */
   private function dispatchEventOpened():void
   {
-    application.trace("<" + this + " ChapterList dispatchEventOpened> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList dispatchEventOpened> called.", 1);
     getBaseEventDispatcher().dispatchEvent(eventOpened);
   }
   /**
@@ -4065,7 +4192,7 @@ internal class ChapterList extends BaseSprite
    */
   private function dispatchEventClosed():void
   {
-    application.trace("<" + this + " ChapterList dispatchEventClosed> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList dispatchEventClosed> called.", 1);
     getBaseEventDispatcher().dispatchEvent(eventClosed);
   }
   /**
@@ -4073,17 +4200,17 @@ internal class ChapterList extends BaseSprite
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " ChapterList destroy> called.", 1);
-    application.trace("<" + this + " ChapterList destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " ChapterList destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
     if (stage != null)
     {
       stage.removeEventListener(MouseEvent.MOUSE_DOWN, hasToClose);
     }
-    application.trace("<" + this + " ChapterList destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
     eventChanged.stopImmediatePropagation();
     eventOpened.stopImmediatePropagation();
     eventClosed.stopImmediatePropagation();
-    application.trace("<" + this + " ChapterList destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " ChapterList destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     buttonLink = null;
     backShape = null;
@@ -4130,8 +4257,8 @@ internal class SeekBar extends BaseSprite
   public function SeekBar(applicationRef:Application):void
   {
     super(applicationRef);
-    application.trace("<" + this + " SeekBar> called.", 1);
-    application.trace("<" + this + " SeekBar> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar> applicationRef: " + applicationRef, 0);
     eventChanged = new Event(EnumEvents.EVENT_CHANGED());
     bufferDraw = new Shape();
     addChild(bufferDraw);
@@ -4145,7 +4272,7 @@ internal class SeekBar extends BaseSprite
     application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_FONT_COLOR_DARK_CHANGED(), redrawBufferDraw);
     application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), redrawBufferDraw);
     application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_FONT_SIZE_CHANGED(), fontSizeChanged);
-    application.trace("<" + this + " SeekBar> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar> constructed.", 1);
   }
   /**
    * Returns the length of the chapter this bar travels along in seconds, a zero while that
@@ -4162,8 +4289,8 @@ internal class SeekBar extends BaseSprite
    */
   public function setChapterSecs(secs:int):void
   {
-    application.trace("<" + this + " SeekBar setChapterSecs> called.", 1);
-    application.trace("<" + this + " SeekBar setChapterSecs> secs: " + secs, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar setChapterSecs> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar setChapterSecs> secs: " + secs, 0);
     chapterSecs = secs;
     displayTheProgress();
   }
@@ -4182,8 +4309,8 @@ internal class SeekBar extends BaseSprite
    */
   public function setSeekable(b:Boolean):void
   {
-    application.trace("<" + this + " SeekBar setSeekable> called.", 1);
-    application.trace("<" + this + " SeekBar setSeekable> b: " + b, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar setSeekable> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar setSeekable> b: " + b, 0);
     seekable = b;
     if (seekable)
     {
@@ -4214,8 +4341,8 @@ internal class SeekBar extends BaseSprite
    */
   public function displayProgress(newProgressSecs:Number):void
   {
-    application.trace("<" + this + " SeekBar displayProgress> called.", 1);
-    application.trace("<" + this + " SeekBar displayProgress> newProgressSecs: " + newProgressSecs, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar displayProgress> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar displayProgress> newProgressSecs: " + newProgressSecs, 0);
     progressSecs = newProgressSecs;
     if (!dragged)
     {
@@ -4229,8 +4356,8 @@ internal class SeekBar extends BaseSprite
    */
   public function displayArrived(newArrivedSecs:Number):void
   {
-    application.trace("<" + this + " SeekBar displayArrived> called.", 1);
-    application.trace("<" + this + " SeekBar displayArrived> newArrivedSecs: " + newArrivedSecs, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar displayArrived> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar displayArrived> newArrivedSecs: " + newArrivedSecs, 0);
     arrivedSecs = newArrivedSecs;
     redrawBufferDraw();
   }
@@ -4241,8 +4368,8 @@ internal class SeekBar extends BaseSprite
    */
   override public function setDw(newdw:int):void
   {
-    application.trace("<" + this + " SeekBar setDw> called.", 1);
-    application.trace("<" + this + " SeekBar setDw> newdw: " + newdw, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar setDw> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar setDw> newdw: " + newdw, 0);
     super.setDw(newdw);
     reposElements();
   }
@@ -4252,8 +4379,8 @@ internal class SeekBar extends BaseSprite
    */
   override protected function addedToStage(e:Event):void
   {
-    application.trace("<" + this + " SeekBar addedToStage> called.", 1);
-    application.trace("<" + this + " SeekBar addedToStage> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar addedToStage> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar addedToStage> e: " + e, 0);
     super.addedToStage(e);
     reposElements();
   }
@@ -4265,8 +4392,8 @@ internal class SeekBar extends BaseSprite
    */
   override protected function removedFromStage(e:Event):void
   {
-    application.trace("<" + this + " SeekBar removedFromStage> called.", 1);
-    application.trace("<" + this + " SeekBar removedFromStage> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar removedFromStage> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar removedFromStage> e: " + e, 0);
     stopTheDragging();
     super.removedFromStage(e);
   }
@@ -4295,7 +4422,7 @@ internal class SeekBar extends BaseSprite
    */
   private function displayTheProgress():void
   {
-    application.trace("<" + this + " SeekBar displayTheProgress> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar displayTheProgress> called.", 1);
     if (!dragged)
     {
       moveIconToProgress();
@@ -4309,11 +4436,11 @@ internal class SeekBar extends BaseSprite
    */
   private function moveIconToProgress():void
   {
-    application.trace("<" + this + " SeekBar moveIconToProgress> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar moveIconToProgress> called.", 1);
     const inix:int = getIconInix();
     if (chapterSecs < 1)
     {
-      application.trace("<" + this + " SeekBar moveIconToProgress> the length of this chapter is not known yet.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SeekBar moveIconToProgress> the length of this chapter is not known yet.", 1);
       seekIcon.setCxy(inix, 0);
       return;
     }
@@ -4327,7 +4454,7 @@ internal class SeekBar extends BaseSprite
    */
   private function reposElements():void
   {
-    application.trace("<" + this + " SeekBar reposElements> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar reposElements> called.", 1);
     setDwh(getDw(), seekIcon.getDh());
     seekRect = new Rectangle(getIconInix(), 0, getIconDragWidth());
     displayTheProgress();
@@ -4338,8 +4465,8 @@ internal class SeekBar extends BaseSprite
    */
   private function redrawSeekIcon(e:Event = null):void
   {
-    application.trace("<" + this + " SeekBar redrawSeekIcon> called.", 1);
-    application.trace("<" + this + " SeekBar redrawSeekIcon> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar redrawSeekIcon> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar redrawSeekIcon> e: " + e, 0);
     const textType:String = EnumTextTypes.TEXT_TYPE_BRIGHT();
     seekIcon.drawBitmapData(EnumIcons.potmeter(), textType
         , application.getDynamicsConfig().getTextFieldHeight(textType));
@@ -4353,8 +4480,8 @@ internal class SeekBar extends BaseSprite
    */
   private function redrawBufferDraw(e:Event = null):void
   {
-    application.trace("<" + this + " SeekBar redrawBufferDraw> called.", 1);
-    application.trace("<" + this + " SeekBar redrawBufferDraw> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar redrawBufferDraw> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar redrawBufferDraw> e: " + e, 0);
     const thickness:int = 2 * application.getDynamicsConfig().getAppLineThickness();
     const fromX:int = getIconInix() + seekIcon.getDw() / 2;
     const dragWidth:int = getIconDragWidth();
@@ -4364,7 +4491,7 @@ internal class SeekBar extends BaseSprite
     bufferDraw.graphics.lineTo(fromX + dragWidth, 0);
     if (chapterSecs < 1)
     {
-      application.trace("<" + this + " SeekBar redrawBufferDraw> the length of this chapter is not known yet.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SeekBar redrawBufferDraw> the length of this chapter is not known yet.", 1);
       return;
     }
     const arrivedX:int = fromX + Math.min(dragWidth
@@ -4381,8 +4508,8 @@ internal class SeekBar extends BaseSprite
    */
   private function fontSizeChanged(e:Event):void
   {
-    application.trace("<" + this + " SeekBar fontSizeChanged> called.", 1);
-    application.trace("<" + this + " SeekBar fontSizeChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar fontSizeChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar fontSizeChanged> e: " + e, 0);
     redrawSeekIcon();
     reposElements();
   }
@@ -4392,8 +4519,8 @@ internal class SeekBar extends BaseSprite
    */
   private function seekIconMouseDown(e:MouseEvent):void
   {
-    application.trace("<" + this + " SeekBar seekIconMouseDown> called.", 1);
-    application.trace("<" + this + " SeekBar seekIconMouseDown> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar seekIconMouseDown> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar seekIconMouseDown> e: " + e, 0);
     dragged = true;
     seekIcon.startDrag(false, seekRect);
     if (stage != null)
@@ -4409,19 +4536,19 @@ internal class SeekBar extends BaseSprite
    */
   private function stageMouseUp(e:MouseEvent):void
   {
-    application.trace("<" + this + " SeekBar stageMouseUp> called.", 1);
-    application.trace("<" + this + " SeekBar stageMouseUp> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar stageMouseUp> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar stageMouseUp> e: " + e, 0);
     stopTheDragging();
     const dragWidth:int = getIconDragWidth();
     if (dragWidth < 1)
     {
-      application.trace("<" + this + " SeekBar stageMouseUp> there is nothing to be seeked in.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SeekBar stageMouseUp> there is nothing to be seeked in.", 1);
       return;
     }
     // the dragging moves the icon itself and not the coordinates this framework holds of
     // it, so the point it has been taken to is read from the icon
     seekToSecs = chapterSecs * (seekIcon.x - getIconInix()) / dragWidth;
-    application.trace("<" + this + " SeekBar stageMouseUp> seekToSecs: " + seekToSecs, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar stageMouseUp> seekToSecs: " + seekToSecs, 0);
     dispatchEventChanged();
   }
   /**
@@ -4429,7 +4556,7 @@ internal class SeekBar extends BaseSprite
    */
   private function stopTheDragging():void
   {
-    application.trace("<" + this + " SeekBar stopTheDragging> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar stopTheDragging> called.", 1);
     dragged = false;
     seekIcon.stopDrag();
     if (stage != null)
@@ -4443,7 +4570,7 @@ internal class SeekBar extends BaseSprite
    */
   private function dispatchEventChanged():void
   {
-    application.trace("<" + this + " SeekBar dispatchEventChanged> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar dispatchEventChanged> called.", 1);
     getBaseEventDispatcher().dispatchEvent(eventChanged);
   }
   /**
@@ -4451,8 +4578,8 @@ internal class SeekBar extends BaseSprite
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " SeekBar destroy> called.", 1);
-    application.trace("<" + this + " SeekBar destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SeekBar destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_COLOR_BRIGHT_CHANGED(), redrawSeekIcon);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_COLOR_BRIGHT_CHANGED(), redrawBufferDraw);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_COLOR_DARK_CHANGED(), redrawBufferDraw);
@@ -4463,11 +4590,11 @@ internal class SeekBar extends BaseSprite
     {
       stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
     }
-    application.trace("<" + this + " SeekBar destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
     seekIcon.stopDrag();
     eventChanged.stopImmediatePropagation();
     bufferDraw.graphics.clear();
-    application.trace("<" + this + " SeekBar destroy> calling the super destroy and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SeekBar destroy> calling the super destroy and clearing everything.", 0);
     super.destroy();
     seekIcon = null;
     bufferDraw = null;

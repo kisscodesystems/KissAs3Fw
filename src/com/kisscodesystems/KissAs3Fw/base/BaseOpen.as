@@ -20,8 +20,8 @@ package com.kisscodesystems.KissAs3Fw.base
     public function BaseOpen(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " BaseOpen> called.", 1);
-      application.trace("<" + this + " BaseOpen> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen> applicationRef: " + applicationRef, 0);
       baseWorkingButton = new BaseWorkingButton(application);
       addChild(baseWorkingButton);
       baseWorkingButton.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CLICK(), baseWorkingButtonClick);
@@ -31,14 +31,14 @@ package com.kisscodesystems.KissAs3Fw.base
       baseWorkingButton.visible = true;
       eventOpened = new Event(EnumEvents.EVENT_OPENED());
       eventClosed = new Event(EnumEvents.EVENT_CLOSED());
-      application.trace("<" + this + " BaseOpen> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen> constructed.", 1);
     }
     /**
      * Opens the component: shows the content, hides the button, listens for close triggers and dispatches the opened event.
      */
     public function open():void
     {
-      application.trace("<" + this + " BaseOpen open> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen open> called.", 1);
       contentSprite.visible = true;
       baseWorkingButton.visible = false;
       if (stage != null)
@@ -57,7 +57,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function close():void
     {
-      application.trace("<" + this + " BaseOpen close> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen close> called.", 1);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_DOWN, hasToCloseByMouse);
@@ -75,9 +75,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function isOpened():Boolean
     {
-      application.trace("<" + this + " BaseOpen isOpened> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen isOpened> called.", 1);
       const b:Boolean = contentSprite.visible;
-      application.trace("<" + this + " BaseOpen isOpened> isOpened: " + b, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen isOpened> isOpened: " + b, 0);
       return b;
     }
     /**
@@ -86,8 +86,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " BaseOpen setEnabled> called.", 1);
-      application.trace("<" + this + " BaseOpen setEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen setEnabled> b: " + b, 0);
       super.setEnabled(b);
       baseWorkingButton.setEnabled(b);
     }
@@ -97,8 +97,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " BaseOpen setDw> called.", 1);
-      application.trace("<" + this + " BaseOpen setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         super.setDw(newdw);
@@ -111,8 +111,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " BaseOpen setDh> called.", 1);
-      application.trace("<" + this + " BaseOpen setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen setDh> newdh: " + newdh, 0);
       if (getDh() != newdh)
       {
         super.setDh(newdh);
@@ -126,9 +126,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BaseOpen setDwh> called.", 1);
-      application.trace("<" + this + " BaseOpen setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseOpen setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen setDwh> newdh: " + newdh, 0);
       if (getDw() != newdw || getDh() != newdh)
       {
         super.setDwh(newdw, newdh);
@@ -141,8 +141,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function baseWorkingButtonClick(e:Event):void
     {
-      application.trace("<" + this + " BaseOpen baseWorkingButtonClick> called.", 1);
-      application.trace("<" + this + " BaseOpen baseWorkingButtonClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen baseWorkingButtonClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen baseWorkingButtonClick> e: " + e, 0);
       open();
     }
     /**
@@ -151,8 +151,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function hasToCloseByMouse(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseOpen hasToCloseByMouse> called.", 1);
-      application.trace("<" + this + " BaseOpen hasToCloseByMouse> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen hasToCloseByMouse> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen hasToCloseByMouse> e: " + e, 0);
       if (!mouseIsOnTheContentSprite())
       {
         if (application.getDynamicsConfig().weAreInDesktopMode())
@@ -183,7 +183,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function mouseIsOnTheContentSprite():Boolean
     {
-      application.trace("<" + this + " BaseOpen mouseIsOnTheContentSprite> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen mouseIsOnTheContentSprite> called.", 1);
       if (contentSprite != null)
       {
         return (mouseX >= contentSprite.getCx() && mouseX <= contentSprite.getCx(true) && mouseY >= contentSprite.getCy() && mouseY <= contentSprite.getCy(true));
@@ -199,8 +199,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function hasToCloseByKeyboard(e:KeyboardEvent):void
     {
-      application.trace("<" + this + " BaseOpen hasToCloseByKeyboard> called.", 1);
-      application.trace("<" + this + " BaseOpen hasToCloseByKeyboard> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen hasToCloseByKeyboard> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen hasToCloseByKeyboard> e: " + e, 0);
       if (e.keyCode == Keyboard.TAB || e.keyCode == Keyboard.ESCAPE)
       {
         close();
@@ -211,18 +211,18 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " BaseOpen destroy> called.", 1);
-      application.trace("<" + this + " BaseOpen destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseOpen destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_DOWN, hasToCloseByMouse);
         stage.removeEventListener(KeyboardEvent.KEY_DOWN, hasToCloseByKeyboard);
       }
-      application.trace("<" + this + " BaseOpen destroy> remove every child object if there are any (necessary only in BaseOpen).", 0);
-      application.trace("<" + this + " BaseOpen destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen destroy> remove every child object if there are any (necessary only in BaseOpen).", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventOpened.stopImmediatePropagation();
       eventClosed.stopImmediatePropagation();
-      application.trace("<" + this + " BaseOpen destroy> calling the super destroy (necessary only not in BaseOpen) and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseOpen destroy> calling the super destroy (necessary only not in BaseOpen) and clearing everything.", 0);
       super.destroy();
       baseWorkingButton = null;
       contentSprite = null;

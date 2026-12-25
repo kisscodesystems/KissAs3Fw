@@ -36,10 +36,10 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<BackgroundManager> called.", 1);
-      application.trace("<BackgroundManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<BackgroundManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<BackgroundManager> applicationRef: " + applicationRef, 0);
       embeddedBackgroundBitmap = new files.EmbeddedBackgroundClass() as Bitmap;
-      application.trace("<BackgroundManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<BackgroundManager> constructed.", 1);
     }
     /**
      * Returns the embedded background bitmap of the application.
@@ -53,7 +53,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<BackgroundManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<BackgroundManager destroy> called.", 1);
       if (embeddedBackgroundBitmap != null)
       {
         if (embeddedBackgroundBitmap.bitmapData != null)

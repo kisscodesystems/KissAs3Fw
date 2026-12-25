@@ -22,6 +22,10 @@
  * - the three layers of a displayed application are built by the createLayers: the
  *   background, the middleground holding the widgets and the panels, and the
  *   foreground displaying the alerts
+ * - the short messages telling about something that has happened stand over all of
+ *   those layers, on a layer of their own (see getToastLayer and the ToastManager): it is
+ *   kept the topmost child of the stage, over this whole application, the tracer as well,
+ *   and over every object put onto the stage later on, a fullscreen picture or video too
  * - it draws every text and every icon of itself over again a moment after it has
  *   reached the stage, see the startupRefresh
  * - a work that takes long is done behind the alert telling that it is being done,
@@ -31,6 +35,9 @@
  *   killed in the background by the operating system goes on where it has been left, see
  *   the saveState and the restoreState. This one keeps the language and the displaying
  *   style, and every extender adds its own values by overriding collectState and applyState
+ * - it knows the environment it is running in from the id of its application descriptor,
+ *   so a development, a test and a production build differ in that id only, see the
+ *   EnumAppEnvs.appEnvOfAppId
  */
 
 package com.kisscodesystems.KissAs3Fw
@@ -38,6 +45,7 @@ package com.kisscodesystems.KissAs3Fw
   import com.kisscodesystems.KissAs3Fw.app.Background;
   import com.kisscodesystems.KissAs3Fw.app.Foreground;
   import com.kisscodesystems.KissAs3Fw.app.Middleground;
+  import com.kisscodesystems.KissAs3Fw.app.PanelSettings;
   import com.kisscodesystems.KissAs3Fw.app.Tracer;
   import com.kisscodesystems.KissAs3Fw.base.BaseScroll;
   import com.kisscodesystems.KissAs3Fw.base.BaseSprite;
@@ -60,6 +68,7 @@ package com.kisscodesystems.KissAs3Fw
   import com.kisscodesystems.KissAs3Fw.manager.ServerManager;
   import com.kisscodesystems.KissAs3Fw.manager.SoundManager;
   import com.kisscodesystems.KissAs3Fw.manager.StateManager;
+  import com.kisscodesystems.KissAs3Fw.manager.ToastManager;
   import com.kisscodesystems.KissAs3Fw.manager.UrlRequestManager;
   import com.kisscodesystems.KissAs3Fw.manager.WidgetManager;
   import com.kisscodesystems.KissAs3Fw.ui.ButtonLink;
@@ -70,15 +79,20 @@ package com.kisscodesystems.KissAs3Fw
   import com.kisscodesystems.KissAs3Fw.util.Utils;
   import flash.desktop.NativeApplication;
   import flash.display.DisplayObject;
+  import flash.display.DisplayObjectContainer;
+  import flash.display.Sprite;
   import flash.display.StageAlign;
   import flash.display.StageScaleMode;
   import flash.events.Event;
+  import flash.events.EventDispatcher;
   import flash.events.PermissionEvent;
   import flash.events.TimerEvent;
   import flash.globalization.DateTimeFormatter;
   import flash.media.Camera;
+  import flash.filesystem.File;
+  import flash.geom.Matrix;
   import flash.media.Microphone;
-  import flash.permissions.PermissionManager;
+  import flash.permissions.PermissionStatus;
   import flash.text.TextFormat;
   import flash.utils.Timer;
   public class Application extends BaseSprite
@@ -97,7 +111,10 @@ package com.kisscodesystems.KissAs3Fw
      * 9: no logging
      */
     // The environment this application is running in. A production one traces nothing.
-    protected var appEnv:String = EnumAppEnvs.appEnvPrd();
+    // It is read from the id of the application descriptor before the constructor runs, so
+    // even the very first message of the initialization is traced in a development build.
+    // An extender may still set it in its own constructor to force one environment.
+    protected var appEnv:String = appEnvOfDescriptor();
     // The longest message the tracer displays, the longer ones are shortened to this.
     protected var traceMaxLength:int = 1000;
     // The permission of the camera and of the microphone is a device permission, and it
@@ -105,10 +122,14 @@ package com.kisscodesystems.KissAs3Fw
     // application is started again, so asking a second time would change nothing.
     private var askedForCameraPermission:Boolean = false;
     private var askedForMicrophonePermission:Boolean = false;
-    // The scroll of the content that is being dragged at the moment. Every parent of a
-    // pressed object hands that very same press over as well, so this is the one keeping
-    // the drag until the mouse is released: see the scrolling starter below.
+    private var askedForFilePermission:Boolean = false;
+    // The scroll of the content that has been handed a drag over last: it keeps that drag
+    // until the mouse is released, see the scrolling starter below.
     private var scrollingBaseScroll:BaseScroll = null;
+    // The press that has been handed over to the scrolling of a content: a press bubbles up
+    // from the pressed object through every parent of it, and only the deepest one of them
+    // hands it over, see claimPressForScrolling.
+    private var scrollingPressEvent:Event = null;
     protected var utils:Utils = null;
     protected var propertiesConfig:PropertiesConfig = null;
     protected var componentsConfig:ComponentsConfig = null;
@@ -123,6 +144,7 @@ package com.kisscodesystems.KissAs3Fw
     protected var iconManager:IconManager = null;
     protected var soundManager:SoundManager = null;
     protected var labelManager:LabelManager = null;
+    protected var toastManager:ToastManager = null;
     protected var widgetManager:WidgetManager = null;
     protected var serverManager:ServerManager = null;
     protected var urlRequestManager:UrlRequestManager = null;
@@ -158,6 +180,9 @@ package com.kisscodesystems.KissAs3Fw
     private var tracesPerSource:Object = null;
     private var tracesSuppressed:int = 0;
     private var tracer:Tracer = null;
+    // The layer of the toast messages (see getToastLayer): the topmost child of the stage,
+    // built when the first toast is displayed.
+    private var toastLayer:Sprite = null;
     // The lowest level of the messages to be displayed. Set it through setTraceLevel only:
     // that method keeps the master switch of the tracing above in sync with this level.
     private var traceLevel:int = 9;
@@ -167,8 +192,10 @@ package com.kisscodesystems.KissAs3Fw
     // The permission managers waiting to be asked and the one being asked at the moment.
     // A machine displays one single permission question at a time, so these two turn the
     // askings of this application into one single row of them: see askPermissionOf below.
+    // The permission of the files has no manager of its own, a file asks for it itself, so
+    // the row holds the objects asking for a permission: a PermissionManager or a File.
     private var permissionManagersToAsk:Array = new Array();
-    private var permissionManagerAsked:PermissionManager = null;
+    private var permissionManagerAsked:EventDispatcher = null;
     // The timer of the drawing of everything over again after the start, and the flag of
     // the single run of it: see the startupRefresh below.
     private var startupRefreshTimer:Timer = null;
@@ -197,11 +224,11 @@ package com.kisscodesystems.KissAs3Fw
         super(this);
         initialize();
         createObjects();
-        application.trace("<Application> constructed.", 1);
+        if (application.isTraced(1)) application.trace("<Application> constructed.", 1);
       }
       catch (e:Error)
       {
-        this.trace("<Application> main error: " + e.getStackTrace(), 7);
+        if (isTraced(7)) this.trace("<Application> main error: " + e.getStackTrace(), 7);
       }
     }
     /**
@@ -303,6 +330,13 @@ package com.kisscodesystems.KissAs3Fw
       return labelManager;
     }
     /**
+     * Returns the manager of the toast messages.
+     */
+    public function getToastManager():ToastManager
+    {
+      return toastManager;
+    }
+    /**
      * Returns the manager of the widgets.
      */
     public function getWidgetManager():WidgetManager
@@ -359,6 +393,31 @@ package com.kisscodesystems.KissAs3Fw
       return foreground;
     }
     /**
+     * Returns the environment this application is running in, one of the EnumAppEnvs values.
+     */
+    public function getAppEnv():String
+    {
+      return appEnv;
+    }
+    /**
+     * Returns the environment told by the id of the application descriptor of this
+     * application. A descriptor that cannot be read means a production application.
+     */
+    private static function appEnvOfDescriptor():String
+    {
+      try
+      {
+        const descriptor:XML = NativeApplication.nativeApplication.applicationDescriptor;
+        const ns:Namespace = descriptor.namespace();
+        return EnumAppEnvs.appEnvOfAppId(String(descriptor.ns::id));
+      }
+      catch (e:Error)
+      {
+        // nothing can be traced here: the tracing itself depends on the environment
+      }
+      return EnumAppEnvs.appEnvPrd();
+    }
+    /**
      * Returns the type of this application: it stands in front of the name of it.
      */
     public function getApplicationType():String
@@ -388,8 +447,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function setTraceLevel(newTraceLevel:int):void
     {
-      application.trace("<Application setTraceLevel> called.", 1);
-      application.trace("<Application setTraceLevel> newTraceLevel: " + newTraceLevel, 0);
+      if (application.isTraced(1)) application.trace("<Application setTraceLevel> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application setTraceLevel> newTraceLevel: " + newTraceLevel, 0);
       const level:int = Math.max(0, Math.min(9, newTraceLevel));
       if (traceLevel != level)
       {
@@ -399,6 +458,19 @@ package com.kisscodesystems.KissAs3Fw
       // of that level, whoever it comes from: from the buttons of that tracer or from this code.
         getBaseEventDispatcher().dispatchEvent(new Event(EnumEvents.EVENT_TRACE_LEVEL_CHANGED()));
       }
+    }
+    /**
+     * Returns true when a message of the given level would be taken by the trace method: the
+     * application is not a production one, the tracing is on, the level of the message is high
+     * enough and no message is being traced right now. The callers ask this before they build
+     * their messages: "<" + this + " ...> e: " + e is an expensive string, and the messages of
+     * every method of this framework are built thousands of times when a widget is opened or
+     * closed, most of them under the level of the tracer, so they would be dropped anyway.
+     * @param level the level of the message to be traced, from zero to nine
+     */
+    public function isTraced(level:int):Boolean
+    {
+      return level >= traceLevel && level <= 9 && traceIsEnabled && !inTrace && appEnv != EnumAppEnvs.appEnvPrd();
     }
     /**
      * Collects one message for the tracer of this application when that application is not a
@@ -455,8 +527,102 @@ package com.kisscodesystems.KissAs3Fw
       addEventListener(Event.ENTER_FRAME, enterFrameDisplayTraces);
     }
     /**
-     * Brings the tracer of this application in front of everything else. Every object that
-     * is added later on covers it, so it has to be brought up again and again.
+     * Returns the layer the toast messages stand on (see the ToastManager), building it on
+     * the first call. It is the topmost child of the stage, so it stands over this whole
+     * application (the tracer and the alerts of the foreground as well) and over everything
+     * put straight onto the stage, a picture or a video opened in fullscreen for example.
+     * And it stays so: every object added onto the stage later on puts it back onto the
+     * top, and so does every call of this method, every new toast. Before this application
+     * reaches the stage it stands on the top of this application, and it is moved onto the
+     * stage as soon as this application gets there. It catches no click itself, only the
+     * toasts standing on it do.
+     */
+    public function getToastLayer():Sprite
+    {
+      if (toastLayer == null)
+      {
+        toastLayer = new Sprite();
+        toastLayer.name = "toastLayer";
+        toastLayer.mouseEnabled = false;
+      }
+      toastLayerUp();
+      return toastLayer;
+    }
+    /**
+     * Puts the layer of the toast messages onto the top of the stage, or onto the top of
+     * this application while it has no stage, see getToastLayer. It takes the position of
+     * this application on the stage, so a toast stands on the stage exactly where it would
+     * stand on this application.
+     */
+    private function toastLayerUp():void
+    {
+      if (toastLayer == null)
+      {
+        return;
+      }
+      const container:DisplayObjectContainer = stage != null ? stage : this;
+      if (toastLayer.parent != container)
+      {
+        container.addChild(toastLayer);
+      }
+      else if (container.getChildIndex(toastLayer) != container.numChildren - 1)
+      {
+        container.setChildIndex(toastLayer, container.numChildren - 1);
+      }
+      if (container == stage)
+      {
+        // a listener that is registered already is not registered twice by this call
+        stage.addEventListener(Event.ADDED, stageChildAdded);
+        toastLayer.transform.matrix = transform.concatenatedMatrix;
+      }
+      else
+      {
+        toastLayer.transform.matrix = new Matrix();
+      }
+    }
+    /**
+     * An object has been added somewhere under the stage: when it is a child of the stage
+     * itself, it would cover the toast messages, so their layer is put back onto the top.
+     * @param e the added event
+     */
+    private function stageChildAdded(e:Event):void
+    {
+      if (toastLayer != null && e.target != toastLayer && e.target is DisplayObject
+        && DisplayObject(e.target).parent == stage)
+      {
+        toastLayerUp();
+      }
+    }
+    /**
+     * Takes the layer of the toast messages off the stage and back onto this application,
+     * when this application is leaving the stage, or off everything when it is destroyed.
+     * @param ontoThisApplication true when the layer has to stand on this application
+     */
+    private function toastLayerOffStage(ontoThisApplication:Boolean):void
+    {
+      if (stage != null)
+      {
+        stage.removeEventListener(Event.ADDED, stageChildAdded);
+      }
+      if (toastLayer == null)
+      {
+        return;
+      }
+      if (ontoThisApplication)
+      {
+        addChild(toastLayer);
+        toastLayer.transform.matrix = new Matrix();
+      }
+      else if (toastLayer.parent != null)
+      {
+        toastLayer.parent.removeChild(toastLayer);
+      }
+    }
+    /**
+     * Brings the tracer of this application in front of everything else on this
+     * application. Every object that is added later on covers it, so it has to be brought
+     * up again and again. The toast messages stand over it, on a layer of their own on the
+     * stage (see getToastLayer).
      */
     public function tracerUp():void
     {
@@ -484,8 +650,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function brightShadowToApply(color:String):Boolean
     {
-      application.trace("<Application brightShadowToApply> called.", 1);
-      application.trace("<Application brightShadowToApply> color: " + color, 0);
+      if (application.isTraced(1)) application.trace("<Application brightShadowToApply> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application brightShadowToApply> color: " + color, 0);
       // the color arrives as a hexadecimal string of any length, so it is filled up with
       // zeros first and the six characters of the three components are taken of the end
       const padded:String = getComponentsConfig().getColorRgbInputZeros() + color;
@@ -494,7 +660,7 @@ package com.kisscodesystems.KissAs3Fw
       const bright:Boolean = componentOfColor(rgb, 0) < bound
         && componentOfColor(rgb, 2) < bound
         && componentOfColor(rgb, 4) < bound;
-      application.trace("<Application brightShadowToApply> bright: " + bright, 0);
+      if (application.isTraced(0)) application.trace("<Application brightShadowToApply> bright: " + bright, 0);
       return bright;
     }
     /**
@@ -504,10 +670,10 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function calcFontSizeFromStageSize():int
     {
-      application.trace("<Application calcFontSizeFromStageSize> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application calcFontSizeFromStageSize> called.", 1);
       if (stage == null || getDynamicsConfig() == null || getComponentsConfig() == null)
       {
-        application.trace("<Application calcFontSizeFromStageSize> there is nothing to calculate of yet.", 0);
+        if (application.isTraced(0)) application.trace("<Application calcFontSizeFromStageSize> there is nothing to calculate of yet.", 0);
         return FONT_SIZE_WITHOUT_STAGE;
       }
       const factor:Number = getDynamicsConfig().weAreInDesktopMode()
@@ -528,7 +694,7 @@ package com.kisscodesystems.KissAs3Fw
       {
         size = getComponentsConfig().getMinFontSize();
       }
-      application.trace("<Application calcFontSizeFromStageSize> size: " + size, 0);
+      if (application.isTraced(0)) application.trace("<Application calcFontSizeFromStageSize> size: " + size, 0);
       return size;
     }
     /**
@@ -546,12 +712,12 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function getFontSizeInUse():int
     {
-      application.trace("<Application getFontSizeInUse> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application getFontSizeInUse> called.", 1);
       const textFormat:TextFormat = getDynamicsConfig() == null
         ? null
         : getDynamicsConfig().getTextFormatBright();
       const size:int = textFormat == null ? calcFontSizeFromStageSize() : int(textFormat.size);
-      application.trace("<Application getFontSizeInUse> size: " + size, 0);
+      if (application.isTraced(0)) application.trace("<Application getFontSizeInUse> size: " + size, 0);
       return size;
     }
     /**
@@ -560,15 +726,15 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function setFontSizeFromStage():void
     {
-      application.trace("<Application setFontSizeFromStage> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application setFontSizeFromStage> called.", 1);
       if (getDynamicsConfig() == null)
       {
-        application.trace("<Application setFontSizeFromStage> there is no displayed property to set yet.", 0);
+        if (application.isTraced(0)) application.trace("<Application setFontSizeFromStage> there is no displayed property to set yet.", 0);
         return;
       }
       if (getDynamicsConfig().getAppFontSize() != 0)
       {
-        application.trace("<Application setFontSizeFromStage> the font size is a fixed one.", 0);
+        if (application.isTraced(0)) application.trace("<Application setFontSizeFromStage> the font size is a fixed one.", 0);
         return;
       }
       const size:int = calcFontSizeFromStageSize();
@@ -584,8 +750,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function setApplicationNameWithIcon(iconName:String):void
     {
-      application.trace("<Application setApplicationNameWithIcon> called.", 1);
-      application.trace("<Application setApplicationNameWithIcon> iconName: " + iconName, 0);
+      if (application.isTraced(1)) application.trace("<Application setApplicationNameWithIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application setApplicationNameWithIcon> iconName: " + iconName, 0);
       if (middleground != null)
       {
         middleground.setApplicationNameWithIcon(iconName);
@@ -598,16 +764,16 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function addWidget(contentId:int, widget:Widget):void
     {
-      application.trace("<Application addWidget> called.", 1);
-      application.trace("<Application addWidget> contentId: " + contentId, 0);
-      application.trace("<Application addWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<Application addWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application addWidget> contentId: " + contentId, 0);
+      if (application.isTraced(0)) application.trace("<Application addWidget> widget: " + widget, 0);
       if (middleground != null)
       {
         middleground.addWidget(contentId, widget);
       }
       else
       {
-        this.trace("<Application addWidget> there is no middleground to add the widget into!", 6);
+        if (isTraced(6)) this.trace("<Application addWidget> there is no middleground to add the widget into!", 6);
       }
     }
     /**
@@ -616,15 +782,15 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function closeWidget(widget:Widget):void
     {
-      application.trace("<Application closeWidget> called.", 1);
-      application.trace("<Application closeWidget> widget: " + widget, 0);
+      if (application.isTraced(1)) application.trace("<Application closeWidget> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application closeWidget> widget: " + widget, 0);
       if (middleground != null)
       {
         middleground.closeWidget(widget);
       }
       else
       {
-        this.trace("<Application closeWidget> there is no middleground to close the widget of!", 6);
+        if (isTraced(6)) this.trace("<Application closeWidget> there is no middleground to close the widget of!", 6);
       }
     }
     /**
@@ -634,11 +800,11 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function handleMenuSelect(selectedItem:String):void
     {
-      application.trace("<Application handleMenuSelect> called.", 1);
-      application.trace("<Application handleMenuSelect> selectedItem: " + selectedItem, 0);
+      if (application.isTraced(1)) application.trace("<Application handleMenuSelect> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application handleMenuSelect> selectedItem: " + selectedItem, 0);
       if (getForeground() == null)
       {
-        application.trace("<Application handleMenuSelect> there is no foreground to display the answer on.", 6);
+        if (application.isTraced(6)) application.trace("<Application handleMenuSelect> there is no foreground to display the answer on.", 6);
         return;
       }
       const uniqueString:String = getUtils().getRandomGuid();
@@ -660,8 +826,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function callContentSizeRecalc(theObject:DisplayObject):void
     {
-      application.trace("<Application callContentSizeRecalc> called.", 1);
-      application.trace("<Application callContentSizeRecalc> theObject: " + theObject, 0);
+      if (application.isTraced(1)) application.trace("<Application callContentSizeRecalc> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application callContentSizeRecalc> theObject: " + theObject, 0);
       callContentDimensionsRecalculation(theObject);
     }
     /**
@@ -671,56 +837,86 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function callContentDimensionsRecalculation(theObject:DisplayObject):void
     {
-      application.trace("<Application callContentDimensionsRecalculation> called.", 1);
-      application.trace("<Application callContentDimensionsRecalculation> theObject: " + theObject, 0);
+      if (application.isTraced(1)) application.trace("<Application callContentDimensionsRecalculation> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application callContentDimensionsRecalculation> theObject: " + theObject, 0);
       var parentObject:DisplayObject = theObject;
       while (parentObject != null)
       {
         if (parentObject is ContentSingle)
         {
           ContentSingle(parentObject).contentDimensionsRecalculation();
-          application.trace("<Application callContentDimensionsRecalculation> contentDimensionsRecalculation is performed on: " + ContentSingle(parentObject), 0);
+          if (application.isTraced(0)) application.trace("<Application callContentDimensionsRecalculation> contentDimensionsRecalculation is performed on: " + ContentSingle(parentObject), 0);
         }
         parentObject = parentObject.parent;
       }
     }
     /**
-     * Finds the closest scrolled surface above the given object and starts the scrolling
-     * of it. An element standing on a scrolled surface has to be draggable together
-     * with that surface.
-     * A content that has nothing to be scrolled is walked past: the drag of it belongs to
-     * the closest outer content that can be scrolled instead. And a drag that is running
-     * already is never taken away from the content it has been started on, because every
-     * parent of the pressed object hands that very same press over as well, and only one
-     * single object can be dragged by the mouse at a time: the last starter would win, so
-     * an outer content would take the drag away from the inner one it belongs to.
+     * Claims the given press for the handing over to the scrolling of a content. A press
+     * bubbles up from the object it has happened on through every parent of it, the very
+     * same event object to each of them, and the deepest one claims it first: only that one
+     * hands it over, from its own place, so the closest content above the pressed object is
+     * the one dragged (see findFirstParentContentSingleAndStartScrolling). A parent handing
+     * it over from its own place would drag a content standing farther out, the layer of
+     * the widgets for example, while the content under the press is being dragged by its
+     * own mover.
+     * Answer: true when the press has not been claimed yet, and it is claimed by now.
+     * @param e the mouse down event of the press
+     */
+    public function claimPressForScrolling(e:Event):Boolean
+    {
+      if (e == null || e == scrollingPressEvent)
+      {
+        return false;
+      }
+      scrollingPressEvent = e;
+      return true;
+    }
+    /**
+     * Finds the closest content above the given object and starts the scrolling of it. An
+     * element standing on a scrolled surface has to be draggable together with that surface.
+     * Only that closest content is ever dragged: the contents standing in each other are
+     * scrolled one by one, by a drag started inside each of them, so a drag started inside
+     * an inner content never moves an outer one. A closest content that has nothing to be
+     * scrolled, or that takes no drags from the others (enableScrollingFromOthers), takes
+     * nothing: the drag moves nothing at all, the outer contents are never walked on to.
+     * A drag that is running already is never taken away from the content it has been
+     * started on, and a content being dragged already (its own mover pressed, which hands
+     * its presses over as well) is not started again.
      * @param starterObject the object the walking of the parents is started from
      */
     public function findFirstParentContentSingleAndStartScrolling(starterObject:DisplayObject):void
     {
-      application.trace("<Application findFirstParentContentSingleAndStartScrolling> called.", 1);
-      application.trace("<Application findFirstParentContentSingleAndStartScrolling> starterObject: " + starterObject, 0);
+      if (application.isTraced(1)) application.trace("<Application findFirstParentContentSingleAndStartScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application findFirstParentContentSingleAndStartScrolling> starterObject: " + starterObject, 0);
       if (scrollingBaseScroll != null && scrollingBaseScroll.getScrolled())
       {
-        application.trace("<Application findFirstParentContentSingleAndStartScrolling> a content is being dragged already.", 0);
+        if (application.isTraced(0)) application.trace("<Application findFirstParentContentSingleAndStartScrolling> a content is being dragged already.", 0);
         return;
       }
-      if (starterObject != null)
+      if (starterObject == null)
       {
-        var parentObject:DisplayObject = starterObject.parent;
-        while (parentObject != null)
-        {
-          if (parentObject is ContentSingle && ContentSingle(parentObject).enableScrollingFromOthers
-            && ContentSingle(parentObject).getBaseScroll().hasSomethingToScroll())
-          {
-            scrollingBaseScroll = ContentSingle(parentObject).getBaseScroll();
-            scrollingBaseScroll.mouseDown(null);
-            application.trace("<Application findFirstParentContentSingleAndStartScrolling> mouseDown is performed on: " + ContentSingle(parentObject), 0);
-            break;
-          }
-          parentObject = parentObject.parent;
-        }
+        return;
       }
+      var parentObject:DisplayObject = starterObject.parent;
+      while (parentObject != null && !(parentObject is ContentSingle))
+      {
+        parentObject = parentObject.parent;
+      }
+      if (parentObject == null)
+      {
+        if (application.isTraced(0)) application.trace("<Application findFirstParentContentSingleAndStartScrolling> there is no content above the object.", 0);
+        return;
+      }
+      const contentSingle:ContentSingle = ContentSingle(parentObject);
+      if (!contentSingle.enableScrollingFromOthers || !contentSingle.getBaseScroll().hasSomethingToScroll()
+        || contentSingle.getBaseScroll().getScrolled())
+      {
+        if (application.isTraced(0)) application.trace("<Application findFirstParentContentSingleAndStartScrolling> the closest content takes no drag: " + contentSingle, 0);
+        return;
+      }
+      scrollingBaseScroll = contentSingle.getBaseScroll();
+      scrollingBaseScroll.mouseDown(null);
+      if (application.isTraced(0)) application.trace("<Application findFirstParentContentSingleAndStartScrolling> mouseDown is performed on: " + contentSingle, 0);
     }
     /**
      * Finds the closest button above the given object and takes the mouse pointer off it.
@@ -729,8 +925,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function findFirstParentButtonAndPerformOnRollOut(starterObject:DisplayObject):void
     {
-      application.trace("<Application findFirstParentButtonAndPerformOnRollOut> called.", 1);
-      application.trace("<Application findFirstParentButtonAndPerformOnRollOut> starterObject: " + starterObject, 0);
+      if (application.isTraced(1)) application.trace("<Application findFirstParentButtonAndPerformOnRollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application findFirstParentButtonAndPerformOnRollOut> starterObject: " + starterObject, 0);
       if (starterObject != null)
       {
         var parentObject:DisplayObject = starterObject.parent;
@@ -739,13 +935,13 @@ package com.kisscodesystems.KissAs3Fw
           if (parentObject is ButtonText)
           {
             ButtonText(parentObject).onRollOut();
-            application.trace("<Application findFirstParentButtonAndPerformOnRollOut> onRollOut is performed on: " + ButtonText(parentObject), 0);
+            if (application.isTraced(0)) application.trace("<Application findFirstParentButtonAndPerformOnRollOut> onRollOut is performed on: " + ButtonText(parentObject), 0);
             break;
           }
           else if (parentObject is ButtonLink)
           {
             ButtonLink(parentObject).onRollOut();
-            application.trace("<Application findFirstParentButtonAndPerformOnRollOut> onRollOut is performed on: " + ButtonLink(parentObject), 0);
+            if (application.isTraced(0)) application.trace("<Application findFirstParentButtonAndPerformOnRollOut> onRollOut is performed on: " + ButtonLink(parentObject), 0);
             break;
           }
           parentObject = parentObject.parent;
@@ -759,10 +955,10 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function askForCameraPermission():void
     {
-      application.trace("<Application askForCameraPermission> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application askForCameraPermission> called.", 1);
       if (askedForCameraPermission)
       {
-        application.trace("<Application askForCameraPermission> the permission of the camera has been asked for already.", 0);
+        if (application.isTraced(0)) application.trace("<Application askForCameraPermission> the permission of the camera has been asked for already.", 0);
         return;
       }
       askedForCameraPermission = true;
@@ -774,14 +970,36 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function askForMicrophonePermission():void
     {
-      application.trace("<Application askForMicrophonePermission> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application askForMicrophonePermission> called.", 1);
       if (askedForMicrophonePermission)
       {
-        application.trace("<Application askForMicrophonePermission> the permission of the microphone has been asked for already.", 0);
+        if (application.isTraced(0)) application.trace("<Application askForMicrophonePermission> the permission of the microphone has been asked for already.", 0);
         return;
       }
       askedForMicrophonePermission = true;
       askPermissionOf(Microphone.permissionManager);
+    }
+    /**
+     * Asks the one using this application for the permission of reading the files of the
+     * device. The asking happens once only, see the askForCameraPermission above, and it
+     * does not happen at all where that permission stands already: a desktop machine never
+     * asks this question.
+     */
+    public function askForFilePermission():void
+    {
+      if (application.isTraced(1)) application.trace("<Application askForFilePermission> called.", 1);
+      if (askedForFilePermission)
+      {
+        if (application.isTraced(0)) application.trace("<Application askForFilePermission> the permission of the files has been asked for already.", 0);
+        return;
+      }
+      askedForFilePermission = true;
+      if (File.permissionStatus == PermissionStatus.GRANTED)
+      {
+        if (application.isTraced(0)) application.trace("<Application askForFilePermission> the permission of the files stands already.", 0);
+        return;
+      }
+      askPermissionOf(File.userDirectory);
     }
     /**
      * The width of this application is the one of the stage, so it cannot be set from
@@ -797,10 +1015,10 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function saveState():void
     {
-      application.trace("<Application saveState> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application saveState> called.", 1);
       if (stateManager == null)
       {
-        this.trace("<Application saveState> there is no state manager to save the state with!", 6);
+        if (isTraced(6)) this.trace("<Application saveState> there is no state manager to save the state with!", 6);
         return;
       }
       const state:Object = new Object();
@@ -812,10 +1030,12 @@ package com.kisscodesystems.KissAs3Fw
       {
         // a state that could not be collected in full is not written at all: a half one
         // would restore this application into a state it has never been in
-        this.trace("<Application saveState> the state could not be collected: " + e.getStackTrace(), 7);
+        if (isTraced(7)) this.trace("<Application saveState> the state could not be collected: " + e.getStackTrace(), 7);
         return;
       }
-      application.trace("<Application saveState> the state is saved: " + stateManager.writeState(state), 0);
+      // written outside of the message: a message is built only when it is traced at all
+      const written:Boolean = stateManager.writeState(state);
+      if (application.isTraced(0)) application.trace("<Application saveState> the state is saved: " + written, 0);
     }
     /**
      * Restores the state kept on the device: every value of it is handed over to the
@@ -826,16 +1046,16 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function restoreState():void
     {
-      application.trace("<Application restoreState> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application restoreState> called.", 1);
       if (stateManager == null)
       {
-        this.trace("<Application restoreState> there is no state manager to restore the state with!", 6);
+        if (isTraced(6)) this.trace("<Application restoreState> there is no state manager to restore the state with!", 6);
         return;
       }
       const state:Object = stateManager.readState();
       if (state == null)
       {
-        application.trace("<Application restoreState> there is no state to restore.", 0);
+        if (application.isTraced(0)) application.trace("<Application restoreState> there is no state to restore.", 0);
         return;
       }
       try
@@ -844,14 +1064,14 @@ package com.kisscodesystems.KissAs3Fw
       }
       catch (e:Error)
       {
-        this.trace("<Application restoreState> the state could not be applied: " + e.getStackTrace(), 7);
+        if (isTraced(7)) this.trace("<Application restoreState> the state could not be applied: " + e.getStackTrace(), 7);
       }
     }
     override public function setDw(newdw:int):void
     {
-      application.trace("<Application setDw> called.", 1);
-      application.trace("<Application setDw> newdw: " + newdw, 0);
-      application.trace("<Application setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<Application setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<Application setDw> do nothing.", 1);
     }
     /**
      * The height of this application is the one of the stage, so it cannot be set from
@@ -860,9 +1080,9 @@ package com.kisscodesystems.KissAs3Fw
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<Application setDh> called.", 1);
-      application.trace("<Application setDh> newdh: " + newdh, 0);
-      application.trace("<Application setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<Application setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<Application setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this application are the ones of the stage, so they cannot be set
@@ -872,17 +1092,17 @@ package com.kisscodesystems.KissAs3Fw
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<Application setDwh> called.", 1);
-      application.trace("<Application setDwh> newdw: " + newdw, 0);
-      application.trace("<Application setDwh> newdh: " + newdh, 0);
-      application.trace("<Application setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<Application setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<Application setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<Application setDwh> do nothing.", 1);
     }
     /**
      * The extenders of this class build every object of their own here.
      */
     protected function createObjects():void
     {
-      application.trace("<Application createObjects> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application createObjects> called.", 1);
     }
     /**
      * Puts the values of the state of this application into the given object: this one
@@ -894,8 +1114,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function collectState(state:Object):void
     {
-      application.trace("<Application collectState> called.", 1);
-      application.trace("<Application collectState> state: " + state, 0);
+      if (application.isTraced(1)) application.trace("<Application collectState> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application collectState> state: " + state, 0);
       if (labelManager != null)
       {
         state[STATE_LANG_CODE] = labelManager.getLang();
@@ -915,8 +1135,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function applyState(state:Object):void
     {
-      application.trace("<Application applyState> called.", 1);
-      application.trace("<Application applyState> state: " + state, 0);
+      if (application.isTraced(1)) application.trace("<Application applyState> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application applyState> state: " + state, 0);
       if (state[STATE_LANG_CODE] is String && labelManager != null && state[STATE_LANG_CODE] != labelManager.getLang())
       {
         if (middleground != null)
@@ -943,7 +1163,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function createLayers():void
     {
-      application.trace("<Application createLayers> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application createLayers> called.", 1);
       if (background == null)
       {
         background = new Background(this);
@@ -962,6 +1182,16 @@ package com.kisscodesystems.KissAs3Fw
       setSizeFromStageSize();
     }
     /**
+     * Builds the panel of the settings. The middleground calls it once, when the
+     * configuration of this application asks for that panel. The extenders of this class
+     * override it to build their own panel, one extending PanelSettings.
+     */
+    public function createPanelSettings():PanelSettings
+    {
+      if (application.isTraced(1)) application.trace("<Application createPanelSettings> called.", 1);
+      return new PanelSettings(this);
+    }
+    /**
      * The stage has been resized, so this application and every layer of it take the new
      * size of it. The extenders of this class follow that resizing here as well, they only
      * have to call this super.
@@ -978,8 +1208,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function stageResized(e:Event):void
     {
-      application.trace("<Application stageResized> called.", 1);
-      application.trace("<Application stageResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<Application stageResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application stageResized> e: " + e, 0);
       setSizeFromStageSize();
     }
     /**
@@ -996,10 +1226,10 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function setSizeFromStageSize():void
     {
-      application.trace("<Application setSizeFromStageSize> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application setSizeFromStageSize> called.", 1);
       if (stage == null)
       {
-        this.trace("<Application setSizeFromStageSize> stage is null!", 6);
+        if (isTraced(6)) this.trace("<Application setSizeFromStageSize> stage is null!", 6);
         return;
       }
       super.setDwh(Math.max(getComponentsConfig().getAppSizeMinWidth(), stage.stageWidth), Math.max(getComponentsConfig().getAppSizeMinHeight(), stage.stageHeight));
@@ -1023,13 +1253,13 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function createStartupRefreshTimer():void
     {
-      application.trace("<Application createStartupRefreshTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application createStartupRefreshTimer> called.", 1);
       const delay:int = getComponentsConfig() == null
         ? 0
         : getComponentsConfig().getStartupRefreshDelay();
       if (startupRefreshDone || delay <= 0)
       {
-        application.trace("<Application createStartupRefreshTimer> there is no drawing to wait for.", 1);
+        if (application.isTraced(1)) application.trace("<Application createStartupRefreshTimer> there is no drawing to wait for.", 1);
         return;
       }
       startupRefreshDone = true;
@@ -1037,20 +1267,20 @@ package com.kisscodesystems.KissAs3Fw
       startupRefreshTimer = new Timer(delay, 1);
       startupRefreshTimer.addEventListener(TimerEvent.TIMER, startupRefreshTimerHandler);
       startupRefreshTimer.start();
-      application.trace("<Application createStartupRefreshTimer> the drawing is waited for: " + delay, 0);
+      if (application.isTraced(0)) application.trace("<Application createStartupRefreshTimer> the drawing is waited for: " + delay, 0);
     }
     /**
      * Stops the timer of the drawing of everything over again and drops it.
      */
     private function dropStartupRefreshTimer():void
     {
-      application.trace("<Application dropStartupRefreshTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application dropStartupRefreshTimer> called.", 1);
       if (startupRefreshTimer != null)
       {
         startupRefreshTimer.removeEventListener(TimerEvent.TIMER, startupRefreshTimerHandler);
         startupRefreshTimer.stop();
         startupRefreshTimer = null;
-        application.trace("<Application dropStartupRefreshTimer> the timer of the drawing is dropped.", 0);
+        if (application.isTraced(0)) application.trace("<Application dropStartupRefreshTimer> the timer of the drawing is dropped.", 0);
       }
     }
     /**
@@ -1059,8 +1289,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function startupRefreshTimerHandler(e:TimerEvent):void
     {
-      application.trace("<Application startupRefreshTimerHandler> called.", 1);
-      application.trace("<Application startupRefreshTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<Application startupRefreshTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application startupRefreshTimerHandler> e: " + e, 0);
       dropStartupRefreshTimer();
       startupRefresh();
     }
@@ -1086,10 +1316,10 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function startupRefresh():void
     {
-      application.trace("<Application startupRefresh> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application startupRefresh> called.", 1);
       if (getDynamicsConfig() == null)
       {
-        this.trace("<Application startupRefresh> there is no displayed property to draw again!", 6);
+        if (isTraced(6)) this.trace("<Application startupRefresh> there is no displayed property to draw again!", 6);
         return;
       }
       // the font size of the stage is taken first: the objects of this application were
@@ -1097,7 +1327,7 @@ package com.kisscodesystems.KissAs3Fw
       // since then is drawn with right here instead of being dispatched twice
       setFontSizeFromStage();
       getDynamicsConfig().setAllFontSizes(getFontSizeInUse());
-      application.trace("<Application startupRefresh> everything is drawn again.", 0);
+      if (application.isTraced(0)) application.trace("<Application startupRefresh> everything is drawn again.", 0);
     }
     /**
      * Does the given work behind the alert telling that a long work is being done: that
@@ -1120,11 +1350,11 @@ package com.kisscodesystems.KissAs3Fw
      */
     public function runWithLoading(work:Function):void
     {
-      application.trace("<Application runWithLoading> called.", 1);
-      application.trace("<Application runWithLoading> work: " + work, 0);
+      if (application.isTraced(1)) application.trace("<Application runWithLoading> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application runWithLoading> work: " + work, 0);
       if (work == null)
       {
-        this.trace("<Application runWithLoading> there is no work to be done!", 6);
+        if (isTraced(6)) this.trace("<Application runWithLoading> there is no work to be done!", 6);
         return;
       }
       const delay:int = getComponentsConfig() == null
@@ -1132,7 +1362,7 @@ package com.kisscodesystems.KissAs3Fw
         : getComponentsConfig().getLoadingDelay();
       if (getForeground() == null || delay <= 0 || loadingWork != null)
       {
-        application.trace("<Application runWithLoading> this work cannot be covered, so it is done right away.", 0);
+        if (application.isTraced(0)) application.trace("<Application runWithLoading> this work cannot be covered, so it is done right away.", 0);
         work();
         return;
       }
@@ -1145,20 +1375,20 @@ package com.kisscodesystems.KissAs3Fw
       loadingTimer = new Timer(delay, 1);
       loadingTimer.addEventListener(TimerEvent.TIMER, loadingTimerHandler);
       loadingTimer.start();
-      application.trace("<Application runWithLoading> the alert of this work is displayed, the work begins in " + delay, 0);
+      if (application.isTraced(0)) application.trace("<Application runWithLoading> the alert of this work is displayed, the work begins in " + delay, 0);
     }
     /**
      * Stops the timer of the pause of a covered work and drops it.
      */
     private function dropLoadingTimer():void
     {
-      application.trace("<Application dropLoadingTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application dropLoadingTimer> called.", 1);
       if (loadingTimer != null)
       {
         loadingTimer.removeEventListener(TimerEvent.TIMER, loadingTimerHandler);
         loadingTimer.stop();
         loadingTimer = null;
-        application.trace("<Application dropLoadingTimer> the timer of the covered work is dropped.", 0);
+        if (application.isTraced(0)) application.trace("<Application dropLoadingTimer> the timer of the covered work is dropped.", 0);
       }
     }
     /**
@@ -1168,8 +1398,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function loadingTimerHandler(e:TimerEvent):void
     {
-      application.trace("<Application loadingTimerHandler> called.", 1);
-      application.trace("<Application loadingTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<Application loadingTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application loadingTimerHandler> e: " + e, 0);
       dropLoadingTimer();
       // the notes of the work are finished before the work itself begins: a work that
       // throws must not leave this application believing that it is still going on, and
@@ -1203,12 +1433,15 @@ package com.kisscodesystems.KissAs3Fw
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<Application addedToStage> called.", 1);
-      application.trace("<Application addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<Application addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application addedToStage> e: " + e, 0);
       super.addedToStage(e);
       stage.align = StageAlign.TOP_LEFT;
       stage.scaleMode = StageScaleMode.NO_SCALE;
       stage.addEventListener(Event.RESIZE, stageResized, false, 0, true);
+      // a toast displayed before this application has reached the stage stands on it, so
+      // the layer of the toasts is moved onto the stage now
+      toastLayerUp();
       setSizeFromStageSize();
       createStartupRefreshTimer();
       if (getPropertiesConfig().getStateKeepingEnabled())
@@ -1227,12 +1460,14 @@ package com.kisscodesystems.KissAs3Fw
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<Application removedFromStage> called.", 1);
-      application.trace("<Application removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<Application removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application removedFromStage> e: " + e, 0);
       if (stage != null)
       {
         stage.removeEventListener(Event.RESIZE, stageResized);
       }
+      // the toasts leave the stage together with this application
+      toastLayerOffStage(true);
       NativeApplication.nativeApplication.removeEventListener(Event.DEACTIVATE, nativeApplicationDeactivated);
       NativeApplication.nativeApplication.removeEventListener(Event.EXITING, nativeApplicationDeactivated);
       removeEventListener(Event.ENTER_FRAME, enterFrameRestoreState);
@@ -1243,7 +1478,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeApp():void
     {
-      application.trace("<Application initializeApp> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeApp> called.", 1);
       getBaseEventDispatcher().setParentObject(this);
     }
     /**
@@ -1251,7 +1486,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeUtils():void
     {
-      application.trace("<Application initializeUtils> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeUtils> called.", 1);
       utils = new Utils(this);
     }
     /**
@@ -1259,7 +1494,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializePropertiesConfig():void
     {
-      application.trace("<Application initializePropertiesConfig> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializePropertiesConfig> called.", 1);
       propertiesConfig = new PropertiesConfig(this);
     }
     /**
@@ -1267,7 +1502,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeComponentsConfig():void
     {
-      application.trace("<Application initializeComponentsConfig> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeComponentsConfig> called.", 1);
       componentsConfig = new ComponentsConfig(this);
     }
     /**
@@ -1275,7 +1510,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeDynamicsConfig():void
     {
-      application.trace("<Application initializeDynamicsConfig> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeDynamicsConfig> called.", 1);
       dynamicsConfig = new DynamicsConfig(this);
     }
     /**
@@ -1283,7 +1518,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeBackgroundManager():void
     {
-      application.trace("<Application initializeBackgroundManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeBackgroundManager> called.", 1);
       backgroundManager = new BackgroundManager(this);
     }
     /**
@@ -1291,7 +1526,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeCacheManager():void
     {
-      application.trace("<Application initializeCacheManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeCacheManager> called.", 1);
       cacheManager = new CacheManager(this);
     }
     /**
@@ -1299,7 +1534,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeContextMenuManager():void
     {
-      application.trace("<Application initializeContextMenuManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeContextMenuManager> called.", 1);
       contextMenuManager = new ContextMenuManager(this);
     }
     /**
@@ -1308,7 +1543,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeDeviceIdManager():void
     {
-      application.trace("<Application initializeDeviceIdManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeDeviceIdManager> called.", 1);
       deviceIdManager = new DeviceIdManager(this);
     }
     /**
@@ -1317,7 +1552,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeStateManager():void
     {
-      application.trace("<Application initializeStateManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeStateManager> called.", 1);
       stateManager = new StateManager(this);
     }
     /**
@@ -1325,7 +1560,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeFontManager():void
     {
-      application.trace("<Application initializeFontManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeFontManager> called.", 1);
       fontManager = new FontManager(this);
     }
     /**
@@ -1333,7 +1568,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeEmojiManager():void
     {
-      application.trace("<Application initializeEmojiManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeEmojiManager> called.", 1);
       emojiManager = new EmojiManager(this);
     }
     /**
@@ -1341,7 +1576,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeIconManager():void
     {
-      application.trace("<Application initializeIconManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeIconManager> called.", 1);
       iconManager = new IconManager(this);
     }
     /**
@@ -1349,7 +1584,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeSoundManager():void
     {
-      application.trace("<Application initializeSoundManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeSoundManager> called.", 1);
       soundManager = new SoundManager(this);
     }
     /**
@@ -1357,15 +1592,24 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeLabelManager():void
     {
-      application.trace("<Application initializeLabelManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeLabelManager> called.", 1);
       labelManager = new LabelManager(this);
+    }
+    /**
+     * Builds the manager of the toast messages. It displays labels, so it stands after the
+     * manager of those.
+     */
+    protected function initializeToastManager():void
+    {
+      if (application.isTraced(1)) application.trace("<Application initializeToastManager> called.", 1);
+      toastManager = new ToastManager(this);
     }
     /**
      * Builds the manager of the widgets.
      */
     protected function initializeWidgetManager():void
     {
-      application.trace("<Application initializeWidgetManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeWidgetManager> called.", 1);
       widgetManager = new WidgetManager(this);
     }
     /**
@@ -1375,7 +1619,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeServerManager():void
     {
-      application.trace("<Application initializeServerManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeServerManager> called.", 1);
       serverManager = new ServerManager(this);
     }
     /**
@@ -1383,7 +1627,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeUrlRequestManager():void
     {
-      application.trace("<Application initializeUrlRequestManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeUrlRequestManager> called.", 1);
       urlRequestManager = new UrlRequestManager(this);
     }
     /**
@@ -1391,7 +1635,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeNetConnectionManager():void
     {
-      application.trace("<Application initializeNetConnectionManager> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeNetConnectionManager> called.", 1);
       netConnectionManager = new NetConnectionManager(this);
     }
     /**
@@ -1399,7 +1643,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     protected function initializeUser():void
     {
-      application.trace("<Application initializeUser> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initializeUser> called.", 1);
       user = new User(this);
     }
     /**
@@ -1408,7 +1652,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function initialize():void
     {
-      application.trace("<Application initialize> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application initialize> called.", 1);
       initializeApp();
       initializeUtils();
       initializePropertiesConfig();
@@ -1424,6 +1668,7 @@ package com.kisscodesystems.KissAs3Fw
       initializeIconManager();
       initializeSoundManager();
       initializeLabelManager();
+      initializeToastManager();
       initializeWidgetManager();
       initializeServerManager();
       initializeUrlRequestManager();
@@ -1443,8 +1688,8 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function nativeApplicationDeactivated(e:Event):void
     {
-      application.trace("<Application nativeApplicationDeactivated> called.", 1);
-      application.trace("<Application nativeApplicationDeactivated> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<Application nativeApplicationDeactivated> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application nativeApplicationDeactivated> e: " + e, 0);
       saveState();
     }
     /**
@@ -1454,7 +1699,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function enterFrameRestoreState(e:Event):void
     {
-      application.trace("<Application enterFrameRestoreState> called.", 0);
+      if (application.isTraced(0)) application.trace("<Application enterFrameRestoreState> called.", 0);
       removeEventListener(Event.ENTER_FRAME, enterFrameRestoreState);
       stateRestored = true;
       restoreState();
@@ -1467,15 +1712,16 @@ package com.kisscodesystems.KissAs3Fw
      * an error, and the answer of the refused one never arrives at all. So the camera and
      * the microphone of a camera object - both asked for while that object is landing on
      * the stage - are asked for one after the other here instead.
-     * @param permissionManager the manager of the permission to be asked for
+     * @param permissionManager the object asking for the permission: the PermissionManager
+     *                          of a device, or a File for the permission of the files
      */
-    private function askPermissionOf(permissionManager:PermissionManager):void
+    private function askPermissionOf(permissionManager:EventDispatcher):void
     {
-      application.trace("<Application askPermissionOf> called.", 1);
-      application.trace("<Application askPermissionOf> permissionManager: " + permissionManager, 0);
+      if (application.isTraced(1)) application.trace("<Application askPermissionOf> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application askPermissionOf> permissionManager: " + permissionManager, 0);
       if (permissionManager == null)
       {
-        application.trace("<Application askPermissionOf> there is no permission manager to ask!", 6);
+        if (application.isTraced(6)) application.trace("<Application askPermissionOf> there is no permission manager to ask!", 6);
         return;
       }
       permissionManagersToAsk.push(permissionManager);
@@ -1488,26 +1734,27 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function askNextPermission():void
     {
-      application.trace("<Application askNextPermission> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application askNextPermission> called.", 1);
       if (permissionManagerAsked != null)
       {
-        application.trace("<Application askNextPermission> there is a permission being asked for already.", 0);
+        if (application.isTraced(0)) application.trace("<Application askNextPermission> there is a permission being asked for already.", 0);
         return;
       }
       if (permissionManagersToAsk.length < 1)
       {
-        application.trace("<Application askNextPermission> there is no permission left to ask for.", 0);
+        if (application.isTraced(0)) application.trace("<Application askNextPermission> there is no permission left to ask for.", 0);
         return;
       }
-      permissionManagerAsked = permissionManagersToAsk.shift() as PermissionManager;
+      permissionManagerAsked = permissionManagersToAsk.shift() as EventDispatcher;
       permissionManagerAsked.addEventListener(PermissionEvent.PERMISSION_STATUS, permissionStatusArrived);
       try
       {
-        permissionManagerAsked.requestPermission();
+        // both a PermissionManager and a File have this method, they share no type of it
+        Object(permissionManagerAsked).requestPermission();
       }
       catch (e:Error)
       {
-        application.trace("<Application askNextPermission> the permission could not be asked for: " + e, 7);
+        if (application.isTraced(7)) application.trace("<Application askNextPermission> the permission could not be asked for: " + e, 7);
         dropPermissionAsked();
         askNextPermission();
       }
@@ -1521,9 +1768,9 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function permissionStatusArrived(e:PermissionEvent):void
     {
-      application.trace("<Application permissionStatusArrived> called.", 1);
-      application.trace("<Application permissionStatusArrived> e: " + e, 0);
-      application.trace("<Application permissionStatusArrived> status: " + e.status, 0);
+      if (application.isTraced(1)) application.trace("<Application permissionStatusArrived> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application permissionStatusArrived> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<Application permissionStatusArrived> status: " + e.status, 0);
       dropPermissionAsked();
       askNextPermission();
     }
@@ -1533,7 +1780,7 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function dropPermissionAsked():void
     {
-      application.trace("<Application dropPermissionAsked> called.", 1);
+      if (application.isTraced(1)) application.trace("<Application dropPermissionAsked> called.", 1);
       if (permissionManagerAsked != null)
       {
         permissionManagerAsked.removeEventListener(PermissionEvent.PERMISSION_STATUS, permissionStatusArrived);
@@ -1547,9 +1794,9 @@ package com.kisscodesystems.KissAs3Fw
      */
     private function componentOfColor(rgb:String, index:int):int
     {
-      application.trace("<Application componentOfColor> called.", 1);
-      application.trace("<Application componentOfColor> rgb: " + rgb, 0);
-      application.trace("<Application componentOfColor> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<Application componentOfColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application componentOfColor> rgb: " + rgb, 0);
+      if (application.isTraced(0)) application.trace("<Application componentOfColor> index: " + index, 0);
       return Number(getComponentsConfig().getColorHexToNumberString() + rgb.substr(index, 2));
     }
     // NOTE: none of the methods of the tracing below calls the trace of this class, and
@@ -1672,6 +1919,10 @@ package com.kisscodesystems.KissAs3Fw
       {
         widgetManager.destroy();
       }
+      if (toastManager != null)
+      {
+        toastManager.destroy();
+      }
       if (labelManager != null)
       {
         labelManager.destroy();
@@ -1734,20 +1985,23 @@ package com.kisscodesystems.KissAs3Fw
      */
     override public function destroy():void
     {
-      application.trace("<Application destroy> called.", 1);
-      application.trace("<Application destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
+      if (application.isTraced(1)) application.trace("<Application destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<Application destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
       removeEventListener(Event.ENTER_FRAME, enterFrameDisplayTraces);
       removeEventListener(Event.ENTER_FRAME, enterFrameRestoreState);
       if (stage != null)
       {
         stage.removeEventListener(Event.RESIZE, stageResized);
       }
+      // the layer of the toasts stands on the stage, so the super destroy below would not
+      // take it off: it is taken off here, and the ToastManager destroys the toasts on it
+      toastLayerOffStage(false);
       NativeApplication.nativeApplication.removeEventListener(Event.DEACTIVATE, nativeApplicationDeactivated);
       NativeApplication.nativeApplication.removeEventListener(Event.EXITING, nativeApplicationDeactivated);
       dropPermissionAsked();
       dropStartupRefreshTimer();
       dropLoadingTimer();
-      application.trace("<Application destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<Application destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       if (tracesToDisplay != null)
       {
         tracesToDisplay.splice(0, tracesToDisplay.length);
@@ -1763,10 +2017,10 @@ package com.kisscodesystems.KissAs3Fw
           removeChild(tracer);
         }
       }
-      application.trace("<Application destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<Application destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<Application destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<Application destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       // The helper objects are freed up after the super destroy, because that one tears the
       // display list down and a child being destroyed still reads the values of the configs
@@ -1801,6 +2055,7 @@ package com.kisscodesystems.KissAs3Fw
       iconManager = null;
       soundManager = null;
       labelManager = null;
+      toastManager = null;
       widgetManager = null;
       serverManager = null;
       urlRequestManager = null;
@@ -1815,6 +2070,8 @@ package com.kisscodesystems.KissAs3Fw
       permissionManagersToAsk = null;
       permissionManagerAsked = null;
       scrollingBaseScroll = null;
+      scrollingPressEvent = null;
+      toastLayer = null;
     }
   }
 }

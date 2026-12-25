@@ -20,6 +20,11 @@
  * - it extends the BaseReact, so emojis can be stuck onto it as soon as the react
  *   feature of it is switched on: the dimensions set here are the dimensions of the
  *   text itself, the react row is placed under it by that base class
+ * - the padding of the application stands around its text and its icon by default, so a
+ *   label standing alone is as big as a button of the same text, and it follows every
+ *   change of that padding. A label being the part of another object (the label of a
+ *   button, of a picker and so on) has its padding switched off: the object holding it
+ *   leaves the padding around it by itself
  */
 package com.kisscodesystems.KissAs3Fw.ui
 {
@@ -39,6 +44,7 @@ package com.kisscodesystems.KissAs3Fw.ui
     private var iconType:String = "";
     private var emojiType:String = "";
     private var margin:int = 0;
+    private var paddingEnabled:Boolean = true;
     /**
      * Constructs the TextLabel object: creates the text field of it and starts to
      * follow the appearance of the application.
@@ -47,8 +53,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function TextLabel(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " TextLabel> called.", 1);
-      application.trace("<" + this + " TextLabel> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel> applicationRef: " + applicationRef, 0);
       baseTextField = new BaseTextField(application);
       addChild(baseTextField);
       baseTextField.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), baseTextFieldResized);
@@ -57,7 +63,33 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseTextField.setType(EnumTextTypes.TEXT_TYPE_BRIGHT());
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_FONT_SIZE_CHANGED(), fontSizeChanged);
-      application.trace("<" + this + " TextLabel> constructed.", 1);
+      application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel> constructed.", 1);
+    }
+    /**
+     * Tells whether the padding of the application stands around the text and the icon of
+     * this label.
+     */
+    public function getPaddingEnabled():Boolean
+    {
+      return paddingEnabled;
+    }
+    /**
+     * Switches the padding standing around the text and the icon of this label on and off.
+     * It is on by default, so a label standing alone is as big as a button of the same text.
+     * An object holding a label as a part of itself switches it off, because that object
+     * leaves the padding around the label by itself.
+     * @param b true when the padding has to stand around this label
+     */
+    public function setPaddingEnabled(b:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setPaddingEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setPaddingEnabled> b: " + b, 0);
+      if (paddingEnabled != b)
+      {
+        paddingEnabled = b;
+        repos();
+      }
     }
     /**
      * Returns the icon object standing in front of the text, null when there is none.
@@ -86,7 +118,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function destIcon():void
     {
-      application.trace("<" + this + " TextLabel destIcon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel destIcon> called.", 1);
       if (icon != null)
       {
         icon.destroy();
@@ -108,11 +140,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIcon(it:String):void
     {
-      application.trace("<" + this + " TextLabel setIcon> called.", 1);
-      application.trace("<" + this + " TextLabel setIcon> it: " + it, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setIcon> it: " + it, 0);
       if (it == "")
       {
-        application.trace("<" + this + " TextLabel setIcon> it is empty!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " TextLabel setIcon> it is empty!", 6);
         return;
       }
       iconType = "" + it;
@@ -128,11 +160,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setEmoji(et:String):void
     {
-      application.trace("<" + this + " TextLabel setEmoji> called.", 1);
-      application.trace("<" + this + " TextLabel setEmoji> et: " + et, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setEmoji> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setEmoji> et: " + et, 0);
       if (et == "")
       {
-        application.trace("<" + this + " TextLabel setEmoji> et is empty!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " TextLabel setEmoji> et is empty!", 6);
         return;
       }
       emojiType = "" + et;
@@ -163,8 +195,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLabel(t:String):void
     {
-      application.trace("<" + this + " TextLabel setLabel> called.", 1);
-      application.trace("<" + this + " TextLabel setLabel> t: " + t, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setLabel> t: " + t, 0);
       baseTextField.setLabel(t);
     }
     /**
@@ -181,26 +213,32 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setType(tt:String):void
     {
-      application.trace("<" + this + " TextLabel setType> called.", 1);
-      application.trace("<" + this + " TextLabel setType> tt: " + tt, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setType> tt: " + tt, 0);
       baseTextField.setType(tt);
       redrawIconOrEmoji();
     }
     /**
      * Sets the width the text of this label has to be kept inside. A zero width lets
      * that text take the room it needs.
-     * @param newWidth the maximum width of this label
+     * @param newWidth the maximum width of this label, its padding included
      * @param allowMultiline true when the text can be broken into several lines
      */
     public function setMaxWidth(newWidth:int, allowMultiline:Boolean):void
     {
-      application.trace("<" + this + " TextLabel setMaxWidth> called.", 1);
-      application.trace("<" + this + " TextLabel setMaxWidth> newWidth: " + newWidth, 0);
-      application.trace("<" + this + " TextLabel setMaxWidth> allowMultiline: " + allowMultiline, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setMaxWidth> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setMaxWidth> newWidth: " + newWidth, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setMaxWidth> allowMultiline: " + allowMultiline, 0);
       if (newWidth >= 0 && newWidth != maxWidth)
       {
-        application.trace("<" + this + " TextLabel setMaxWidth> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " TextLabel setMaxWidth> conditions OK.", 1);
         maxWidth = newWidth;
+        // the text field stands after the whole leading slot (see repos): the icon or the
+        // emoji with its margin on both sides, as wide as the height of the text, so that
+        // whole slot is taken off the maximum width, not the icon alone, and so is the
+        // padding standing on both sides of this label
+        const slot:int = (icon == null ? 0 : application.getDynamicsConfig().getTextFieldHeight(baseTextField.getType()))
+          + 2 * getPadding();
         if (maxWidth > 0)
         {
           if (allowMultiline)
@@ -208,7 +246,7 @@ package com.kisscodesystems.KissAs3Fw.ui
             baseTextField.autoSize = TextFieldAutoSize.LEFT;
             baseTextField.wordWrap = true;
             baseTextField.multiline = true;
-            baseTextField.width = maxWidth - (icon == null ? 0 : icon.getDw());
+            baseTextField.width = Math.max(1, maxWidth - slot);
           }
           else
           {
@@ -216,7 +254,7 @@ package com.kisscodesystems.KissAs3Fw.ui
             baseTextField.autoSize = TextFieldAutoSize.NONE;
             baseTextField.wordWrap = false;
             baseTextField.multiline = false;
-            baseTextField.width = maxWidth - (icon == null ? 0 : icon.getDw());
+            baseTextField.width = Math.max(1, maxWidth - slot);
             baseTextField.height = tfh;
           }
         }
@@ -227,7 +265,6 @@ package com.kisscodesystems.KissAs3Fw.ui
           baseTextField.multiline = false;
         }
         baseTextField.setDwh(baseTextField.width, baseTextField.height);
-        super.setDwh(baseTextField.getCx() + baseTextField.width, baseTextField.height);
         repos();
       }
     }
@@ -238,9 +275,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " TextLabel setDw> called.", 1);
-      application.trace("<" + this + " TextLabel setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " TextLabel setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setDw> do nothing.", 1);
     }
     /**
      * The height of this label comes from the text of it, so this does nothing.
@@ -248,9 +285,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " TextLabel setDh> called.", 1);
-      application.trace("<" + this + " TextLabel setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " TextLabel setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this label come from the text of it, so this does nothing.
@@ -259,10 +296,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " TextLabel setDwh> called.", 1);
-      application.trace("<" + this + " TextLabel setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " TextLabel setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " TextLabel setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel setDwh> do nothing.", 1);
     }
     /**
      * Renders this label in its initialized state as soon as it gets onto the stage.
@@ -270,10 +307,18 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " TextLabel addedToStage> called.", 1);
-      application.trace("<" + this + " TextLabel addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel addedToStage> e: " + e, 0);
       super.addedToStage(e);
       repos();
+    }
+    /**
+     * Returns the padding standing around the text and the icon of this label, zero when it
+     * is switched off.
+     */
+    private function getPadding():int
+    {
+      return paddingEnabled ? application.getDynamicsConfig().getAppPadding() : 0;
     }
     /**
      * Returns the margin standing around the leading icon or emoji of this label.
@@ -296,17 +341,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createIcon():void
     {
-      application.trace("<" + this + " TextLabel createIcon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel createIcon> called.", 1);
       margin = getIconMargin();
       if (icon == null)
       {
-        application.trace("<" + this + " TextLabel createIcon> creating new Icon.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " TextLabel createIcon> creating new Icon.", 0);
         icon = new Icon(application);
         addChild(icon);
       }
       else
       {
-        application.trace("<" + this + " TextLabel createIcon> existing Icon.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " TextLabel createIcon> existing Icon.", 0);
       }
     }
     /**
@@ -316,7 +361,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawIconOrEmoji():void
     {
-      application.trace("<" + this + " TextLabel redrawIconOrEmoji> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel redrawIconOrEmoji> called.", 1);
       if (emojiType != null && emojiType != "")
       {
         setEmoji(emojiType);
@@ -336,71 +381,80 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawIconOrEmojiIfSizeChanged():void
     {
-      application.trace("<" + this + " TextLabel redrawIconOrEmojiIfSizeChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel redrawIconOrEmojiIfSizeChanged> called.", 1);
       if (icon != null && icon.getIconSize() != getIconSizeToDraw())
       {
-        application.trace("<" + this + " TextLabel redrawIconOrEmojiIfSizeChanged> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " TextLabel redrawIconOrEmojiIfSizeChanged> conditions OK.", 1);
         redrawIconOrEmoji();
       }
     }
     /**
-     * Positions the leading slot and the text of this label next to each other and
-     * takes the dimensions of this label afterwards.
+     * Positions the leading slot and the text of this label next to each other, one
+     * padding away from the edges of this label, and takes the dimensions of this label
+     * afterwards.
      */
     private function repos():void
     {
-      application.trace("<" + this + " TextLabel repos> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel repos> called.", 1);
+      const p:int = getPadding();
       if (icon != null)
       {
-        icon.setCx(Math.round(margin));
-        icon.setCy(Math.round(margin));
+        icon.setCx(p + Math.round(margin));
+        icon.setCy(p + Math.round(margin));
         const tfh:int = application.getDynamicsConfig().getTextFieldHeight(baseTextField.getType());
-        baseTextField.setCx(tfh);
+        baseTextField.setCx(p + tfh);
       }
       else
       {
-        baseTextField.setCx(0);
+        baseTextField.setCx(p);
       }
-      baseTextField.setCy(application.getDynamicsConfig().getTextFieldHeightCorrection(baseTextField.getType()));
+      baseTextField.setCy(p + application.getDynamicsConfig().getTextFieldHeightCorrection(baseTextField.getType()));
       updateDwh();
     }
     /**
-     * Takes the dimensions of this label from the leading slot, from the text and from
-     * the maximum width of it.
+     * Takes the dimensions of this label from the leading slot, from the text, from the
+     * padding standing around them and from the maximum width of it. An empty label
+     * without an icon takes no height at all, even with its padding switched on.
      */
     private function updateDwh():void
     {
-      application.trace("<" + this + " TextLabel updateDwh> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel updateDwh> called.", 1);
       const tfh:int = application.getDynamicsConfig().getTextFieldHeight(baseTextField.getType());
+      const p:int = getPadding();
       if (maxWidth == 0)
       {
         if (baseTextField.getLabel() == "")
         {
           if (icon == null)
           {
-            super.setDwh(tfh, 0);
+            super.setDwh(tfh + 2 * p, 0);
           }
           else
           {
-            super.setDwh(tfh, tfh);
+            super.setDwh(tfh + 2 * p, tfh + 2 * p);
           }
         }
         else
         {
-          super.setDwh(baseTextField.getCx() + baseTextField.getDw(), Math.max(baseTextField.getDh(), tfh));
+          super.setDwh(baseTextField.getCx() + baseTextField.getDw() + p, Math.max(baseTextField.getDh(), tfh) + 2 * p);
         }
       }
       else
       {
-        if (icon == null)
+        // the text field takes the rest of the maximum width after the leading slot, its
+        // real width as well and not only the width stored: an icon or an emoji set or
+        // dropped after the maximum width, or a slot of another size (another text type,
+        // another font size), would leave the text running past the maximum width or
+        // falling short of it otherwise. A multiline text field takes its new height from
+        // that width, and a change of it brings this method back here (see
+        // baseTextFieldResized), which finds the same width then.
+        const textDw:int = Math.max(1, maxWidth - baseTextField.getCx() - p);
+        if (int(baseTextField.width) != textDw)
         {
-          baseTextField.setDw(maxWidth);
+          baseTextField.width = textDw;
         }
-        else
-        {
-          baseTextField.setDw(maxWidth - baseTextField.getCx());
-        }
-        super.setDwh(maxWidth, Math.max(baseTextField.getDh(), tfh));
+        baseTextField.setDwh(textDw, baseTextField.height);
+        super.setDwh(maxWidth, Math.max(baseTextField.getDh(), tfh) + 2 * p);
       }
     }
     /**
@@ -410,8 +464,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function baseTextFieldResized(e:Event):void
     {
-      application.trace("<" + this + " TextLabel baseTextFieldResized> called.", 1);
-      application.trace("<" + this + " TextLabel baseTextFieldResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel baseTextFieldResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel baseTextFieldResized> e: " + e, 0);
       redrawIconOrEmojiIfSizeChanged();
       repos();
     }
@@ -422,8 +476,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function lineThicknessChanged(e:Event):void
     {
-      application.trace("<" + this + " TextLabel lineThicknessChanged> called.", 1);
-      application.trace("<" + this + " TextLabel lineThicknessChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel lineThicknessChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel lineThicknessChanged> e: " + e, 0);
       redrawIconOrEmoji();
       repos();
     }
@@ -434,22 +488,37 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function fontSizeChanged(e:Event):void
     {
-      application.trace("<" + this + " TextLabel fontSizeChanged> called.", 1);
-      application.trace("<" + this + " TextLabel fontSizeChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel fontSizeChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel fontSizeChanged> e: " + e, 0);
       redrawIconOrEmoji();
       repos();
+    }
+    /**
+     * Positions everything again after the padding of the application has been changed:
+     * it stands around the text and the icon of this label, when it is switched on.
+     * @param e the padding changed event of the application
+     */
+    private function paddingChanged(e:Event):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel paddingChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel paddingChanged> e: " + e, 0);
+      if (paddingEnabled)
+      {
+        repos();
+      }
     }
     /**
      * Frees all listeners and references held by this label.
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " TextLabel destroy> called.", 1);
-      application.trace("<" + this + " TextLabel destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextLabel destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_SIZE_CHANGED(), fontSizeChanged);
-      application.trace("<" + this + " TextLabel destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
-      application.trace("<" + this + " TextLabel destroy> calling the super destroy and clearing everything.", 0);
+      application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextLabel destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       maxWidth = 0;
       icon = null;
@@ -457,6 +526,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       emojiType = null;
       baseTextField = null;
       margin = 0;
+      paddingEnabled = false;
     }
   }
 }

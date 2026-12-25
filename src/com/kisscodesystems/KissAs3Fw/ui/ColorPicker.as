@@ -43,8 +43,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function ColorPicker(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " ColorPicker> called.", 1);
-      application.trace("<" + this + " ColorPicker> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       eventColorStealFromStageStart = new Event(EnumEvents.EVENT_COLOR_STEAL_FROM_STAGE_START());
       eventColorStealFromStageStop = new Event(EnumEvents.EVENT_COLOR_STEAL_FROM_STAGE_STOP());
@@ -67,7 +67,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseSprite.addEventListener(MouseEvent.CLICK, baseSpriteClick);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), resize);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), resize);
-      application.trace("<" + this + " ColorPicker> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker> constructed.", 1);
     }
     /**
      * Returns the text type the size of this picker comes from.
@@ -93,9 +93,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setRGBColor(newRgbColor:String, fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " ColorPicker setRGBColor> called.", 1);
-      application.trace("<" + this + " ColorPicker setRGBColor> newRgbColor: " + newRgbColor, 0);
-      application.trace("<" + this + " ColorPicker setRGBColor> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setRGBColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker setRGBColor> newRgbColor: " + newRgbColor, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker setRGBColor> fireChangedEvent: " + fireChangedEvent, 0);
       color.setRGBColor(newRgbColor, fireChangedEvent);
       if (!fireChangedEvent)
       {
@@ -110,8 +110,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " ColorPicker setEnabled> called.", 1);
-      application.trace("<" + this + " ColorPicker setEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker setEnabled> b: " + b, 0);
       super.setEnabled(b);
       color.setEnabled(getEnabled());
     }
@@ -120,7 +120,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function open():void
     {
-      application.trace("<" + this + " ColorPicker open> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker open> called.", 1);
       super.setDwh(contentSprite.getDw(), contentSprite.getDh());
       super.open();
     }
@@ -129,7 +129,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function close():void
     {
-      application.trace("<" + this + " ColorPicker close> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker close> called.", 1);
       super.close();
       resizeToClosed();
     }
@@ -140,9 +140,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " ColorPicker setDw> called.", 1);
-      application.trace("<" + this + " ColorPicker setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " ColorPicker setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this picker come from its own button or from its open panel, so this
@@ -151,9 +151,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " ColorPicker setDh> called.", 1);
-      application.trace("<" + this + " ColorPicker setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ColorPicker setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this picker come from its own button or from its open panel, so this
@@ -163,10 +163,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ColorPicker setDwh> called.", 1);
-      application.trace("<" + this + " ColorPicker setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " ColorPicker setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ColorPicker setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setDwh> do nothing.", 1);
     }
     /**
      * Decides whether this picker has to be closed by a press on the stage: it must stay open
@@ -175,8 +175,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function hasToCloseByMouse(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPicker hasToCloseByMouse> called.", 1);
-      application.trace("<" + this + " ColorPicker hasToCloseByMouse> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker hasToCloseByMouse> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker hasToCloseByMouse> e: " + e, 0);
       if (!colorStealInProgress)
       {
         super.hasToCloseByMouse(e);
@@ -188,8 +188,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function colorStealStart(e:Event):void
     {
-      application.trace("<" + this + " ColorPicker colorStealStart> called.", 1);
-      application.trace("<" + this + " ColorPicker colorStealStart> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker colorStealStart> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker colorStealStart> e: " + e, 0);
       colorStealInProgress = true;
       if (getBaseEventDispatcher() != null)
       {
@@ -202,8 +202,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function colorStealStop(e:Event):void
     {
-      application.trace("<" + this + " ColorPicker colorStealStop> called.", 1);
-      application.trace("<" + this + " ColorPicker colorStealStop> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker colorStealStop> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker colorStealStop> e: " + e, 0);
       colorStealInProgress = false;
       if (getBaseEventDispatcher() != null)
       {
@@ -216,8 +216,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function colorChanged(e:Event):void
     {
-      application.trace("<" + this + " ColorPicker colorChanged> called.", 1);
-      application.trace("<" + this + " ColorPicker colorChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker colorChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker colorChanged> e: " + e, 0);
       close();
       dispatchEventChanged();
       baseSpriteColorPos();
@@ -229,8 +229,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function colorResized(e:Event):void
     {
-      application.trace("<" + this + " ColorPicker colorResized> called.", 1);
-      application.trace("<" + this + " ColorPicker colorResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker colorResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker colorResized> e: " + e, 0);
       contentSprite.setDwh(color.getDw(), color.getDh());
       if (isOpened())
       {
@@ -245,8 +245,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resize(e:Event = null):void
     {
-      application.trace("<" + this + " ColorPicker resize> called.", 1);
-      application.trace("<" + this + " ColorPicker resize> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker resize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker resize> e: " + e, 0);
       if (application != null && !isOpened())
       {
         resizeToClosed();
@@ -258,7 +258,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeToClosed():void
     {
-      application.trace("<" + this + " ColorPicker resizeToClosed> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker resizeToClosed> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       const textFieldHeight:int = application.getDynamicsConfig().getTextFieldHeight(textType);
       super.setDwh(2 * textFieldHeight + 2 * padding, textFieldHeight + 2 * padding);
@@ -268,7 +268,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function baseSpriteColorPos():void
     {
-      application.trace("<" + this + " ColorPicker baseSpriteColorPos> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker baseSpriteColorPos> called.", 1);
       baseSprite.setDwh(getDh() / 2, getDh() / 2);
       baseSprite.setCxy(getDh() / 4, getDh() / 4);
       baseSprite.graphics.clear();
@@ -283,8 +283,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function baseSpriteRollOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPicker baseSpriteRollOut> called.", 1);
-      application.trace("<" + this + " ColorPicker baseSpriteRollOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker baseSpriteRollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker baseSpriteRollOut> e: " + e, 0);
       setBaseSpriteBlurred(false);
     }
     /**
@@ -293,8 +293,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function baseSpriteMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPicker baseSpriteMouseDown> called.", 1);
-      application.trace("<" + this + " ColorPicker baseSpriteMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker baseSpriteMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker baseSpriteMouseDown> e: " + e, 0);
       if (getEnabled())
       {
         setBaseSpriteBlurred(true);
@@ -306,8 +306,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function baseSpriteClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPicker baseSpriteClick> called.", 1);
-      application.trace("<" + this + " ColorPicker baseSpriteClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker baseSpriteClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker baseSpriteClick> e: " + e, 0);
       setBaseSpriteBlurred(false);
       if (getEnabled())
       {
@@ -320,8 +320,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setBaseSpriteBlurred(blurred:Boolean):void
     {
-      application.trace("<" + this + " ColorPicker setBaseSpriteBlurred> called.", 1);
-      application.trace("<" + this + " ColorPicker setBaseSpriteBlurred> blurred: " + blurred, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker setBaseSpriteBlurred> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker setBaseSpriteBlurred> blurred: " + blurred, 0);
       baseSprite.filters = blurred ? [application.getComponentsConfig().getBlurFilterColorPickerColor()] : null;
     }
     /**
@@ -329,7 +329,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " ColorPicker dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker dispatchEventChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventChanged);
@@ -340,21 +340,21 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " ColorPicker destroy> called.", 1);
-      application.trace("<" + this + " ColorPicker destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPicker destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       baseSprite.removeEventListener(MouseEvent.ROLL_OUT, baseSpriteRollOut);
       baseSprite.removeEventListener(MouseEvent.MOUSE_DOWN, baseSpriteMouseDown);
       baseSprite.removeEventListener(MouseEvent.CLICK, baseSpriteClick);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), resize);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), resize);
-      application.trace("<" + this + " ColorPicker destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       eventColorStealFromStageStart.stopImmediatePropagation();
       eventColorStealFromStageStop.stopImmediatePropagation();
-      application.trace("<" + this + " ColorPicker destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " ColorPicker destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPicker destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       baseSprite = null;
       color = null;

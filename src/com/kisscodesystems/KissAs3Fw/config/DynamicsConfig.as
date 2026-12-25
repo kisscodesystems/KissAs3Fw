@@ -84,9 +84,9 @@ package com.kisscodesystems.KissAs3Fw.config
     protected var appBoxFrame:String = "";
     protected var appBackgroundColorRand:Boolean = false;
     protected var appBackgroundColorToFont:Boolean = false;
-    protected var appBackgroundColorDark:Number = 0xC7C7C7;
-    protected var appBackgroundColorMid:Number = 0x090909;
-    protected var appBackgroundColorBright:Number = 0x050505;
+    protected var appBackgroundColorDark:Number = 0xC2AEB8;
+    protected var appBackgroundColorMid:Number = 0x2B2D3E;
+    protected var appBackgroundColorBright:Number = 0x366F94;
     protected var appBackgroundColorAlpha:Number = 0.16;
     protected var appBackgroundImage:String = "";
     protected var appBackgroundAlign:String = "";
@@ -98,8 +98,8 @@ package com.kisscodesystems.KissAs3Fw.config
     protected var appFontColorRand:Boolean = false;
     protected var appFontColorToBackground:Boolean = false;
     protected var appFontColorBright:Number = 0xFEFEFE;
-    protected var appFontColorMid:Number = 0xF9F9F9;
-    protected var appFontColorDark:Number = 0x373737;
+    protected var appFontColorMid:Number = 0xF3F8F7;
+    protected var appFontColorDark:Number = 0x383A4F;
     protected var appFontBold:Boolean = false;
     protected var appFontItalic:Boolean = false;
     private var textFormatBright:TextFormat = null;
@@ -165,8 +165,8 @@ package com.kisscodesystems.KissAs3Fw.config
       {
         System.exit(1);
       }
-      application.trace("<" + this + " DynamicsConfig> called.", 1);
-      application.trace("<" + this + " DynamicsConfig> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig> applicationRef: " + applicationRef, 0);
       stealPixelBitmapData = new BitmapData(1, 1);
       eventDisplayingStyleChanged = new Event(EnumEvents.EVENT_DISPLAYING_STYLE_CHANGED());
       eventAppOrientationChanged = new Event(EnumEvents.EVENT_ORIENTATION_CHANGED());
@@ -210,14 +210,14 @@ package com.kisscodesystems.KissAs3Fw.config
       appBackgroundImages[currentDisplayingStyle] = null;
       iniDefaultFace(appFontSize == 0);
       iniDisplayingStyles();
-      application.trace("<" + this + " DynamicsConfig> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig> constructed.", 1);
     }
     /**
      * Applies the embedded framework configuration xml onto the default values.
      */
     protected function readValuesFromConfigXml():void
     {
-      application.trace("<" + this + " DynamicsConfig readValuesFromConfigXml> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig readValuesFromConfigXml> called.", 1);
       applyConfigXml(embeddedConfigByteArray.toString());
       embeddedConfigByteArray.clear();
       embeddedConfigByteArray = null;
@@ -230,8 +230,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     protected function applyConfigXml(configXmlString:String):void
     {
-      application.trace("<" + this + " DynamicsConfig applyConfigXml> called.", 1);
-      application.trace("<" + this + " DynamicsConfig applyConfigXml> configXmlString: " + configXmlString, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig applyConfigXml> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig applyConfigXml> configXmlString: " + configXmlString, 0);
       const values:BaseConfigValues = new BaseConfigValues(application, configXmlString);
       appLineThickness = values.getInt("appLineThickness", appLineThickness);
       appMargin = values.getInt("appMargin", appMargin);
@@ -262,15 +262,15 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     protected function iniDefaultFace(fontSizeFromStage:Boolean = true):void
     {
-      application.trace("<" + this + " DynamicsConfig iniDefaultFace> called.", 1);
-      application.trace("<" + this + " DynamicsConfig iniDefaultFace> fontSizeFromStage: " + fontSizeFromStage, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig iniDefaultFace> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig iniDefaultFace> fontSizeFromStage: " + fontSizeFromStage, 0);
       // a zero font size is the marker of the calculated one, so it is kept as it is: only
       // the text formats below take the size calculated of the current size of the stage,
       // and the application follows every later size of that stage through the
       // setFontSizeFromStage of it. An application configured with a real font size keeps
       // that very one, there is nothing to calculate for it.
       const size:int = fontSizeFromStage ? application.calcFontSizeFromStageSize() : appFontSize;
-      application.trace("<" + this + " DynamicsConfig iniDefaultFace> size: " + size, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig iniDefaultFace> size: " + size, 0);
       appDisplayingStyles[currentDisplayingStyle] = new Array();
       appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appLineThickness()] = appLineThickness;
       appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appMargin()] = appMargin;
@@ -324,22 +324,22 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     protected function iniDisplayingStyles():void
     {
-      application.trace("<" + this + " DynamicsConfig iniDisplayingStyles> called.", 1);
-      application.trace("<" + this + " DynamicsConfig iniDisplayingStyles> the extenders of this class describe their own displaying styles here.", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig iniDisplayingStyles> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig iniDisplayingStyles> the extenders of this class describe their own displaying styles here.", 0);
     }
     public function setCurrentDisplayingStyle(newDisplayingStyle:String):void
     {
-      application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> newDisplayingStyle: " + newDisplayingStyle, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> newDisplayingStyle: " + newDisplayingStyle, 0);
       if (currentDisplayingStyle == newDisplayingStyle)
       {
-        application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> same values!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> same values!", 6);
         return;
       }
-      application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> newDisplayingStyle is different.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> newDisplayingStyle is different.", 0);
       if (appDisplayingStyles[newDisplayingStyle] != undefined)
       {
-        application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> newDisplayingStyle is existing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setCurrentDisplayingStyle> newDisplayingStyle is existing.", 0);
         currentDisplayingStyle = newDisplayingStyle;
       }
       else
@@ -356,7 +356,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function applyCurrentDisplayingStyle():void
     {
-      application.trace("<" + this + " DynamicsConfig applyCurrentDisplayingStyle> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig applyCurrentDisplayingStyle> called.", 1);
       styleChangingInProgress = true;
       setAppLineThickness(appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appLineThickness()]);
       setAppMargin(appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appMargin()]);
@@ -402,7 +402,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function resetCurrentDisplayingStyle():void
     {
-      application.trace("<" + this + " DynamicsConfig resetCurrentDisplayingStyle> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig resetCurrentDisplayingStyle> called.", 1);
       resetDisplayingStyleOf(currentDisplayingStyle);
       // the four color modes are applied by the loading of the background image only, and
       // that image is the very same one after a resetting, so they are applied here by
@@ -420,7 +420,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function setDefaultDisplayingStyle():void
     {
-      application.trace("<" + this + " DynamicsConfig setDefaultDisplayingStyle> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setDefaultDisplayingStyle> called.", 1);
       currentDisplayingStyle = EnumDisplayingStyles.DISPLAYING_STYLE_DEFAULT();
       resetCurrentDisplayingStyle();
     }
@@ -434,8 +434,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function resetDisplayingStyleOf(styleKey:String):void
     {
-      application.trace("<" + this + " DynamicsConfig resetDisplayingStyleOf> called.", 1);
-      application.trace("<" + this + " DynamicsConfig resetDisplayingStyleOf> styleKey: " + styleKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig resetDisplayingStyleOf> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig resetDisplayingStyleOf> styleKey: " + styleKey, 0);
       const style:Array = getDisplayingStyleOf(styleKey);
       if (style == null)
       {
@@ -444,7 +444,7 @@ package com.kisscodesystems.KissAs3Fw.config
       const defaults:Array = appDisplayingStyleDefaults[styleKey] as Array;
       if (defaults == null)
       {
-        application.trace("<" + this + " DynamicsConfig resetDisplayingStyleOf> there are no default values of the key " + styleKey + "!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DynamicsConfig resetDisplayingStyleOf> there are no default values of the key " + styleKey + "!", 6);
         return;
       }
       for (var propertyKey:String in defaults)
@@ -468,13 +468,13 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function addDisplayingStyle(styleKey:String, backgroundFile:String):void
     {
-      application.trace("<" + this + " DynamicsConfig addDisplayingStyle> called.", 1);
-      application.trace("<" + this + " DynamicsConfig addDisplayingStyle> styleKey: " + styleKey, 0);
-      application.trace("<" + this + " DynamicsConfig addDisplayingStyle> backgroundFile: " + backgroundFile, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig addDisplayingStyle> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig addDisplayingStyle> styleKey: " + styleKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig addDisplayingStyle> backgroundFile: " + backgroundFile, 0);
       const defaultStyle:Array = appDisplayingStyles[EnumDisplayingStyles.DISPLAYING_STYLE_DEFAULT()] as Array;
       if (defaultStyle == null)
       {
-        application.trace("<" + this + " DynamicsConfig addDisplayingStyle> the default style has not been built yet!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DynamicsConfig addDisplayingStyle> the default style has not been built yet!", 6);
         return;
       }
       const newStyle:Array = copyDisplayingStyle(defaultStyle);
@@ -505,14 +505,14 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function setDisplayingStyleColors(styleKey:String, backgroundColorDark:String, backgroundColorMid:String, backgroundColorBright:String, fontColorBright:String, fontColorMid:String, fontColorDark:String):void
     {
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> styleKey: " + styleKey, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> backgroundColorDark: " + backgroundColorDark, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> backgroundColorMid: " + backgroundColorMid, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> backgroundColorBright: " + backgroundColorBright, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> fontColorBright: " + fontColorBright, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> fontColorMid: " + fontColorMid, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> fontColorDark: " + fontColorDark, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> styleKey: " + styleKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> backgroundColorDark: " + backgroundColorDark, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> backgroundColorMid: " + backgroundColorMid, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> backgroundColorBright: " + backgroundColorBright, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> fontColorBright: " + fontColorBright, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> fontColorMid: " + fontColorMid, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleColors> fontColorDark: " + fontColorDark, 0);
       if (getDisplayingStyleOf(styleKey) == null)
       {
         return;
@@ -539,14 +539,14 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function setDisplayingStyleShaping(styleKey:String, backgroundAlign:String, backgroundBlur:int, boxFrame:String, lineThickness:int, radius:int, boxCorner:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> styleKey: " + styleKey, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> backgroundAlign: " + backgroundAlign, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> backgroundBlur: " + backgroundBlur, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> boxFrame: " + boxFrame, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> lineThickness: " + lineThickness, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> radius: " + radius, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> boxCorner: " + boxCorner, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> styleKey: " + styleKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> backgroundAlign: " + backgroundAlign, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> backgroundBlur: " + backgroundBlur, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> boxFrame: " + boxFrame, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> lineThickness: " + lineThickness, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> radius: " + radius, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleShaping> boxCorner: " + boxCorner, 0);
       if (getDisplayingStyleOf(styleKey) == null)
       {
         return;
@@ -560,9 +560,9 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function weAreInDesktopMode():Boolean
     {
-      application.trace("<" + this + " DynamicsConfig weAreInDesktopMode> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig weAreInDesktopMode> called.", 1);
       const val:Boolean = appWidgetMode == EnumWidgetModes.WIDGET_MODE_DESKTOP() || (appWidgetMode == EnumWidgetModes.WIDGET_MODE_AUTOMATIC() && application.getDw() > application.getDh());
-      application.trace("<" + this + " DynamicsConfig weAreInDesktopMode> " + val, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig weAreInDesktopMode> " + val, 0);
       return val;
     }
     public function getCurrentDisplayingStyle():String
@@ -582,8 +582,8 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     private function setTextFieldHeight(textType:String):void
     {
-      application.trace("<" + this + " DynamicsConfig setTextFieldHeight> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setTextFieldHeight> textType: " + textType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setTextFieldHeight> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setTextFieldHeight> textType: " + textType, 0);
       const textField:TextField = new TextField();
       if (textType == EnumTextTypes.TEXT_TYPE_BRIGHT())
       {
@@ -615,21 +615,21 @@ package com.kisscodesystems.KissAs3Fw.config
         textFieldHeightDark = textField.height;
         textFieldHeightDarkCorrection = textFieldHeightDark / 10;
       }
-      application.trace("<" + this + " DynamicsConfig setTextFieldHeight> textFieldHeightBright: " + textFieldHeightBright, 0);
-      application.trace("<" + this + " DynamicsConfig setTextFieldHeight> textFieldHeightMid: " + textFieldHeightMid, 0);
-      application.trace("<" + this + " DynamicsConfig setTextFieldHeight> textFieldHeightDark: " + textFieldHeightDark, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setTextFieldHeight> textFieldHeightBright: " + textFieldHeightBright, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setTextFieldHeight> textFieldHeightMid: " + textFieldHeightMid, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setTextFieldHeight> textFieldHeightDark: " + textFieldHeightDark, 0);
     }
     private function setAllTextFieldHeights():void
     {
-      application.trace("<" + this + " DynamicsConfig setAllTextFieldHeights> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAllTextFieldHeights> called.", 1);
       setTextFieldHeight(EnumTextTypes.TEXT_TYPE_BRIGHT());
       setTextFieldHeight(EnumTextTypes.TEXT_TYPE_MID());
       setTextFieldHeight(EnumTextTypes.TEXT_TYPE_DARK());
     }
     public function setAllFontSizes(i:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAllFontSizes> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAllFontSizes> i: " + i, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAllFontSizes> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAllFontSizes> i: " + i, 0);
       textFormatBright.size = i;
       textFormatMid.size = i;
       textFormatDark.size = i;
@@ -642,8 +642,8 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function getTextFieldHeight(textType:String = ""):int
     {
-      application.trace("<" + this + " DynamicsConfig getTextFieldHeight> called.", 1);
-      application.trace("<" + this + " DynamicsConfig getTextFieldHeight> textType: " + textType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getTextFieldHeight> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getTextFieldHeight> textType: " + textType, 0);
       var val:int = 0;
       if (textType == EnumTextTypes.TEXT_TYPE_MID())
       {
@@ -657,13 +657,13 @@ package com.kisscodesystems.KissAs3Fw.config
       {
         val = textFieldHeightBright;
       }
-      application.trace("<" + this + " DynamicsConfig getTextFieldHeight> " + val, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getTextFieldHeight> " + val, 0);
       return val;
     }
     public function getTextFieldHeightCorrection(textType:String = ""):int
     {
-      application.trace("<" + this + " DynamicsConfig getTextFieldHeightCorrection> called.", 1);
-      application.trace("<" + this + " DynamicsConfig getTextFieldHeightCorrection> textType: " + textType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getTextFieldHeightCorrection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getTextFieldHeightCorrection> textType: " + textType, 0);
       var val:int = 0;
       if (textType == EnumTextTypes.TEXT_TYPE_MID())
       {
@@ -677,12 +677,12 @@ package com.kisscodesystems.KissAs3Fw.config
       {
         val = textFieldHeightBrightCorrection;
       }
-      application.trace("<" + this + " DynamicsConfig getTextFieldHeightCorrection> " + val, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getTextFieldHeightCorrection> " + val, 0);
       return val;
     }
     private function getRandomPixelFromBg():Number
     {
-      application.trace("<" + this + " DynamicsConfig getRandomPixelFromBg> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getRandomPixelFromBg> called.", 1);
       var n:Number = 0;
       if (bitmapData != null)
       {
@@ -694,19 +694,19 @@ package com.kisscodesystems.KissAs3Fw.config
       {
         n = Math.round(Math.random() * application.getComponentsConfig().getColorToCalcComplementer());
       }
-      application.trace("<" + this + " DynamicsConfig getRandomPixelFromBg> random px is: " + n, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getRandomPixelFromBg> random px is: " + n, 0);
       return n;
     }
     public function getNewRandomBackgroundColorSchema(cb:Number = -1, cm:Number = -1, cd:Number = -1, toSave:Boolean = true):void
     {
-      application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> called.", 1);
-      application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> cb: " + cb, 0);
-      application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> cm: " + cm, 0);
-      application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> cd: " + cd, 0);
-      application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> toSave: " + toSave, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> cb: " + cb, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> cm: " + cm, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> cd: " + cd, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> toSave: " + toSave, 0);
       if (!appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontColorToBackground()] || !appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundColorToFont()])
       {
-        application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> get.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomBackgroundColorSchema> get.", 0);
         const newBackgroundColorBright:Number = cb == -1 ? getRandomPixelFromBg() : cb;
         const newBackgroundColorMid:Number = cm == -1 ? getRandomPixelFromBg() : cm;
         const newBackgroundColorDark:Number = cd == -1 ? getRandomPixelFromBg() : cd;
@@ -731,14 +731,14 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function getNewRandomFontColorSchema(cb:Number = -1, cm:Number = -1, cd:Number = -1, toSave:Boolean = true):void
     {
-      application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> called.", 1);
-      application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> cb: " + cb, 0);
-      application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> cm: " + cm, 0);
-      application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> cd: " + cd, 0);
-      application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> toSave: " + toSave, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> cb: " + cb, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> cm: " + cm, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> cd: " + cd, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> toSave: " + toSave, 0);
       if (!appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontColorToBackground()] || !appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundColorToFont()])
       {
-        application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> get.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getNewRandomFontColorSchema> get.", 0);
         const newFontColorBright:Number = cb == -1 ? getRandomPixelFromBg() : cb;
         const newFontColorMid:Number = cm == -1 ? getRandomPixelFromBg() : cm;
         const newFontColorDark:Number = cd == -1 ? getRandomPixelFromBg() : cd;
@@ -773,11 +773,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppOrientation(newOrientation:String):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppOrientation> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppOrientation> newOrientation: " + newOrientation, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppOrientation> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppOrientation> newOrientation: " + newOrientation, 0);
       if (appOrientation != newOrientation)
       {
-        application.trace("<" + this + " DynamicsConfig setAppOrientation> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppOrientation> changing.", 0);
         if (newOrientation == EnumOrientations.ORIENTATION_VERTICAL())
         {
           appOrientation = EnumOrientations.ORIENTATION_VERTICAL();
@@ -795,10 +795,10 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     private function changeAppOrientationIfManual():void
     {
-      application.trace("<" + this + " DynamicsConfig changeAppOrientationIfManual> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig changeAppOrientationIfManual> called.", 1);
       if (appOrientation == EnumOrientations.ORIENTATION_MANUAL())
       {
-        application.trace("<" + this + " DynamicsConfig changeAppOrientationIfManual> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig changeAppOrientationIfManual> changing.", 0);
         setAppOrientation(EnumOrientations.ORIENTATION_VERTICAL());
       }
     }
@@ -808,11 +808,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppWidgetMode(newWidgetMode:String):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppWidgetMode> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppWidgetMode> newWidgetMode: " + newWidgetMode, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppWidgetMode> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppWidgetMode> newWidgetMode: " + newWidgetMode, 0);
       if (appWidgetMode != newWidgetMode)
       {
-        application.trace("<" + this + " DynamicsConfig setAppWidgetMode> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppWidgetMode> changing.", 0);
         if (newWidgetMode == EnumWidgetModes.WIDGET_MODE_DESKTOP())
         {
           appWidgetMode = EnumWidgetModes.WIDGET_MODE_DESKTOP();
@@ -837,11 +837,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppSoundVolume(newSoundVolume:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppSoundVolume> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppSoundVolume> newSoundVolume: " + newSoundVolume, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppSoundVolume> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppSoundVolume> newSoundVolume: " + newSoundVolume, 0);
       if (appSoundVolume != newSoundVolume)
       {
-        application.trace("<" + this + " DynamicsConfig setAppSoundVolume> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppSoundVolume> changing.", 0);
         appSoundVolume = newSoundVolume;
         application.getBaseEventDispatcher().dispatchEvent(eventAppSoundVolumeChanged);
       }
@@ -852,11 +852,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppSoundPlaying(newSoundPlaying:Boolean):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppSoundPlaying> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppSoundPlaying> newSoundPlaying: " + newSoundPlaying, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppSoundPlaying> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppSoundPlaying> newSoundPlaying: " + newSoundPlaying, 0);
       if (appSoundPlaying != newSoundPlaying)
       {
-        application.trace("<" + this + " DynamicsConfig setAppSoundPlaying> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppSoundPlaying> changing.", 0);
         appSoundPlaying = newSoundPlaying;
         application.getBaseEventDispatcher().dispatchEvent(eventAppSoundPlayingChanged);
       }
@@ -867,11 +867,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppLineThickness(newLineThickness:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppLineThickness> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppLineThickness> newLineThickness: " + newLineThickness, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppLineThickness> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppLineThickness> newLineThickness: " + newLineThickness, 0);
       if (appLineThickness != newLineThickness)
       {
-        application.trace("<" + this + " DynamicsConfig setAppLineThickness> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppLineThickness> changing.", 0);
         appLineThickness = newLineThickness;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appLineThickness()] = appLineThickness;
         application.getBaseEventDispatcher().dispatchEvent(eventAppLineThicknessChanged);
@@ -884,11 +884,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppMargin(newMargin:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppMargin> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppMargin> newMargin: " + newMargin, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppMargin> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppMargin> newMargin: " + newMargin, 0);
       if (appMargin != newMargin)
       {
-        application.trace("<" + this + " DynamicsConfig setAppMargin> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppMargin> changing.", 0);
         appMargin = newMargin;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appMargin()] = appMargin;
         application.getBaseEventDispatcher().dispatchEvent(eventAppMarginChanged);
@@ -901,11 +901,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppPadding(newPadding:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppPadding> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppPadding> newPadding: " + newPadding, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppPadding> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppPadding> newPadding: " + newPadding, 0);
       if (appPadding != newPadding)
       {
-        application.trace("<" + this + " DynamicsConfig setAppPadding> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppPadding> changing.", 0);
         appPadding = newPadding;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appPadding()] = appPadding;
         application.getBaseEventDispatcher().dispatchEvent(eventAppPaddingChanged);
@@ -918,11 +918,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppRadius(newRadius:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppRadius> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppRadius> newRadius: " + newRadius, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppRadius> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppRadius> newRadius: " + newRadius, 0);
       if (appRadius != newRadius)
       {
-        application.trace("<" + this + " DynamicsConfig setAppRadius> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppRadius> changing.", 0);
         appRadius = newRadius;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appRadius()] = appRadius;
         application.getBaseEventDispatcher().dispatchEvent(eventAppRadiusChanged);
@@ -935,11 +935,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBoxCorner(newBoxCorner:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBoxCorner> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBoxCorner> newBoxCorner: " + newBoxCorner, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBoxCorner> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBoxCorner> newBoxCorner: " + newBoxCorner, 0);
       if (appBoxCorner != newBoxCorner)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBoxCorner> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBoxCorner> changing.", 0);
         appBoxCorner = newBoxCorner;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBoxCorner()] = appBoxCorner;
         application.getBaseEventDispatcher().dispatchEvent(eventAppBoxCornerChanged);
@@ -952,17 +952,17 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBoxFrame(newBoxFrame:String):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBoxFrame> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBoxFrame> newBoxFrame: " + newBoxFrame, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBoxFrame> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBoxFrame> newBoxFrame: " + newBoxFrame, 0);
       if (appBoxFrame != newBoxFrame)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBoxFrame> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBoxFrame> changing.", 0);
         if (newBoxFrame == EnumBoxFrames.BOX_FRAME_FULL()
             || newBoxFrame == EnumBoxFrames.BOX_FRAME_HORIZONTAL()
             || newBoxFrame == EnumBoxFrames.BOX_FRAME_VERTICAL()
             || newBoxFrame == EnumBoxFrames.BOX_FRAME_NONE())
         {
-          application.trace("<" + this + " DynamicsConfig setAppBoxFrame> changing..", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBoxFrame> changing..", 0);
           appBoxFrame = newBoxFrame;
           appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBoxFrame()] = appBoxFrame;
           application.getBaseEventDispatcher().dispatchEvent(eventAppBoxFrameChanged);
@@ -976,11 +976,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundColorRand(newBackgroundColorRand:Boolean):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorRand> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorRand> newBackgroundColorRand: " + newBackgroundColorRand, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorRand> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorRand> newBackgroundColorRand: " + newBackgroundColorRand, 0);
       if (appBackgroundColorRand != newBackgroundColorRand)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundColorRand> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorRand> changing.", 0);
         if (newBackgroundColorRand && appFontColorRand)
         {
           appFontColorRand = false;
@@ -1003,11 +1003,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundColorToFont(newBackgroundColorToFont:Boolean):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorToFont> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorToFont> newBackgroundColorToFont: " + newBackgroundColorToFont, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorToFont> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorToFont> newBackgroundColorToFont: " + newBackgroundColorToFont, 0);
       if (appBackgroundColorToFont != newBackgroundColorToFont)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundColorToFont> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorToFont> changing.", 0);
         if (newBackgroundColorToFont && appFontColorToBackground)
         {
           appFontColorToBackground = false;
@@ -1030,11 +1030,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundColorDark(newBackgroundColorDark:Number):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorDark> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorDark> newBackgroundColorDark: " + newBackgroundColorDark, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorDark> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorDark> newBackgroundColorDark: " + newBackgroundColorDark, 0);
       if (appBackgroundColorDark != newBackgroundColorDark)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundColorDark> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorDark> changing.", 0);
         appBackgroundColorDark = newBackgroundColorDark;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundColorDark()] = application.getUtils().colorToString(appBackgroundColorDark);
         application.getBaseEventDispatcher().dispatchEvent(eventAppBackgroundColorDarkChanged);
@@ -1055,11 +1055,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundColorMid(newBackgroundColorMid:Number):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorMid> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorMid> newBackgroundColorMid: " + newBackgroundColorMid, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorMid> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorMid> newBackgroundColorMid: " + newBackgroundColorMid, 0);
       if (appBackgroundColorMid != newBackgroundColorMid)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundColorMid> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorMid> changing.", 0);
         appBackgroundColorMid = newBackgroundColorMid;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundColorMid()] = application.getUtils().colorToString(appBackgroundColorMid);
         application.getBaseEventDispatcher().dispatchEvent(eventAppBackgroundColorMidChanged);
@@ -1080,11 +1080,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundColorBright(newBackgroundColorBright:Number):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorBright> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorBright> newBoxFrame: " + newBackgroundColorBright, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorBright> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorBright> newBoxFrame: " + newBackgroundColorBright, 0);
       if (appBackgroundColorBright != newBackgroundColorBright)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundColorBright> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorBright> changing.", 0);
         appBackgroundColorBright = newBackgroundColorBright;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundColorBright()] = application.getUtils().colorToString(appBackgroundColorBright);
         application.getBaseEventDispatcher().dispatchEvent(eventAppBackgroundColorBrightChanged);
@@ -1105,11 +1105,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundColorAlpha(newColorAlpha:Number):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorAlpha> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundColorAlpha> newBoxFrame: " + newColorAlpha, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorAlpha> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorAlpha> newBoxFrame: " + newColorAlpha, 0);
       if (appBackgroundColorAlpha != newColorAlpha)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundColorAlpha> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundColorAlpha> changing.", 0);
         appBackgroundColorAlpha = newColorAlpha;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundColorAlpha()] = appBackgroundColorAlpha;
         application.getBaseEventDispatcher().dispatchEvent(eventAppBackgroundColorAlphaChanged);
@@ -1129,29 +1129,29 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function getAppBackgroundImageFile():String
     {
-      application.trace("<" + this + " DynamicsConfig getAppBackgroundImageFile> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getAppBackgroundImageFile> called.", 1);
       const file:String = appBackgroundImages[appBackgroundImage] as String;
       if (file == null || file == "")
       {
-        application.trace("<" + this + " DynamicsConfig getAppBackgroundImageFile> the current style has no background image file.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getAppBackgroundImageFile> the current style has no background image file.", 0);
         return "";
       }
       return file.substring(file.lastIndexOf("/") + 1);
     }
     public function changeBgImage(style:String, bgurl:String):void
     {
-      application.trace("<" + this + " DynamicsConfig changeBgImage> called.", 1);
-      application.trace("<" + this + " DynamicsConfig changeBgImage> style: " + style, 0);
-      application.trace("<" + this + " DynamicsConfig changeBgImage> bgurl: " + bgurl, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig changeBgImage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig changeBgImage> style: " + style, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig changeBgImage> bgurl: " + bgurl, 0);
       appBackgroundImages[style] = bgurl;
     }
     public function setAppBackgroundImage(force:Boolean = false):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundImage> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundImage> force: " + force, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundImage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundImage> force: " + force, 0);
       if (force || appBackgroundImage != appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundImage()])
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundImage> set.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundImage> set.", 0);
         appBackgroundImage = appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundImage()];
         disposeBitmapData();
         if (appBackgroundImages[appBackgroundImage] == null)
@@ -1175,7 +1175,7 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     private function dispatchEventAppBackgroundImageChanged():void
     {
-      application.trace("<" + this + " DynamicsConfig dispatchEventAppBackgroundImageChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig dispatchEventAppBackgroundImageChanged> called.", 1);
       applyCurrentDisplayingStyleColorModes();
       if (appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontColorRand()])
       {
@@ -1192,7 +1192,7 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     private function disposeBitmapData():void
     {
-      application.trace("<" + this + " DynamicsConfig disposeBitmapData> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig disposeBitmapData> called.", 1);
       if (bitmapData != null)
       {
         bitmapData.dispose();
@@ -1204,7 +1204,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function disposeSourceBitmapData():void
     {
-      application.trace("<" + this + " DynamicsConfig disposeSourceBitmapData> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig disposeSourceBitmapData> called.", 1);
       if (sourceBitmapData != null)
       {
         sourceBitmapData.dispose();
@@ -1213,7 +1213,7 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     private function destImage():void
     {
-      application.trace("<" + this + " DynamicsConfig destImage> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig destImage> called.", 1);
       if (image != null)
       {
         image.destroy();
@@ -1226,8 +1226,8 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     private function imageLoaded(e:Event):void
     {
-      application.trace("<" + this + " DynamicsConfig imageLoaded> called.", 1);
-      application.trace("<" + this + " DynamicsConfig imageLoaded> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig imageLoaded> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig imageLoaded> e: " + e, 0);
       if (application != null)
       {
         if (image != null)
@@ -1254,14 +1254,14 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundAlign(newBackgroundAlign:String):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundAlign> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundAlign> newBackgroundAlign: " + newBackgroundAlign, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundAlign> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundAlign> newBackgroundAlign: " + newBackgroundAlign, 0);
       if (appBackgroundAlign != newBackgroundAlign)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundAlign> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundAlign> changing.", 0);
         if (newBackgroundAlign == EnumBackgroundAligns.BACKGROUND_ALIGN_NONE() || newBackgroundAlign == EnumBackgroundAligns.BACKGROUND_ALIGN_CENTER1() || newBackgroundAlign == EnumBackgroundAligns.BACKGROUND_ALIGN_CENTER2() || newBackgroundAlign == EnumBackgroundAligns.BACKGROUND_ALIGN_CENTER3() || newBackgroundAlign == EnumBackgroundAligns.BACKGROUND_ALIGN_MOSAIC())
         {
-          application.trace("<" + this + " DynamicsConfig setAppBackgroundAlign> changing..", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundAlign> changing..", 0);
           appBackgroundAlign = newBackgroundAlign;
           appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundAlign()] = appBackgroundAlign;
           application.getBaseEventDispatcher().dispatchEvent(eventAppBackgroundAlignChanged);
@@ -1275,11 +1275,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundAlpha(newAppBackgroundAlpha:Number):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundAlpha> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundAlpha> newAppBackgroundAlpha: " + newAppBackgroundAlpha, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundAlpha> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundAlpha> newAppBackgroundAlpha: " + newAppBackgroundAlpha, 0);
       if (appBackgroundAlpha != newAppBackgroundAlpha)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundAlpha> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundAlpha> changing.", 0);
         appBackgroundAlpha = newAppBackgroundAlpha;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundAlpha()] = appBackgroundAlpha;
         application.getBaseEventDispatcher().dispatchEvent(eventAppBackgroundAlphaChanged);
@@ -1292,11 +1292,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundBlur(newAppBackgroundBlur:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundBlur> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundBlur> newAppBackgroundBlur: " + newAppBackgroundBlur, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundBlur> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundBlur> newAppBackgroundBlur: " + newAppBackgroundBlur, 0);
       if (appBackgroundBlur != newAppBackgroundBlur)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundBlur> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundBlur> changing.", 0);
         appBackgroundBlur = newAppBackgroundBlur;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundBlur()] = appBackgroundBlur;
         // the kept picture carries no blur, so the new one is drawn out of it: the loading
@@ -1316,8 +1316,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function drawBitmapDataFromSource(srcBitmapData:BitmapData):void
     {
-      application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSource> called.", 1);
-      application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSource> srcBitmapData: " + srcBitmapData, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSource> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSource> srcBitmapData: " + srcBitmapData, 0);
       disposeSourceBitmapData();
       try
       {
@@ -1325,7 +1325,7 @@ package com.kisscodesystems.KissAs3Fw.config
       }
       catch (e:*)
       {
-        application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSource> the picture could not be taken: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSource> the picture could not be taken: " + e, 7);
         createEmptyBitmapData();
         return;
       }
@@ -1338,11 +1338,11 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function drawBitmapDataFromSourceBitmapData():void
     {
-      application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSourceBitmapData> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSourceBitmapData> called.", 1);
       disposeBitmapData();
       if (sourceBitmapData == null)
       {
-        application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSourceBitmapData> there is no picture to draw from.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSourceBitmapData> there is no picture to draw from.", 0);
         createEmptyBitmapData();
         return;
       }
@@ -1360,7 +1360,7 @@ package com.kisscodesystems.KissAs3Fw.config
       }
       catch (e:*)
       {
-        application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSourceBitmapData> the background image could not be drawn: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " DynamicsConfig drawBitmapDataFromSourceBitmapData> the background image could not be drawn: " + e, 7);
         createEmptyBitmapData();
       }
     }
@@ -1373,15 +1373,15 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function getScaledBitmapData(srcBitmapData:BitmapData):BitmapData
     {
-      application.trace("<" + this + " DynamicsConfig getScaledBitmapData> called.", 1);
-      application.trace("<" + this + " DynamicsConfig getScaledBitmapData> srcBitmapData: " + srcBitmapData, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getScaledBitmapData> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getScaledBitmapData> srcBitmapData: " + srcBitmapData, 0);
       const maxSize:int = application.getComponentsConfig().getBackgroundImageMaxSize();
       const largerSide:int = srcBitmapData.width > srcBitmapData.height ? srcBitmapData.width : srcBitmapData.height;
       const toBeScaled:Boolean = maxSize > 0 && largerSide > maxSize
           && appBackgroundAlign != EnumBackgroundAligns.BACKGROUND_ALIGN_MOSAIC();
       if (!toBeScaled)
       {
-        application.trace("<" + this + " DynamicsConfig getScaledBitmapData> the picture is kept in its own size.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getScaledBitmapData> the picture is kept in its own size.", 0);
         const sameBitmapData:BitmapData = new BitmapData(srcBitmapData.width, srcBitmapData.height, false);
         sameBitmapData.draw(srcBitmapData);
         return sameBitmapData;
@@ -1389,7 +1389,7 @@ package com.kisscodesystems.KissAs3Fw.config
       const scale:Number = maxSize / largerSide;
       const newWidth:int = Math.max(1, Math.round(srcBitmapData.width * scale));
       const newHeight:int = Math.max(1, Math.round(srcBitmapData.height * scale));
-      application.trace("<" + this + " DynamicsConfig getScaledBitmapData> scaling " + srcBitmapData.width + "x" + srcBitmapData.height + " down to " + newWidth + "x" + newHeight, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getScaledBitmapData> scaling " + srcBitmapData.width + "x" + srcBitmapData.height + " down to " + newWidth + "x" + newHeight, 0);
       const matrix:Matrix = new Matrix();
       matrix.scale(scale, scale);
       const newBitmapData:BitmapData = new BitmapData(newWidth, newHeight, false);
@@ -1400,7 +1400,7 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     private function createEmptyBitmapData():void
     {
-      application.trace("<" + this + " DynamicsConfig createEmptyBitmapData> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig createEmptyBitmapData> called.", 1);
       disposeSourceBitmapData();
       bitmapData = new BitmapData(1, 1, false);
     }
@@ -1410,11 +1410,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppBackgroundLive(newBackgroundLive:Boolean):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundLive> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppBackgroundLive> newBackgroundLive: " + newBackgroundLive, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppBackgroundLive> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundLive> newBackgroundLive: " + newBackgroundLive, 0);
       if (appBackgroundLive != newBackgroundLive)
       {
-        application.trace("<" + this + " DynamicsConfig setAppBackgroundLive> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppBackgroundLive> changing.", 0);
         appBackgroundLive = newBackgroundLive;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundLive()] = appBackgroundLive;
         application.getBaseEventDispatcher().dispatchEvent(eventAppBackgroundLiveChanged);
@@ -1427,11 +1427,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontFace(newFontFace:String):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontFace> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontFace> newFontFace: " + newFontFace, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontFace> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontFace> newFontFace: " + newFontFace, 0);
       if (appFontFace != newFontFace)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontFace> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontFace> changing.", 0);
         appFontFace = newFontFace;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontFace()] = appFontFace;
         textFormatBright.font = appFontFace;
@@ -1451,11 +1451,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontSize(newFontSize:int):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontSize> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontSize> newFontSize: " + newFontSize, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontSize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontSize> newFontSize: " + newFontSize, 0);
       if (appFontSize != newFontSize || newFontSize == 0)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontSize> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontSize> changing.", 0);
         if (newFontSize > 0)
         {
           appFontSize = newFontSize;
@@ -1476,11 +1476,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontColorBright(newFontColorBright:Number):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontColorBright> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontColorBright> newFontColorBright: " + newFontColorBright, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontColorBright> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorBright> newFontColorBright: " + newFontColorBright, 0);
       if (appFontColorBright != newFontColorBright)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontColorBright> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorBright> changing.", 0);
         appFontColorBright = newFontColorBright;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontColorBright()] = application.getUtils().colorToString(appFontColorBright);
         textFormatBright.color = appFontColorBright;
@@ -1501,11 +1501,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontColorMid(newFontColorMid:Number):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontColorMid> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontColorMid> newFontColorMid: " + newFontColorMid, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontColorMid> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorMid> newFontColorMid: " + newFontColorMid, 0);
       if (appFontColorMid != newFontColorMid)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontColorMid> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorMid> changing.", 0);
         appFontColorMid = newFontColorMid;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontColorMid()] = application.getUtils().colorToString(appFontColorMid);
         textFormatMid.color = appFontColorMid;
@@ -1526,11 +1526,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontColorDark(newFontColorDark:Number):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontColorDark> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontColorDark> newFontColorDark: " + newFontColorDark, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontColorDark> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorDark> newFontColorDark: " + newFontColorDark, 0);
       if (appFontColorDark != newFontColorDark)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontColorDark> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorDark> changing.", 0);
         appFontColorDark = newFontColorDark;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontColorDark()] = application.getUtils().colorToString(appFontColorDark);
         textFormatDark.color = appFontColorDark;
@@ -1551,11 +1551,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontColorRand(newFontColorRand:Boolean):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontColorRand> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontColorRand> newFontColorRand: " + newFontColorRand, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontColorRand> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorRand> newFontColorRand: " + newFontColorRand, 0);
       if (appFontColorRand != newFontColorRand)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontColorRand> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorRand> changing.", 0);
         if (newFontColorRand && appBackgroundColorRand)
         {
           appBackgroundColorRand = false;
@@ -1578,11 +1578,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontColorToBackground(newFontColorToBackground:Boolean):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontColorToBackground> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontColorToBackground> newFontColorToBackground: " + newFontColorToBackground, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontColorToBackground> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorToBackground> newFontColorToBackground: " + newFontColorToBackground, 0);
       if (appFontColorToBackground != newFontColorToBackground)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontColorToBackground> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontColorToBackground> changing.", 0);
         if (newFontColorToBackground && appBackgroundColorToFont)
         {
           appBackgroundColorToFont = false;
@@ -1605,11 +1605,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontBold(newFontBold:Boolean):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontBold> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontBold> newFontBold: " + newFontBold, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontBold> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontBold> newFontBold: " + newFontBold, 0);
       if (appFontBold != newFontBold)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontBold> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontBold> changing.", 0);
         appFontBold = newFontBold;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontBold()] = appFontBold;
         textFormatBright.bold = appFontBold;
@@ -1629,11 +1629,11 @@ package com.kisscodesystems.KissAs3Fw.config
     }
     public function setAppFontItalic(newFontItalic:Boolean):void
     {
-      application.trace("<" + this + " DynamicsConfig setAppFontItalic> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setAppFontItalic> newFontItalic: " + newFontItalic, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setAppFontItalic> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontItalic> newFontItalic: " + newFontItalic, 0);
       if (appFontItalic != newFontItalic)
       {
-        application.trace("<" + this + " DynamicsConfig setAppFontItalic> changing.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setAppFontItalic> changing.", 0);
         appFontItalic = newFontItalic;
         appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontItalic()] = appFontItalic;
         textFormatBright.italic = appFontItalic;
@@ -1667,27 +1667,27 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     protected function loadImage():void
     {
-      application.trace("<" + this + " DynamicsConfig loadImage> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig loadImage> called.", 1);
       if (image == null)
       {
-        application.trace("<" + this + " DynamicsConfig loadImage> there is no image to load into!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DynamicsConfig loadImage> there is no image to load into!", 6);
         return;
       }
       const url:String = getBackgroundImageUrl();
       if (url == "")
       {
-        application.trace("<" + this + " DynamicsConfig loadImage> the current style has no background image to load!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DynamicsConfig loadImage> the current style has no background image to load!", 6);
         return;
       }
       image.loadUrl(url);
     }
     protected function saveDisplaying():void
     {
-      application.trace("<" + this + " DynamicsConfig saveDisplaying> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig saveDisplaying> called.", 1);
     }
     protected function displayingStyleHasChanged():void
     {
-      application.trace("<" + this + " DynamicsConfig displayingStyleHasChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig displayingStyleHasChanged> called.", 1);
     }
     /**
      * Returns the properties of the displaying style of the given text key, or null when
@@ -1696,12 +1696,12 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function getDisplayingStyleOf(styleKey:String):Array
     {
-      application.trace("<" + this + " DynamicsConfig getDisplayingStyleOf> called.", 1);
-      application.trace("<" + this + " DynamicsConfig getDisplayingStyleOf> styleKey: " + styleKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getDisplayingStyleOf> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getDisplayingStyleOf> styleKey: " + styleKey, 0);
       const style:Array = appDisplayingStyles[styleKey] as Array;
       if (style == null)
       {
-        application.trace("<" + this + " DynamicsConfig getDisplayingStyleOf> there is no displaying style of the key " + styleKey + "!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DynamicsConfig getDisplayingStyleOf> there is no displaying style of the key " + styleKey + "!", 6);
       }
       return style;
     }
@@ -1716,10 +1716,10 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function setDisplayingStyleProperty(styleKey:String, propertyKey:String, value:*):void
     {
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleProperty> called.", 1);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleProperty> styleKey: " + styleKey, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleProperty> propertyKey: " + propertyKey, 0);
-      application.trace("<" + this + " DynamicsConfig setDisplayingStyleProperty> value: " + value, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleProperty> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleProperty> styleKey: " + styleKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleProperty> propertyKey: " + propertyKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig setDisplayingStyleProperty> value: " + value, 0);
       const style:Array = appDisplayingStyles[styleKey] as Array;
       if (style != null)
       {
@@ -1739,8 +1739,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function copyDisplayingStyle(style:Array):Array
     {
-      application.trace("<" + this + " DynamicsConfig copyDisplayingStyle> called.", 1);
-      application.trace("<" + this + " DynamicsConfig copyDisplayingStyle> style: " + style, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig copyDisplayingStyle> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig copyDisplayingStyle> style: " + style, 0);
       const copy:Array = new Array();
       for (var propertyKey:String in style)
       {
@@ -1758,7 +1758,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function applyCurrentDisplayingStyleColorModes():void
     {
-      application.trace("<" + this + " DynamicsConfig applyCurrentDisplayingStyleColorModes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig applyCurrentDisplayingStyleColorModes> called.", 1);
       setAppBackgroundColorRand(appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundColorRand()]);
       setAppBackgroundColorToFont(appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appBackgroundColorToFont()]);
       setAppFontColorRand(appDisplayingStyles[currentDisplayingStyle][EnumAppDisplayedProperties.appFontColorRand()]);
@@ -1770,7 +1770,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     private function getBackgroundImageUrl():String
     {
-      application.trace("<" + this + " DynamicsConfig getBackgroundImageUrl> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig getBackgroundImageUrl> called.", 1);
       const file:String = appBackgroundImages[appBackgroundImage] as String;
       if (file == null || file == "")
       {
@@ -1778,12 +1778,12 @@ package com.kisscodesystems.KissAs3Fw.config
       }
       if (file.indexOf("://") > -1)
       {
-        application.trace("<" + this + " DynamicsConfig getBackgroundImageUrl> the style brings a whole url of its own.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " DynamicsConfig getBackgroundImageUrl> the style brings a whole url of its own.", 0);
         return file;
       }
       if (application.getUrlRequestManager() == null)
       {
-        application.trace("<" + this + " DynamicsConfig getBackgroundImageUrl> the url request manager is not ready yet!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DynamicsConfig getBackgroundImageUrl> the url request manager is not ready yet!", 6);
         return "";
       }
       return application.getUrlRequestManager().getUrlBackgrounds() + file;
@@ -1794,7 +1794,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function destroy():void
     {
-      application.trace("<" + this + " DynamicsConfig destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DynamicsConfig destroy> called.", 1);
       eventAppOrientationChanged.stopImmediatePropagation();
       eventAppWidgetModeChanged.stopImmediatePropagation();
       eventAppSoundVolumeChanged.stopImmediatePropagation();

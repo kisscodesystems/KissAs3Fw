@@ -13,6 +13,7 @@
  *
  * MAIN FEATURES:
  * - the labels, the values, the icons and the indentations come as arrays from outside
+ * - the icons can be emojis instead, the flags of the countries for example
  * - only as many elements are built as the list displays, they show the scrolled window
  * - one item or more than one item can be selected, and the empty selection can be
  *   forbidden: such a list keeps one item selected whatever it is given, and only the
@@ -55,8 +56,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function ListPanel(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " ListPanel> called.", 1);
-      application.trace("<" + this + " ListPanel> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       textType = EnumTextTypes.TEXT_TYPE_MID();
       baseList = new BaseList(application);
@@ -64,9 +65,13 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseList.setTextType(textType);
       baseScroll = new BaseScroll(application);
       addChild(baseScroll);
+      // the position of the scroll is converted into the rows of the list, an inset would
+      // be a row that is not there
+      baseScroll.setEdgeInsetsEnabled(false);
       baseList.mask = baseScroll.getMask();
       baseScroll.setEnabledHorizontal(false);
-      baseScroll.getMover().mouseDownForScrollingEnabled = false;
+      // the list keeps its own drag, on its middle and on every side of it as well
+      baseScroll.setMoversHandPressesOver(false);
       // the mouse is followed on this object and not on the mover of the scroll: that mover
       // covers the middle of the scroll only, so the first and the last element would be left
       // out of it. The mover keeps the dragging of the content, it is not touched here
@@ -83,7 +88,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseList.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), listResized);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
-      application.trace("<" + this + " ListPanel> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel> constructed.", 1);
     }
     /**
      * Returns the text type of the items of this list.
@@ -91,6 +96,43 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function getTextType():String
     {
       return textType;
+    }
+    /**
+     * Tells whether the labels of the items resolve the text keys standing in them.
+     */
+    public function getTextKeysEnabled():Boolean
+    {
+      return baseList.getTextKeysEnabled();
+    }
+    /**
+     * Sets whether the labels of the items resolve the text keys standing in them, see the
+     * BaseList.setTextKeysEnabled.
+     * @param b false to display every label as it is
+     */
+    public function setTextKeysEnabled(b:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setTextKeysEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setTextKeysEnabled> b: " + b, 0);
+      baseList.setTextKeysEnabled(b);
+    }
+    /**
+     * Tells whether the icon types of the items of this list are emoji types.
+     */
+    public function getIconsAsEmojis():Boolean
+    {
+      return baseList.getIconsAsEmojis();
+    }
+    /**
+     * Sets whether the icon types of the items of this list are emoji types, and displays
+     * the items again that way.
+     * @param b true to display the icon types as emojis
+     */
+    public function setIconsAsEmojis(b:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setIconsAsEmojis> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setIconsAsEmojis> b: " + b, 0);
+      baseList.setIconsAsEmojis(b);
+      displayFromIndex(startIndex, false);
     }
     /**
      * Returns true if this list is allowed to have nothing selected.
@@ -106,8 +148,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setCanBeEmpty(e:Boolean):void
     {
-      application.trace("<" + this + " ListPanel setCanBeEmpty> called.", 1);
-      application.trace("<" + this + " ListPanel setCanBeEmpty> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setCanBeEmpty> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setCanBeEmpty> e: " + e, 0);
       if (canBeEmpty != e)
       {
         canBeEmpty = e;
@@ -133,8 +175,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMultiple(m:Boolean):void
     {
-      application.trace("<" + this + " ListPanel setMultiple> called.", 1);
-      application.trace("<" + this + " ListPanel setMultiple> m: " + m, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setMultiple> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setMultiple> m: " + m, 0);
       if (m)
       {
         if (!multiple)
@@ -169,8 +211,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setAlwaysDispatchSelectedEvent(b:Boolean):void
     {
-      application.trace("<" + this + " ListPanel setAlwaysDispatchSelectedEvent> called.", 1);
-      application.trace("<" + this + " ListPanel setAlwaysDispatchSelectedEvent> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setAlwaysDispatchSelectedEvent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setAlwaysDispatchSelectedEvent> b: " + b, 0);
       alwaysDispatchSelectedEvent = b;
     }
     /**
@@ -187,8 +229,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setNumOfElements(num:int):void
     {
-      application.trace("<" + this + " ListPanel setNumOfElements> called.", 1);
-      application.trace("<" + this + " ListPanel setNumOfElements> num: " + num, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setNumOfElements> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setNumOfElements> num: " + num, 0);
       if (numOfElements != num && num >= 0)
       {
         numOfElements = num;
@@ -202,7 +244,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getSelectedIndexes():Array
     {
-      application.trace("<" + this + " ListPanel getSelectedIndexes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel getSelectedIndexes> called.", 1);
       const indexes:Array = new Array();
       for (var i:int = 0; i < selectedIndexes.length; i++)
       {
@@ -227,9 +269,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSelectedIndexes(indexes:Array, fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " ListPanel setSelectedIndexes> called.", 1);
-      application.trace("<" + this + " ListPanel setSelectedIndexes> indexes: " + indexes, 0);
-      application.trace("<" + this + " ListPanel setSelectedIndexes> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setSelectedIndexes> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setSelectedIndexes> indexes: " + indexes, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setSelectedIndexes> fireChangedEvent: " + fireChangedEvent, 0);
       if (indexes != null && selectedIndexes != null)
       {
         selectedIndexes.splice(0);
@@ -256,7 +298,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function clearSelectedIndexes():void
     {
-      application.trace("<" + this + " ListPanel clearSelectedIndexes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel clearSelectedIndexes> called.", 1);
       if (selectedIndexes != null)
       {
         selectedIndexes.splice(0);
@@ -272,8 +314,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setStartIndex(index:int):void
     {
-      application.trace("<" + this + " ListPanel setStartIndex> called.", 1);
-      application.trace("<" + this + " ListPanel setStartIndex> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setStartIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setStartIndex> index: " + index, 0);
       if (startIndex != validStartIndex(index))
       {
         startIndex = validStartIndex(index);
@@ -287,16 +329,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      * indexes, the icons and the indentations are optional.
      * @param labels the text codes of the items
      * @param values the values of the items
-     * @param icons the icon types of the items, no icon at all when it is null
+     * @param icons the icon types of the items, or their emoji types when the icon types
+     *              are emoji types, no icon at all when it is null
      * @param tabcnts the numbers of the tabulators the items are indented by, none when null
      */
     public function setArrays(labels:Array, values:Array, icons:Array = null, tabcnts:Array = null):void
     {
-      application.trace("<" + this + " ListPanel setArrays> called.", 1);
-      application.trace("<" + this + " ListPanel setArrays> labels: " + labels, 0);
-      application.trace("<" + this + " ListPanel setArrays> values: " + values, 0);
-      application.trace("<" + this + " ListPanel setArrays> icons: " + icons, 0);
-      application.trace("<" + this + " ListPanel setArrays> tabcnts: " + tabcnts, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setArrays> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setArrays> labels: " + labels, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setArrays> values: " + values, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setArrays> icons: " + icons, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setArrays> tabcnts: " + tabcnts, 0);
       arrayLabels = labels;
       arrayValues = values;
       arrayIcons = icons != null ? icons : filledArray(arrayLabels.length, "");
@@ -318,12 +361,12 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function refreshItem(i:int, label:String, value:String, icon:String = null, tabcnt:int = -1):void
     {
-      application.trace("<" + this + " ListPanel refreshItem> called.", 1);
-      application.trace("<" + this + " ListPanel refreshItem> i: " + i, 0);
-      application.trace("<" + this + " ListPanel refreshItem> label: " + label, 0);
-      application.trace("<" + this + " ListPanel refreshItem> value: " + value, 0);
-      application.trace("<" + this + " ListPanel refreshItem> icon: " + icon, 0);
-      application.trace("<" + this + " ListPanel refreshItem> tabcnt: " + tabcnt, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel refreshItem> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel refreshItem> i: " + i, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel refreshItem> label: " + label, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel refreshItem> value: " + value, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel refreshItem> icon: " + icon, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel refreshItem> tabcnt: " + tabcnt, 0);
       if (arrayLabels != null && arrayValues != null && arrayIcons != null && arrayTabcnts != null)
       {
         if (i < arrayLabels.length)
@@ -379,8 +422,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " ListPanel setEnabled> called.", 1);
-      application.trace("<" + this + " ListPanel setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setEnabled> e: " + e, 0);
       super.setEnabled(e);
       if (getEnabled())
       {
@@ -400,8 +443,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " ListPanel setDw> called.", 1);
-      application.trace("<" + this + " ListPanel setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         super.setDw(newdw);
@@ -416,9 +459,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " ListPanel setDh> called.", 1);
-      application.trace("<" + this + " ListPanel setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ListPanel setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setDh> do nothing.", 1);
     }
     /**
      * The height of this list comes from the number of the displayed elements, so it does
@@ -428,10 +471,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ListPanel setDwh> called.", 1);
-      application.trace("<" + this + " ListPanel setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " ListPanel setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ListPanel setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setDwh> do nothing.", 1);
     }
     /**
      * Selects the very first item of this list when the selection has been left empty while
@@ -441,7 +484,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function keepOneItemSelected():Boolean
     {
-      application.trace("<" + this + " ListPanel keepOneItemSelected> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel keepOneItemSelected> called.", 1);
       if (!canBeEmpty && selectedIndexes.length == 0 && arrayLabels.length > 0)
       {
         selectedIndexes.push(0);
@@ -456,9 +499,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function filledArray(length:int, value:Object):Array
     {
-      application.trace("<" + this + " ListPanel filledArray> called.", 1);
-      application.trace("<" + this + " ListPanel filledArray> length: " + length, 0);
-      application.trace("<" + this + " ListPanel filledArray> value: " + value, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel filledArray> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel filledArray> length: " + length, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel filledArray> value: " + value, 0);
       const filled:Array = new Array(length);
       for (var i:int = 0; i < filled.length; i++)
       {
@@ -472,8 +515,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function validStartIndex(index:int):int
     {
-      application.trace("<" + this + " ListPanel validStartIndex> called.", 1);
-      application.trace("<" + this + " ListPanel validStartIndex> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel validStartIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel validStartIndex> index: " + index, 0);
       return Math.max(0, Math.min(index, arrayLabels.length - baseList.getNumOfElements()));
     }
     /**
@@ -482,8 +525,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function topReached(e:Event):void
     {
-      application.trace("<" + this + " ListPanel topReached> called.", 1);
-      application.trace("<" + this + " ListPanel topReached> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel topReached> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel topReached> e: " + e, 0);
       startIndex = 0;
       displayFromIndex(startIndex, false);
     }
@@ -493,8 +536,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function bottomReached(e:Event):void
     {
-      application.trace("<" + this + " ListPanel bottomReached> called.", 1);
-      application.trace("<" + this + " ListPanel bottomReached> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel bottomReached> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel bottomReached> e: " + e, 0);
       startIndex = arrayLabels.length - baseList.getNumOfElements();
       displayFromIndex(startIndex, false);
     }
@@ -504,8 +547,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposContent(e:Event):void
     {
-      application.trace("<" + this + " ListPanel reposContent> called.", 1);
-      application.trace("<" + this + " ListPanel reposContent> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel reposContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel reposContent> e: " + e, 0);
       displayFromIndex(-Math.round(baseScroll.getCyContent() / application.getDynamicsConfig().getTextFieldHeight(baseList.getTextType())), false);
       baseListRepos();
     }
@@ -514,7 +557,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function baseListRepos():void
     {
-      application.trace("<" + this + " ListPanel baseListRepos> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel baseListRepos> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       const lineThickness:int = application.getDynamicsConfig().getAppLineThickness();
       baseList.setCx(baseScroll.getMask().x + padding - lineThickness);
@@ -526,8 +569,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listResized(e:Event):void
     {
-      application.trace("<" + this + " ListPanel listResized> called.", 1);
-      application.trace("<" + this + " ListPanel listResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel listResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel listResized> e: " + e, 0);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       baseScroll.setDwh(baseList.getDw() + 2 * padding, baseList.getDh() + 2 * padding);
       super.setDwh(baseScroll.getDw(), baseScroll.getDh());
@@ -539,7 +582,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setBaseScrollDhContent():void
     {
-      application.trace("<" + this + " ListPanel setBaseScrollDhContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel setBaseScrollDhContent> called.", 1);
       if (baseScroll != null)
       {
         baseScroll.setDhContent(arrayLabels.length * application.getDynamicsConfig().getTextFieldHeight(baseList.getTextType())
@@ -554,9 +597,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayFromIndex(index:int, buttonDown:Boolean):void
     {
-      application.trace("<" + this + " ListPanel displayFromIndex> called.", 1);
-      application.trace("<" + this + " ListPanel displayFromIndex> index: " + index, 0);
-      application.trace("<" + this + " ListPanel displayFromIndex> buttonDown: " + buttonDown, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel displayFromIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel displayFromIndex> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel displayFromIndex> buttonDown: " + buttonDown, 0);
       startIndex = validStartIndex(index);
       for (var i:int = 0; i < baseList.getNumOfElements(); i++)
       {
@@ -572,9 +615,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function markFromIndex(index:int, buttonDown:Boolean):void
     {
-      application.trace("<" + this + " ListPanel markFromIndex> called.", 1);
-      application.trace("<" + this + " ListPanel markFromIndex> index: " + index, 0);
-      application.trace("<" + this + " ListPanel markFromIndex> buttonDown: " + buttonDown, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel markFromIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel markFromIndex> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel markFromIndex> buttonDown: " + buttonDown, 0);
       startIndex = validStartIndex(index);
       const elementIndexByMouse:int = getActualElementIndexByMouse();
       for (var i:int = 0; i < baseList.getNumOfElements(); i++)
@@ -600,7 +643,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getActualElementIndexByMouse():int
     {
-      application.trace("<" + this + " ListPanel getActualElementIndexByMouse> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel getActualElementIndexByMouse> called.", 1);
       // everything is measured in the coordinates of the list itself: the mover of the scroll
       // has no dimensions of its own at all, only a drawn hit area, and it stands away from
       // the origin of the scroll as well
@@ -609,7 +652,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         // every element begins at its own index times the height of one text field
         const index:int = Math.floor(baseList.mouseY / application.getDynamicsConfig().getTextFieldHeight(baseList.getTextType()));
-        application.trace("<" + this + " ListPanel getActualElementIndexByMouse> index: " + index, 0);
+        if (application.isTraced(0)) application.trace("<" + this + " ListPanel getActualElementIndexByMouse> index: " + index, 0);
         return index >= 0 && index < baseList.getNumOfElements() ? index : -1;
       }
       else
@@ -623,8 +666,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchSelectedChanged(fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " ListPanel dispatchSelectedChanged> called.", 1);
-      application.trace("<" + this + " ListPanel dispatchSelectedChanged> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel dispatchSelectedChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel dispatchSelectedChanged> fireChangedEvent: " + fireChangedEvent, 0);
       selectedIndexes.sort();
       // the redrawing below happens in every case: the newly selected items have to be
       // displayed as the selected ones whoever has selected them
@@ -642,8 +685,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listRollOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " ListPanel listRollOver> called.", 1);
-      application.trace("<" + this + " ListPanel listRollOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel listRollOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel listRollOver> e: " + e, 0);
       addEventListener(MouseEvent.MOUSE_MOVE, listMouseMove);
       addEventListener(MouseEvent.MOUSE_DOWN, listMouseDown);
       addEventListener(MouseEvent.CLICK, listMouseClick);
@@ -654,8 +697,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listRollOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " ListPanel listRollOut> called.", 1);
-      application.trace("<" + this + " ListPanel listRollOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel listRollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel listRollOut> e: " + e, 0);
       removeEventListener(MouseEvent.MOUSE_MOVE, listMouseMove);
       removeEventListener(MouseEvent.MOUSE_DOWN, listMouseDown);
       removeEventListener(MouseEvent.CLICK, listMouseClick);
@@ -667,7 +710,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listMouseMove(e:MouseEvent):void
     {
-      application.trace("<" + this + " ListPanel listMouseMove> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel listMouseMove> called.", 0);
       if (e.buttonDown)
       {
         displayFromIndex(startIndex, true);
@@ -687,8 +730,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " ListPanel listMouseDown> called.", 1);
-      application.trace("<" + this + " ListPanel listMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel listMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel listMouseDown> e: " + e, 0);
       origMouseX = int(mouseX);
       origMouseY = int(mouseY);
       displayFromIndex(startIndex, true);
@@ -707,8 +750,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listMouseClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " ListPanel listMouseClick> called.", 1);
-      application.trace("<" + this + " ListPanel listMouseClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel listMouseClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel listMouseClick> e: " + e, 0);
       const clickGap:int = application.getComponentsConfig().getClickGap();
       const elementIndexByMouse:int = getActualElementIndexByMouse();
       if (Math.abs(origMouseX - int(mouseX)) < clickGap && Math.abs(origMouseY - int(mouseY)) < clickGap
@@ -759,8 +802,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paddingChanged(e:Event):void
     {
-      application.trace("<" + this + " ListPanel paddingChanged> called.", 1);
-      application.trace("<" + this + " ListPanel paddingChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel paddingChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel paddingChanged> e: " + e, 0);
       if (application != null)
       {
         setBaseScrollDhContent();
@@ -774,8 +817,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function lineThicknessChanged(e:Event):void
     {
-      application.trace("<" + this + " ListPanel lineThicknessChanged> called.", 1);
-      application.trace("<" + this + " ListPanel lineThicknessChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel lineThicknessChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel lineThicknessChanged> e: " + e, 0);
       if (application != null)
       {
         setBaseScrollDhContent();
@@ -787,8 +830,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " ListPanel destroy> called.", 1);
-      application.trace("<" + this + " ListPanel destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ListPanel destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       removeEventListener(MouseEvent.ROLL_OVER, listRollOver);
       removeEventListener(MouseEvent.ROLL_OUT, listRollOut);
       removeEventListener(MouseEvent.MOUSE_MOVE, listMouseMove);
@@ -796,10 +839,10 @@ package com.kisscodesystems.KissAs3Fw.ui
       removeEventListener(MouseEvent.CLICK, listMouseClick);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
-      application.trace("<" + this + " ListPanel destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       selectedIndexes.splice(0);
-      application.trace("<" + this + " ListPanel destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ListPanel destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       textType = null;
       baseList = null;

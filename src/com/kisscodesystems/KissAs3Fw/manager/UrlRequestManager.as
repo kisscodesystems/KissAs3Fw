@@ -83,11 +83,11 @@ package com.kisscodesystems.KissAs3Fw.manager
     public function UrlRequestManager(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<UrlRequestManager> called.", 1);
-      application.trace("<UrlRequestManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager> applicationRef: " + applicationRef, 0);
       initializeConnections();
       initializeUrls();
-      application.trace("<UrlRequestManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager> constructed.", 1);
     }
     /**
      * Returns the url of the folder the background images of the displaying styles are
@@ -165,15 +165,15 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function send(url:String, uri:String, method:String, data:Object, onUrlStatus:Function, onUrlError:Function, dataFormat:String = null):URLLoader
     {
-      application.trace("<UrlRequestManager send> called.", 1);
-      application.trace("<UrlRequestManager send> url: " + url, 0);
-      application.trace("<UrlRequestManager send> uri: " + uri, 0);
-      application.trace("<UrlRequestManager send> method: " + method, 0);
-      application.trace("<UrlRequestManager send> data: " + data, 0);
-      application.trace("<UrlRequestManager send> onUrlStatus: " + onUrlStatus, 0);
-      application.trace("<UrlRequestManager send> onUrlError: " + onUrlError, 0);
-      application.trace("<UrlRequestManager send> dataFormat: " + dataFormat, 0);
-      application.trace("<UrlRequestManager send> creating loader.", 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager send> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> url: " + url, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> uri: " + uri, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> method: " + method, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> data: " + data, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> onUrlStatus: " + onUrlStatus, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> onUrlError: " + onUrlError, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> dataFormat: " + dataFormat, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> creating loader.", 0);
       const urlLoader:URLLoader = new URLLoader();
       urlLoader.dataFormat = dataFormat == null ? URLLoaderDataFormat.VARIABLES : dataFormat;
       if (onUrlStatus != null)
@@ -199,23 +199,23 @@ package com.kisscodesystems.KissAs3Fw.manager
       const urlVariables:URLVariables = new URLVariables();
       if (data != null)
       {
-        application.trace("<UrlRequestManager send> setting variables.", 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager send> setting variables.", 0);
         for (var key:String in data)
         {
           urlVariables[key] = data[key];
-          application.trace("<UrlRequestManager send> urlVariables[\"" + key + "\"] = " + urlVariables[key], 0);
+          if (application.isTraced(0)) application.trace("<UrlRequestManager send> urlVariables[\"" + key + "\"] = " + urlVariables[key], 0);
         }
       }
       else
       {
-        application.trace("<UrlRequestManager send> variables remain empty.", 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager send> variables remain empty.", 0);
       }
-      application.trace("<UrlRequestManager send> creating urlrequest.", 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> creating urlrequest.", 0);
       const urlRequest:URLRequest = new URLRequest();
       urlRequest.data = urlVariables;
       urlRequest.method = method;
       urlRequest.url = url + uri;
-      application.trace("<UrlRequestManager send> sending..", 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager send> sending..", 0);
       urlLoader.load(urlRequest);
       return urlLoader;
     }
@@ -229,20 +229,20 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function setConnectionGroupHandler(groupKey:String, onUrlStatus:Function):Boolean
     {
-      application.trace("<UrlRequestManager setConnectionGroupHandler> called.", 1);
-      application.trace("<UrlRequestManager setConnectionGroupHandler> groupKey: " + groupKey, 0);
-      application.trace("<UrlRequestManager setConnectionGroupHandler> onUrlStatus: " + onUrlStatus, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager setConnectionGroupHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager setConnectionGroupHandler> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager setConnectionGroupHandler> onUrlStatus: " + onUrlStatus, 0);
       const connectionGroup:Object = getConnectionGroup(groupKey);
       if (connectionGroup == null)
       {
-        application.trace("<UrlRequestManager setConnectionGroupHandler> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager setConnectionGroupHandler> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       for (var connectionKey:String in connectionGroup)
       {
         setConnectionParam(groupKey, connectionKey, "onUrlStatus", onUrlStatus);
       }
-      application.trace("<UrlRequestManager setConnectionGroupHandler> the handler of every connection of this group is set.", 1);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager setConnectionGroupHandler> the handler of every connection of this group is set.", 1);
       return true;
     }
     /**
@@ -258,12 +258,12 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function loadByConnectionGroup(groupKey:String, uri:String, method:String, data:Object, onUrlStatus:Function):Boolean
     {
-      application.trace("<UrlRequestManager loadByConnectionGroup> called.", 1);
-      application.trace("<UrlRequestManager loadByConnectionGroup> groupKey: " + groupKey, 0);
-      application.trace("<UrlRequestManager loadByConnectionGroup> uri: " + uri, 0);
-      application.trace("<UrlRequestManager loadByConnectionGroup> method: " + method, 0);
-      application.trace("<UrlRequestManager loadByConnectionGroup> data: " + data, 0);
-      application.trace("<UrlRequestManager loadByConnectionGroup> onUrlStatus: " + onUrlStatus, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager loadByConnectionGroup> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnectionGroup> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnectionGroup> uri: " + uri, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnectionGroup> method: " + method, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnectionGroup> data: " + data, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnectionGroup> onUrlStatus: " + onUrlStatus, 0);
       return loadOnConnection(getDefaultConnection(groupKey), uri, method, data, onUrlStatus);
     }
     /**
@@ -277,13 +277,13 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function loadByConnection(groupKey:String, connectionKey:String, uri:String, method:String, data:Object, onUrlStatus:Function):Boolean
     {
-      application.trace("<UrlRequestManager loadByConnection> called.", 1);
-      application.trace("<UrlRequestManager loadByConnection> groupKey: " + groupKey, 0);
-      application.trace("<UrlRequestManager loadByConnection> connectionKey: " + connectionKey, 0);
-      application.trace("<UrlRequestManager loadByConnection> uri: " + uri, 0);
-      application.trace("<UrlRequestManager loadByConnection> method: " + method, 0);
-      application.trace("<UrlRequestManager loadByConnection> data: " + data, 0);
-      application.trace("<UrlRequestManager loadByConnection> onUrlStatus: " + onUrlStatus, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager loadByConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnection> uri: " + uri, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnection> method: " + method, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnection> data: " + data, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadByConnection> onUrlStatus: " + onUrlStatus, 0);
       return loadOnConnection(getConnection(groupKey, connectionKey), uri, method, data, onUrlStatus);
     }
     /**
@@ -302,20 +302,20 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function loadActiveServers(uri:String, onUrlStatus:Function, onUrlError:Function):URLLoader
     {
-      application.trace("<UrlRequestManager loadActiveServers> called.", 1);
-      application.trace("<UrlRequestManager loadActiveServers> uri: " + uri, 0);
-      application.trace("<UrlRequestManager loadActiveServers> onUrlStatus: " + onUrlStatus, 0);
-      application.trace("<UrlRequestManager loadActiveServers> onUrlError: " + onUrlError, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager loadActiveServers> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadActiveServers> uri: " + uri, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadActiveServers> onUrlStatus: " + onUrlStatus, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadActiveServers> onUrlError: " + onUrlError, 0);
       if (serverGroupKey == "")
       {
-        application.trace("<UrlRequestManager loadActiveServers> the group of the servers of this manager is not set, so there is no server to ask at all!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager loadActiveServers> the group of the servers of this manager is not set, so there is no server to ask at all!", 6);
         return null;
       }
       const urlObject:Object = getConnectionParam(serverGroupKey
         , getDefaultConnectionKey(serverGroupKey), "url");
       if (urlObject == null)
       {
-        application.trace("<UrlRequestManager loadActiveServers> the group of the servers holds no server to ask!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager loadActiveServers> the group of the servers holds no server to ask!", 6);
         return null;
       }
       // the answer of this api is plain text and no query string of variables at all
@@ -330,7 +330,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     override protected function synchronizeServers():Boolean
     {
-      application.trace("<UrlRequestManager synchronizeServers> called.", 1);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager synchronizeServers> called.", 1);
       const synchronized:Boolean = super.synchronizeServers();
       if (synchronized)
       {
@@ -347,8 +347,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function initializeConnections():void
     {
-      application.trace("<UrlRequestManager initializeConnections> called.", 1);
-      application.trace("<UrlRequestManager initializeConnections> the extenders of this class build their connection groups here.", 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager initializeConnections> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager initializeConnections> the extenders of this class build their connection groups here.", 0);
     }
     /**
      * Fills in the urls of the outside world this application talks to. The framework
@@ -358,8 +358,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function initializeUrls():void
     {
-      application.trace("<UrlRequestManager initializeUrls> called.", 1);
-      application.trace("<UrlRequestManager initializeUrls> the extenders of this class assign their own urls here.", 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager initializeUrls> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager initializeUrls> the extenders of this class assign their own urls here.", 0);
     }
     /**
      * Handles the open event of a managed url loader.
@@ -367,8 +367,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function openHandler0(e:Event):void
     {
-      application.trace("<UrlRequestManager openHandler0> called.", 1);
-      application.trace("<UrlRequestManager openHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager openHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager openHandler0> e: " + e, 0);
     }
     /**
      * Handles the complete event of a managed url loader: the request of its connection is
@@ -379,13 +379,13 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function completeHandler0(e:Event):void
     {
-      application.trace("<UrlRequestManager completeHandler0> called.", 1);
-      application.trace("<UrlRequestManager completeHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager completeHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager completeHandler0> e: " + e, 0);
       const urlLoader:URLLoader = URLLoader(e.target);
       const connectionObject:Object = findConnectionObjectByUrlLoader(urlLoader);
       if (connectionObject == null)
       {
-        application.trace("<UrlRequestManager completeHandler0> cannot find the object of this url loader, quit.", 1);
+        if (application.isTraced(1)) application.trace("<UrlRequestManager completeHandler0> cannot find the object of this url loader, quit.", 1);
         return;
       }
       connectionObject["busy"] = false;
@@ -402,8 +402,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function httpResponseStatusHandler0(e:HTTPStatusEvent):void
     {
-      application.trace("<UrlRequestManager httpResponseStatusHandler0> called.", 1);
-      application.trace("<UrlRequestManager httpResponseStatusHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager httpResponseStatusHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager httpResponseStatusHandler0> e: " + e, 0);
     }
     /**
      * Handles the http status event of a managed url loader.
@@ -411,8 +411,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function httpStatusHandler0(e:HTTPStatusEvent):void
     {
-      application.trace("<UrlRequestManager httpStatusHandler0> called.", 1);
-      application.trace("<UrlRequestManager httpStatusHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager httpStatusHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager httpStatusHandler0> e: " + e, 0);
     }
     /**
      * Handles the progress event of a managed url loader.
@@ -420,8 +420,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function progressHandler0(e:ProgressEvent):void
     {
-      application.trace("<UrlRequestManager progressHandler0> called.", 1);
-      application.trace("<UrlRequestManager progressHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager progressHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager progressHandler0> e: " + e, 0);
     }
     /**
      * Handles the io error event of a managed url loader and tries to resend the request.
@@ -429,8 +429,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function ioErrorHandler0(e:IOErrorEvent):void
     {
-      application.trace("<UrlRequestManager ioErrorHandler0> called.", 1);
-      application.trace("<UrlRequestManager ioErrorHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager ioErrorHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager ioErrorHandler0> e: " + e, 0);
       resendLogic(e);
     }
     /**
@@ -439,8 +439,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function securityErrorHandler0(e:SecurityErrorEvent):void
     {
-      application.trace("<UrlRequestManager securityErrorHandler0> called.", 1);
-      application.trace("<UrlRequestManager securityErrorHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager securityErrorHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager securityErrorHandler0> e: " + e, 0);
       resendLogic(e);
     }
     /**
@@ -453,26 +453,26 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function loadOnConnection(connectionObject:Object, uri:String, method:String, data:Object, onUrlStatus:Function):Boolean
     {
-      application.trace("<UrlRequestManager loadOnConnection> called.", 1);
-      application.trace("<UrlRequestManager loadOnConnection> connectionObject: " + connectionObject, 0);
-      application.trace("<UrlRequestManager loadOnConnection> uri: " + uri, 0);
-      application.trace("<UrlRequestManager loadOnConnection> method: " + method, 0);
-      application.trace("<UrlRequestManager loadOnConnection> data: " + data, 0);
-      application.trace("<UrlRequestManager loadOnConnection> onUrlStatus: " + onUrlStatus, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager loadOnConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> connectionObject: " + connectionObject, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> uri: " + uri, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> method: " + method, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> data: " + data, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> onUrlStatus: " + onUrlStatus, 0);
       if (connectionObject == null)
       {
-        application.trace("<UrlRequestManager loadOnConnection> connectionObject is null!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager loadOnConnection> connectionObject is null!", 6);
         return false;
       }
       prepareConnection(connectionObject);
       if (connectionObject["url"] == "")
       {
-        application.trace("<UrlRequestManager loadOnConnection> url of connectionObject is empty!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager loadOnConnection> url of connectionObject is empty!", 6);
         return false;
       }
       if (connectionObject["busy"])
       {
-        application.trace("<UrlRequestManager loadOnConnection> connectionObject is busy!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager loadOnConnection> connectionObject is busy!", 6);
         return false;
       }
       connectionObject["busy"] = true;
@@ -494,7 +494,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       if (!(connectionObject["urlLoader"] is URLLoader))
       {
-        application.trace("<UrlRequestManager loadOnConnection> urlLoader of connectionObject is not a URLLoader!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager loadOnConnection> urlLoader of connectionObject is not a URLLoader!", 6);
         // this connection is carrying no request after all, so it is a free one again:
         // a busy flag left standing here would block every further request of it
         connectionObject["busy"] = false;
@@ -508,27 +508,27 @@ package com.kisscodesystems.KissAs3Fw.manager
       const urlVariables:URLVariables = new URLVariables();
       if (data != null)
       {
-        application.trace("<UrlRequestManager loadOnConnection> setting variables.", 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> setting variables.", 0);
         for (var key:String in data)
         {
           urlVariables[key] = data[key];
-          application.trace("<UrlRequestManager loadOnConnection> urlVariables[\"" + key + "\"] = " + urlVariables[key], 0);
+          if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> urlVariables[\"" + key + "\"] = " + urlVariables[key], 0);
         }
       }
       else
       {
-        application.trace("<UrlRequestManager loadOnConnection> variables remain empty.", 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> variables remain empty.", 0);
       }
       var urlRequest:URLRequest = null;
       if (connectionObject["urlRequest"] == null)
       {
-        application.trace("<UrlRequestManager loadOnConnection> creating urlrequest.", 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> creating urlrequest.", 0);
         urlRequest = new URLRequest();
         connectionObject["urlRequest"] = urlRequest;
       }
       else
       {
-        application.trace("<UrlRequestManager loadOnConnection> urlrequest is existing.", 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager loadOnConnection> urlrequest is existing.", 0);
         urlRequest = connectionObject["urlRequest"];
       }
       urlRequest.data = urlVariables;
@@ -543,11 +543,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function findConnectionObjectByUrlLoader(urlLoader:URLLoader):Object
     {
-      application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> called.", 1);
-      application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> urlLoader: " + urlLoader, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> urlLoader: " + urlLoader, 0);
       if (urlLoader == null)
       {
-        application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> urlLoader is null!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> urlLoader is null!", 6);
         return null;
       }
       for (var groupKey:String in connectionGroups)
@@ -558,14 +558,14 @@ package com.kisscodesystems.KissAs3Fw.manager
           {
             if (urlLoader == URLLoader(connectionGroups[groupKey][connectionKey]["urlLoader"]))
             {
-              application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> object is found.", 1);
-              application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> object: " + connectionGroups[groupKey][connectionKey], 0);
+              if (application.isTraced(1)) application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> object is found.", 1);
+              if (application.isTraced(0)) application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> object: " + connectionGroups[groupKey][connectionKey], 0);
               return connectionGroups[groupKey][connectionKey];
             }
           }
         }
       }
-      application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> object is not found.", 1);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager findConnectionObjectByUrlLoader> object is not found.", 1);
       return null;
     }
     /**
@@ -574,50 +574,50 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     override protected function prepareConnection(connectionObject:Object):void
     {
-      application.trace("<UrlRequestManager prepareConnection> called.", 1);
-      application.trace("<UrlRequestManager prepareConnection> connectionObject: " + connectionObject, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager prepareConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject: " + connectionObject, 0);
       if (connectionObject == null)
       {
-        application.trace("<UrlRequestManager prepareConnection> connectionObject is null!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager prepareConnection> connectionObject is null!", 6);
         return;
       }
       super.prepareConnection(connectionObject);
       if (connectionObject["url"] == undefined || connectionObject["url"] == null)
       {
         connectionObject["url"] = "";
-        application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"url\" ] = " + connectionObject["url"], 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"url\" ] = " + connectionObject["url"], 0);
       }
       if (connectionObject["dataFormat"] == undefined || connectionObject["dataFormat"] == null)
       {
         connectionObject["dataFormat"] = URLLoaderDataFormat.VARIABLES;
-        application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"dataFormat\" ] = " + connectionObject["dataFormat"], 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"dataFormat\" ] = " + connectionObject["dataFormat"], 0);
       }
       if (connectionObject["urlLoader"] == undefined)
       {
         connectionObject["urlLoader"] = null;
-        application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"urlLoader\" ] = " + connectionObject["urlLoader"], 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"urlLoader\" ] = " + connectionObject["urlLoader"], 0);
       }
       if (connectionObject["urlRequest"] == undefined)
       {
         connectionObject["urlRequest"] = null;
-        application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"urlRequest\" ] = " + connectionObject["urlRequest"], 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"urlRequest\" ] = " + connectionObject["urlRequest"], 0);
       }
       if (connectionObject["onUrlStatus"] == undefined)
       {
         connectionObject["onUrlStatus"] = null;
-        application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"onUrlStatus\" ] = " + connectionObject["onUrlStatus"], 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"onUrlStatus\" ] = " + connectionObject["onUrlStatus"], 0);
       }
       if (connectionObject["busy"] == undefined)
       {
         connectionObject["busy"] = false;
-        application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"busy\" ] = " + connectionObject["busy"], 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"busy\" ] = " + connectionObject["busy"], 0);
       }
       if (connectionObject["tries"] == undefined)
       {
         connectionObject["tries"] = 0;
-        application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"tries\" ] = " + connectionObject["tries"], 0);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject [ \"tries\" ] = " + connectionObject["tries"], 0);
       }
-      application.trace("<UrlRequestManager prepareConnection> connectionObject is initialized.", 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager prepareConnection> connectionObject is initialized.", 0);
     }
     /**
      * Closes and removes the url loader of the given connection, then removes the connection.
@@ -626,22 +626,22 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     override protected function removeConnection(groupKey:String, connectionKey:String):Boolean
     {
-      application.trace("<UrlRequestManager removeConnection> called.", 1);
-      application.trace("<UrlRequestManager removeConnection> groupKey: " + groupKey, 0);
-      application.trace("<UrlRequestManager removeConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager removeConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager removeConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager removeConnection> connectionKey: " + connectionKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<UrlRequestManager removeConnection> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager removeConnection> connectionGroups is null!", 6);
         return false;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<UrlRequestManager removeConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager removeConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       if (connectionGroups[groupKey][connectionKey] == undefined)
       {
-        application.trace("<UrlRequestManager removeConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager removeConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
         return false;
       }
       const connectionObject:Object = getConnection(groupKey, connectionKey);
@@ -671,23 +671,23 @@ package com.kisscodesystems.KissAs3Fw.manager
             }
             catch (closeException:*)
             {
-              application.trace("<UrlRequestManager removeConnection> urlLoader closing exception, maybe there is no loading: " + closeException, 7);
+              if (application.isTraced(7)) application.trace("<UrlRequestManager removeConnection> urlLoader closing exception, maybe there is no loading: " + closeException, 7);
             }
-            application.trace("<UrlRequestManager removeConnection> urlLoader is now closed.", 1);
+            if (application.isTraced(1)) application.trace("<UrlRequestManager removeConnection> urlLoader is now closed.", 1);
           }
           else
           {
-            application.trace("<UrlRequestManager removeConnection> urlLoader is null!", 6);
+            if (application.isTraced(6)) application.trace("<UrlRequestManager removeConnection> urlLoader is null!", 6);
           }
         }
         catch (exception:*)
         {
-          application.trace("<UrlRequestManager removeConnection> exception: " + exception, 7);
+          if (application.isTraced(7)) application.trace("<UrlRequestManager removeConnection> exception: " + exception, 7);
         }
       }
       else
       {
-        application.trace("<UrlRequestManager removeConnection> connection or urlLoader cannot be found!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager removeConnection> connection or urlLoader cannot be found!", 6);
       }
       return super.removeConnection(groupKey, connectionKey);
     }
@@ -701,47 +701,47 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     private function resendLogic(e:Event):void
     {
-      application.trace("<UrlRequestManager resendLogic> called.", 1);
-      application.trace("<UrlRequestManager resendLogic> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager resendLogic> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager resendLogic> e: " + e, 0);
       if (e == null)
       {
-        application.trace("<UrlRequestManager resendLogic> e is null!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager resendLogic> e is null!", 6);
         return;
       }
       if (!(e.target is URLLoader))
       {
-        application.trace("<UrlRequestManager resendLogic> e.target is not a URLLoader object!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager resendLogic> e.target is not a URLLoader object!", 6);
         return;
       }
       const urlLoader:URLLoader = URLLoader(e.target);
       const connectionObject:Object = findConnectionObjectByUrlLoader(urlLoader);
       if (connectionObject == null)
       {
-        application.trace("<UrlRequestManager resendLogic> cannot find the object of this url loader, quit.", 1);
+        if (application.isTraced(1)) application.trace("<UrlRequestManager resendLogic> cannot find the object of this url loader, quit.", 1);
         return;
       }
       connectionObject["busy"] = false;
       const groupKey:String = "" + connectionObject["groupKey"];
       const connectionKey:String = "" + connectionObject["connectionKey"];
       const tries:int = int(connectionObject["tries"]);
-      application.trace("<UrlRequestManager resendLogic> this request has been sent to " + tries + " server(s) of the group " + groupKey + " already.", 0);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager resendLogic> this request has been sent to " + tries + " server(s) of the group " + groupKey + " already.", 0);
       if (tries >= getConnectionCount(groupKey))
       {
-        application.trace("<UrlRequestManager resendLogic> every server of the group " + groupKey + " has failed with this request!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager resendLogic> every server of the group " + groupKey + " has failed with this request!", 6);
         giveUpRequest(connectionObject);
         return;
       }
       const anotherConnectionObject:Object = anotherConnectionAfterFailure(groupKey, connectionKey);
       if (anotherConnectionObject == null)
       {
-        application.trace("<UrlRequestManager resendLogic> there is no other server this request could be repeated on!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager resendLogic> there is no other server this request could be repeated on!", 6);
         giveUpRequest(connectionObject);
         return;
       }
       const urlRequest:URLRequest = connectionObject["urlRequest"] as URLRequest;
       if (urlRequest == null)
       {
-        application.trace("<UrlRequestManager resendLogic> urlRequest of the failed connection is not there any more!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager resendLogic> urlRequest of the failed connection is not there any more!", 6);
         giveUpRequest(connectionObject);
         return;
       }
@@ -751,19 +751,19 @@ package com.kisscodesystems.KissAs3Fw.manager
       const onUrlStatus:Function = connectionObject["onUrlStatus"] as Function;
       if (!setDefaultConnection(groupKey, "" + anotherConnectionObject["connectionKey"]))
       {
-        application.trace("<UrlRequestManager resendLogic> unable to set the other server as the default one of its group!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager resendLogic> unable to set the other server as the default one of its group!", 6);
       }
       if (loadOnConnection(anotherConnectionObject, uri, method, data, onUrlStatus))
       {
         // the load above has just started this request over on the other server, so it
         // counts the tries of it from one: the ones of the failed server are added here
         anotherConnectionObject["tries"] = tries + 1;
-        application.trace("<UrlRequestManager resendLogic> the request is repeated on another server of the group silently.", 1);
-        application.trace("<UrlRequestManager resendLogic> the connectionKey of that server: " + anotherConnectionObject["connectionKey"], 0);
+        if (application.isTraced(1)) application.trace("<UrlRequestManager resendLogic> the request is repeated on another server of the group silently.", 1);
+        if (application.isTraced(0)) application.trace("<UrlRequestManager resendLogic> the connectionKey of that server: " + anotherConnectionObject["connectionKey"], 0);
       }
       else
       {
-        application.trace("<UrlRequestManager resendLogic> the request cannot be repeated on the other server!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager resendLogic> the request cannot be repeated on the other server!", 6);
         giveUpRequest(connectionObject);
       }
     }
@@ -775,11 +775,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     private function giveUpRequest(connectionObject:Object):void
     {
-      application.trace("<UrlRequestManager giveUpRequest> called.", 1);
-      application.trace("<UrlRequestManager giveUpRequest> connectionObject: " + connectionObject, 0);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager giveUpRequest> called.", 1);
+      if (application.isTraced(0)) application.trace("<UrlRequestManager giveUpRequest> connectionObject: " + connectionObject, 0);
       if (connectionObject == null)
       {
-        application.trace("<UrlRequestManager giveUpRequest> connectionObject is null!", 6);
+        if (application.isTraced(6)) application.trace("<UrlRequestManager giveUpRequest> connectionObject is null!", 6);
         return;
       }
       connectionObject["tries"] = 0;
@@ -794,7 +794,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     override public function destroy():void
     {
-      application.trace("<UrlRequestManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<UrlRequestManager destroy> called.", 1);
       if (connectionGroups != null)
       {
         const groupKeys:Array = new Array();

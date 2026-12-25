@@ -49,11 +49,12 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function DatePicker(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " DatePicker> called.", 1);
-      application.trace("<" + this + " DatePicker> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       eventStepped = new Event(EnumEvents.EVENT_STEPPED());
       textLabel = new TextLabel(application);
+      textLabel.setPaddingEnabled(false);
       baseWorkingButton.getContentSprite().addChild(textLabel);
       textLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
       // the icon names what this picker offers, and it stays there for its whole life:
@@ -74,7 +75,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       // this picker is filled with that very date right away: it is displayed from the
       // first moment on, and not only from the first selection
       displaySelectedDate();
-      application.trace("<" + this + " DatePicker> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker> constructed.", 1);
     }
     /**
      * Returns the ActionScript 3 date time pattern the panel displays the selected
@@ -91,8 +92,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDateFormat(df:String):void
     {
-      application.trace("<" + this + " DatePicker setDateFormat> called.", 1);
-      application.trace("<" + this + " DatePicker setDateFormat> df: " + df, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker setDateFormat> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker setDateFormat> df: " + df, 0);
       datePanel.setDateFormat(df);
       displaySelectedDate();
     }
@@ -126,8 +127,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSelectedDate(date:Date):void
     {
-      application.trace("<" + this + " DatePicker setSelectedDate> called.", 1);
-      application.trace("<" + this + " DatePicker setSelectedDate> date: " + date, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker setSelectedDate> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker setSelectedDate> date: " + date, 0);
       datePanel.setSelectedDate(date);
       displaySelectedDate();
       dispatchEventChanged();
@@ -154,28 +155,31 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setHoursAndMinutes(v:Boolean):void
     {
-      application.trace("<" + this + " DatePicker setHoursAndMinutes> called.", 1);
-      application.trace("<" + this + " DatePicker setHoursAndMinutes> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker setHoursAndMinutes> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker setHoursAndMinutes> v: " + v, 0);
       datePanel.setHoursAndMinutes(v);
       // that switch takes another date time pattern in the panel, so the date standing on
       // the label of this picker is written by that new pattern from now on
       displaySelectedDate();
     }
     /**
-     * Opens the panel of this picker and takes the dimensions of it.
+     * Opens the panel of this picker and takes the dimensions of it. The panel is opened
+     * first: those dimensions may have the content holding this picker resize it, which
+     * resizes the label, and a picker not open yet would take the height of its label
+     * back by it (see open of ListPicker).
      */
     override public function open():void
     {
-      application.trace("<" + this + " DatePicker open> called.", 1);
-      super.setDwh(contentSprite.getDw(), contentSprite.getDh());
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker open> called.", 1);
       super.open();
+      super.setDwh(contentSprite.getDw(), contentSprite.getDh());
     }
     /**
      * Closes the panel of this picker and takes the dimensions of its label back.
      */
     override public function close():void
     {
-      application.trace("<" + this + " DatePicker close> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker close> called.", 1);
       super.close();
       dhToLabel();
       if (closedWidth > 0)
@@ -189,8 +193,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " DatePicker setDw> called.", 1);
-      application.trace("<" + this + " DatePicker setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         closedWidth = newdw;
@@ -205,9 +209,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " DatePicker setDh> called.", 1);
-      application.trace("<" + this + " DatePicker setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " DatePicker setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker setDh> do nothing.", 1);
     }
     /**
      * The height of this picker comes from its label or from its open panel, so this
@@ -217,10 +221,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " DatePicker setDwh> called.", 1);
-      application.trace("<" + this + " DatePicker setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " DatePicker setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " DatePicker setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker setDwh> do nothing.", 1);
     }
     /**
      * Renders this picker in its initialized state as soon as it gets onto the stage.
@@ -228,8 +232,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " DatePicker addedToStage> called.", 1);
-      application.trace("<" + this + " DatePicker addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker addedToStage> e: " + e, 0);
       super.addedToStage(e);
       if (!isOpened())
       {
@@ -243,8 +247,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function selectedItemChanged(e:Event):void
     {
-      application.trace("<" + this + " DatePicker selectedItemChanged> called.", 1);
-      application.trace("<" + this + " DatePicker selectedItemChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker selectedItemChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker selectedItemChanged> e: " + e, 0);
       close();
       displaySelectedDate();
       dispatchEventChanged();
@@ -256,8 +260,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function selectedItemStepped(e:Event):void
     {
-      application.trace("<" + this + " DatePicker selectedItemStepped> called.", 1);
-      application.trace("<" + this + " DatePicker selectedItemStepped> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker selectedItemStepped> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker selectedItemStepped> e: " + e, 0);
       displaySelectedDate();
       if (getBaseEventDispatcher() != null)
       {
@@ -271,8 +275,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function datePanelResized(e:Event):void
     {
-      application.trace("<" + this + " DatePicker datePanelResized> called.", 1);
-      application.trace("<" + this + " DatePicker datePanelResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker datePanelResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker datePanelResized> e: " + e, 0);
       contentSprite.setDwh(datePanel.getDw(), datePanel.getDh());
       if (isOpened())
       {
@@ -288,8 +292,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resize(e:Event):void
     {
-      application.trace("<" + this + " DatePicker resize> called.", 1);
-      application.trace("<" + this + " DatePicker resize> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker resize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker resize> e: " + e, 0);
       if (!isOpened())
       {
         dhToLabel();
@@ -303,7 +307,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displaySelectedDate():void
     {
-      application.trace("<" + this + " DatePicker displaySelectedDate> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker displaySelectedDate> called.", 1);
       textLabel.setLabel(datePanel.getDisplayedDate());
     }
     /**
@@ -311,7 +315,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dhToLabel():void
     {
-      application.trace("<" + this + " DatePicker dhToLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker dhToLabel> called.", 1);
       super.setDh(textLabel.getDh() + 2 * application.getDynamicsConfig().getAppPadding());
     }
     /**
@@ -319,7 +323,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResizeLabel():void
     {
-      application.trace("<" + this + " DatePicker reposResizeLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker reposResizeLabel> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       textLabel.setMaxWidth(getDw() - 2 * padding, false);
       textLabel.setCxy(padding, padding);
@@ -329,7 +333,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " DatePicker dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker dispatchEventChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventChanged);
@@ -340,13 +344,13 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " DatePicker destroy> called.", 1);
-      application.trace("<" + this + " DatePicker destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DatePicker destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), resize);
-      application.trace("<" + this + " DatePicker destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       eventStepped.stopImmediatePropagation();
-      application.trace("<" + this + " DatePicker destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DatePicker destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       textLabel = null;
       datePanel = null;

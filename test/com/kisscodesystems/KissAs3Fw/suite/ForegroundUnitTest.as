@@ -17,12 +17,15 @@
  * - the answers of an alert arrive on the dispatcher of the application
  * - an alert without an ok button carries no answer at all, so nothing but a closeAlert
  *   of the unique string of it takes it away
+ * - an alert is only as tall as its message needs, the holder of the alerts takes the size
+ *   of the displayed one, and it displays a remaining alert after the closing of that one
  */
 package com.kisscodesystems.KissAs3Fw.suite
 {
   import com.kisscodesystems.KissAs3Fw.Application;
   import com.kisscodesystems.KissAs3Fw.app.Foreground;
   import com.kisscodesystems.KissAs3Fw.enum.EnumOkCancel;
+  import com.kisscodesystems.KissAs3Fw.ui.ContentMultiple;
   import com.kisscodesystems.KissAs3Ut.BaseUnitTest;
   import com.kisscodesystems.KissAs3Ut.UnitTestReport;
   public class ForegroundUnitTest extends BaseUnitTest
@@ -83,6 +86,7 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertTrue("the visible after a fullscreen alert", foreground.visible);
       foreground.closeAlert("uniqueFullscreen");
       assertFalse("the visible after closing the fullscreen alert", foreground.visible);
+      runFitTests(foreground);
       // a work that cannot be covered is done right away instead of being lost: this test
       // application builds no layer at all, so there is no foreground of it to display the
       // alert of that work on
@@ -105,6 +109,46 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertFalse("the visible after the lists without a middleground", foreground.visible);
       runBaseSpriteTests(foreground);
       removeTested(foreground);
+    }
+    /**
+     * The holder of the alerts takes the size of the displayed one: a short message is not
+     * stretched to the half of the application, a long one is, and a fullscreen one fills
+     * the whole foreground. The closing of the displayed alert displays a remaining one.
+     * @param foreground the tested foreground, sized to 800 x 600 already
+     */
+    private function runFitTests(foreground:Foreground):void
+    {
+      foreground.createAlert("Short.", "uniqueShort", true, true);
+      const shortDh:int = getHolder(foreground).getDh();
+      assertTrue("an alert of a short message is lower than the half of the foreground"
+        , shortDh < expectedDh(300));
+      var longText:String = "";
+      for (var i:int = 0; i < 60; i++)
+      {
+        longText += "The sentence " + i + " of a message taller than the half of the foreground. ";
+      }
+      foreground.createAlert(longText, "uniqueLong", true, false, true);
+      assertEquals("an alert of a long message is as tall as the half of the foreground"
+        , expectedDh(300), getHolder(foreground).getDh());
+      // the long one was the displayed one, the short one is displayed in its own size again
+      foreground.closeAlert("uniqueLong");
+      assertTrue("a remaining alert is displayed after the closing of the displayed one"
+        , foreground.visible && getHolder(foreground).getActiveIndex() == 0);
+      assertEquals("the holder takes the size of the short alert back", shortDh, getHolder(foreground).getDh());
+      foreground.createAlert(longText, "uniqueLongFullscreen", true, false, true, true);
+      assertEquals("a fullscreen alert fills the whole foreground"
+        , expectedDh(600), getHolder(foreground).getDh());
+      foreground.closeAlert("uniqueLongFullscreen");
+      foreground.closeAlert("uniqueShort");
+      assertFalse("the visible after closing the alerts of different sizes", foreground.visible);
+    }
+    /**
+     * Returns the holder of the alerts of the given foreground, its very last child.
+     * @param foreground the tested foreground
+     */
+    private function getHolder(foreground:Foreground):ContentMultiple
+    {
+      return foreground.getChildAt(foreground.numChildren - 1) as ContentMultiple;
     }
     /**
      * Frees everything this suite holds.

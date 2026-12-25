@@ -46,6 +46,7 @@ package com.kisscodesystems.KissAs3Fw
   import com.kisscodesystems.KissAs3Fw.suite.BaseWorkingButtonUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.BoardUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.ButtonBarUnitTest;
+  import com.kisscodesystems.KissAs3Fw.suite.ButtonFileUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.ButtonLinkUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.ButtonTextUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.CameraUnitTest;
@@ -55,6 +56,7 @@ package com.kisscodesystems.KissAs3Fw
   import com.kisscodesystems.KissAs3Fw.suite.ContentMultipleUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.ContentNotFoundUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.ContentSingleUnitTest;
+  import com.kisscodesystems.KissAs3Fw.suite.CountryUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.CryptoUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.DatePanelUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.DatePickerUnitTest;
@@ -83,6 +85,8 @@ package com.kisscodesystems.KissAs3Fw
   import com.kisscodesystems.KissAs3Fw.suite.TextBoxUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.TextInputUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.TextLabelUnitTest;
+  import com.kisscodesystems.KissAs3Fw.suite.ToastManagerUnitTest;
+  import com.kisscodesystems.KissAs3Fw.suite.ToastUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.TracerUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.UrlRequestManagerUnitTest;
   import com.kisscodesystems.KissAs3Fw.suite.UserUnitTest;
@@ -238,6 +242,9 @@ package com.kisscodesystems.KissAs3Fw
       suitesArray.push(new TextLabelUnitTest(this, report));
       suitesArray.push(new ButtonTextUnitTest(this, report));
       suitesArray.push(new ButtonLinkUnitTest(this, report));
+      // the toast is built of a label and a link, and its manager displays toasts
+      suitesArray.push(new ToastUnitTest(this, report));
+      suitesArray.push(new ToastManagerUnitTest(this, report));
       suitesArray.push(new SwitcherUnitTest(this, report));
       suitesArray.push(new TextInputUnitTest(this, report));
       suitesArray.push(new SoundPlayerUnitTest(this, report));
@@ -249,6 +256,9 @@ package com.kisscodesystems.KissAs3Fw
       // the list and the color panels come before the components that are built of them
       suitesArray.push(new ListPanelUnitTest(this, report));
       suitesArray.push(new ListPickerUnitTest(this, report));
+      suitesArray.push(new CountryUnitTest(this, report));
+      // the button of the files browses in a list panel
+      suitesArray.push(new ButtonFileUnitTest(this, report));
       suitesArray.push(new ColorPanelUnitTest(this, report));
       suitesArray.push(new ColorPickerUnitTest(this, report));
       suitesArray.push(new RaterUnitTest(this, report));

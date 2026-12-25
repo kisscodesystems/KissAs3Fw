@@ -116,8 +116,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Board(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Board> called.", 1);
-      application.trace("<" + this + " Board> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       eventCleared = new Event(EnumEvents.EVENT_CLEARED());
       drawnStrokes = new Array();
@@ -136,6 +136,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       drawnFrame.setIsFilled(true);
       drawnFrame.setType(EnumBaseShapeTypes.BASE_SHAPE_TYPE_FLAT());
       textLabel = new TextLabel(application);
+      textLabel.setPaddingEnabled(false);
       addChild(textLabel);
       elements = new BaseSprite(application);
       addChild(elements);
@@ -203,14 +204,14 @@ package com.kisscodesystems.KissAs3Fw.ui
       redoButtonLink.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), insideElementsSizesChanged);
       clearButtonLink.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), insideElementsSizesChanged);
       clearDrawnSprite();
-      application.trace("<" + this + " Board> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board> constructed.", 1);
     }
     /**
      * Returns the content of the drawable area as a png byte array.
      */
     public function getCanvasByteArray():ByteArray
     {
-      application.trace("<" + this + " Board getCanvasByteArray> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board getCanvasByteArray> called.", 1);
       destroyBitmapData();
       bitmapData = new BitmapData(drawnContainer.getDw(), drawnContainer.getDh(), true, 0);
       bitmapData.draw(drawnFrame);
@@ -246,8 +247,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLabel(s:String):void
     {
-      application.trace("<" + this + " Board setLabel> called.", 1);
-      application.trace("<" + this + " Board setLabel> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setLabel> s: " + s, 0);
       if (s != null)
       {
         textLabel.setLabel(s);
@@ -267,8 +268,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setBackgroundRGBColor(c:String):void
     {
-      application.trace("<" + this + " Board setBackgroundRGBColor> called.", 1);
-      application.trace("<" + this + " Board setBackgroundRGBColor> c: " + c, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setBackgroundRGBColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setBackgroundRGBColor> c: " + c, 0);
       if (contentIsEmpty)
       {
         backgroundColorPicker.setRGBColor(c);
@@ -291,8 +292,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setBackgroundEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Board setBackgroundEnabled> called.", 1);
-      application.trace("<" + this + " Board setBackgroundEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setBackgroundEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setBackgroundEnabled> e: " + e, 0);
       if (!backgroundIsLocked)
       {
         backgroundEnabledFromOutside = e;
@@ -312,8 +313,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLineRGBColor(c:String):void
     {
-      application.trace("<" + this + " Board setLineRGBColor> called.", 1);
-      application.trace("<" + this + " Board setLineRGBColor> c: " + c, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setLineRGBColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setLineRGBColor> c: " + c, 0);
       lineColorPicker.setRGBColor(c);
     }
     /**
@@ -329,8 +330,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLineEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Board setLineEnabled> called.", 1);
-      application.trace("<" + this + " Board setLineEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setLineEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setLineEnabled> e: " + e, 0);
       lineColorPicker.setEnabled(e);
     }
     /**
@@ -346,8 +347,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLineThickness(i:int):void
     {
-      application.trace("<" + this + " Board setLineThickness> called.", 1);
-      application.trace("<" + this + " Board setLineThickness> i: " + i, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setLineThickness> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setLineThickness> i: " + i, 0);
       lineThicknessPotmeter.setCurValue(i);
     }
     /**
@@ -363,8 +364,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLineThicknessEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Board setLineThicknessEnabled> called.", 1);
-      application.trace("<" + this + " Board setLineThicknessEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setLineThicknessEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setLineThicknessEnabled> e: " + e, 0);
       lineThicknessPotmeter.setEnabled(e);
     }
     /**
@@ -380,8 +381,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDraw(b:Boolean):void
     {
-      application.trace("<" + this + " Board setDraw> called.", 1);
-      application.trace("<" + this + " Board setDraw> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setDraw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setDraw> b: " + b, 0);
       drawSwitcher.setOn(b);
     }
     /**
@@ -397,8 +398,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDrawEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Board setDrawEnabled> called.", 1);
-      application.trace("<" + this + " Board setDrawEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setDrawEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setDrawEnabled> e: " + e, 0);
       drawSwitcher.setEnabled(e);
     }
     /**
@@ -414,8 +415,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setUndoEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Board setUndoEnabled> called.", 1);
-      application.trace("<" + this + " Board setUndoEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setUndoEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setUndoEnabled> e: " + e, 0);
       undoButtonLink.setEnabled(e);
     }
     /**
@@ -432,8 +433,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setRedoEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Board setRedoEnabled> called.", 1);
-      application.trace("<" + this + " Board setRedoEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setRedoEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setRedoEnabled> e: " + e, 0);
       redoButtonLink.setEnabled(e);
     }
     /**
@@ -449,8 +450,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setClearEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Board setClearEnabled> called.", 1);
-      application.trace("<" + this + " Board setClearEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setClearEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setClearEnabled> e: " + e, 0);
       clearButtonLink.setEnabled(e);
     }
     /**
@@ -460,7 +461,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function undo():void
     {
-      application.trace("<" + this + " Board undo> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board undo> called.", 1);
       theUndo();
     }
     /**
@@ -470,7 +471,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function redo():void
     {
-      application.trace("<" + this + " Board redo> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board redo> called.", 1);
       theRedo();
     }
     /**
@@ -478,7 +479,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function clear():void
     {
-      application.trace("<" + this + " Board clear> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board clear> called.", 1);
       theClear();
     }
     /**
@@ -519,8 +520,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setResizeIsPossible(b:Boolean):void
     {
-      application.trace("<" + this + " Board setResizeIsPossible> called.", 1);
-      application.trace("<" + this + " Board setResizeIsPossible> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setResizeIsPossible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setResizeIsPossible> b: " + b, 0);
       resizeIsPossible = b;
     }
     /**
@@ -545,9 +546,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDwhContent(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Board setDwhContent> called.", 1);
-      application.trace("<" + this + " Board setDwhContent> newdw: " + newdw, 0);
-      application.trace("<" + this + " Board setDwhContent> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setDwhContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setDwhContent> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setDwhContent> newdh: " + newdh, 0);
       if (contentIsEmpty && (getDwContent() != newdw || getDhContent() != newdh))
       {
         drawnFrame.setDwh(newdw, newdh);
@@ -562,8 +563,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " Board setEnabled> called.", 1);
-      application.trace("<" + this + " Board setEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setEnabled> b: " + b, 0);
       super.setEnabled(b);
       applyBackgroundEnabled();
       setLineEnabled(b);
@@ -580,8 +581,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Board setDw> called.", 1);
-      application.trace("<" + this + " Board setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setDw> newdw: " + newdw, 0);
       if (contentIsEmpty && getDw() != newdw)
       {
         super.setDw(newdw);
@@ -595,8 +596,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Board setDh> called.", 1);
-      application.trace("<" + this + " Board setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setDh> newdh: " + newdh, 0);
       if (contentIsEmpty && getDh() != newdh)
       {
         super.setDh(newdh);
@@ -612,9 +613,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Board setDwh> called.", 1);
-      application.trace("<" + this + " Board setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Board setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setDwh> newdh: " + newdh, 0);
       if (contentIsEmpty && (getDw() != newdw || getDh() != newdh))
       {
         super.setDwh(newdw, newdh);
@@ -629,8 +630,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Board addedToStage> called.", 1);
-      application.trace("<" + this + " Board addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board addedToStage> e: " + e, 0);
       super.addedToStage(e);
       if (stage != null)
       {
@@ -644,8 +645,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " Board removedFromStage> called.", 1);
-      application.trace("<" + this + " Board removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board removedFromStage> e: " + e, 0);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
@@ -659,8 +660,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function backgroundColorPickerChanged(e:Event):void
     {
-      application.trace("<" + this + " Board backgroundColorPickerChanged> called.", 1);
-      application.trace("<" + this + " Board backgroundColorPickerChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board backgroundColorPickerChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board backgroundColorPickerChanged> e: " + e, 0);
       redrawDrawnFrame();
       dispatchEventChanged();
     }
@@ -673,8 +674,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function lineColorPickerChanged(e:Event):void
     {
-      application.trace("<" + this + " Board lineColorPickerChanged> called.", 1);
-      application.trace("<" + this + " Board lineColorPickerChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board lineColorPickerChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board lineColorPickerChanged> e: " + e, 0);
       setLineStyle(true);
       if (drawSwitcher.getOn())
       {
@@ -691,8 +692,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function lineThicknessPotmeterChanged(e:Event):void
     {
-      application.trace("<" + this + " Board lineThicknessPotmeterChanged> called.", 1);
-      application.trace("<" + this + " Board lineThicknessPotmeterChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board lineThicknessPotmeterChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board lineThicknessPotmeterChanged> e: " + e, 0);
       setLineStyle(drawSwitcher.getOn());
       dispatchEventChanged();
     }
@@ -703,8 +704,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawSwitcherChanged(e:Event):void
     {
-      application.trace("<" + this + " Board drawSwitcherChanged> called.", 1);
-      application.trace("<" + this + " Board drawSwitcherChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board drawSwitcherChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board drawSwitcherChanged> e: " + e, 0);
       setLineStyle(drawSwitcher.getOn());
       dispatchEventChanged();
     }
@@ -715,8 +716,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function undoButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Board undoButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Board undoButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board undoButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board undoButtonLinkClicked> e: " + e, 0);
       theUndo();
     }
     /**
@@ -730,7 +731,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function theUndo():void
     {
-      application.trace("<" + this + " Board theUndo> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board theUndo> called.", 1);
       if (drawnStrokes.length > 0)
       {
         undoneStrokes.push(detachLastDrawnStroke());
@@ -747,8 +748,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redoButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Board redoButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Board redoButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board redoButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board redoButtonLinkClicked> e: " + e, 0);
       theRedo();
     }
     /**
@@ -760,7 +761,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function theRedo():void
     {
-      application.trace("<" + this + " Board theRedo> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board theRedo> called.", 1);
       if (undoneStrokes.length > 0)
       {
         const stroke:Shape = Shape(undoneStrokes.pop());
@@ -779,8 +780,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function clearButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Board clearButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Board clearButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board clearButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board clearButtonLinkClicked> e: " + e, 0);
       if (!contentIsEmpty || undoneStrokes.length > 0)
       {
         confirmOK = function():void
@@ -801,7 +802,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function theClear():void
     {
-      application.trace("<" + this + " Board theClear> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board theClear> called.", 1);
       clearDrawnSprite();
       if (drawSwitcher.getEnabled())
       {
@@ -820,7 +821,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function applyBackgroundEnabled():void
     {
-      application.trace("<" + this + " Board applyBackgroundEnabled> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board applyBackgroundEnabled> called.", 1);
       backgroundColorPicker.setEnabled(backgroundEnabledFromOutside && !backgroundIsLocked && getEnabled());
     }
     /**
@@ -832,8 +833,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setLineStyle(useLineColor:Boolean):void
     {
-      application.trace("<" + this + " Board setLineStyle> called.", 1);
-      application.trace("<" + this + " Board setLineStyle> useLineColor: " + useLineColor, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board setLineStyle> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board setLineStyle> useLineColor: " + useLineColor, 0);
       const thicknessFactor:int = useLineColor ? 1 : application.getComponentsConfig().getBoardRubberThicknessFactor();
       const rgbColor:String = useLineColor ? lineColorPicker.getRGBColor() : backgroundColorPicker.getRGBColor();
       lineStyleThickness = thicknessFactor * lineThicknessPotmeter.getCurValue();
@@ -850,8 +851,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizerMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " Board resizerMouseDown> called.", 1);
-      application.trace("<" + this + " Board resizerMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board resizerMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board resizerMouseDown> e: " + e, 0);
       resizer.mouseDownForScrollingEnabled = !(resizeIsPossible && contentIsEmpty);
       if (resizeIsPossible && contentIsEmpty)
       {
@@ -867,7 +868,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function enterFrameUpdateResizer(e:Event):void
     {
-      application.trace("<" + this + " Board enterFrameUpdateResizer> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Board enterFrameUpdateResizer> called.", 0);
       const lineThickness:int = application.getDynamicsConfig().getAppLineThickness();
       const resizeMargin:int = application.getComponentsConfig().getResizeMargin();
       resizer.graphics.clear();
@@ -885,7 +886,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function clearResizer():void
     {
-      application.trace("<" + this + " Board clearResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board clearResizer> called.", 1);
       const resizeMargin:int = application.getComponentsConfig().getResizeMargin();
       resizer.graphics.clear();
       resizer.graphics.beginFill(0, 0);
@@ -901,8 +902,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawShapes(e:Event = null):void
     {
-      application.trace("<" + this + " Board redrawShapes> called.", 1);
-      application.trace("<" + this + " Board redrawShapes> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board redrawShapes> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board redrawShapes> e: " + e, 0);
       const colorAlpha:Number = application.getDynamicsConfig().getAppBackgroundColorAlpha();
       frame.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorDark()
@@ -919,7 +920,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawDrawnFrame():void
     {
-      application.trace("<" + this + " Board redrawDrawnFrame> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board redrawDrawnFrame> called.", 1);
       const backgroundColor:Number = Number(application.getComponentsConfig().getColorHexToNumberString() + backgroundColorPicker.getRGBColor());
       drawnFrame.setColorsAndAlpha(backgroundColor
           , backgroundColor
@@ -936,7 +937,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposInsideElements():void
     {
-      application.trace("<" + this + " Board reposInsideElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board reposInsideElements> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       textLabel.setCxy(padding, padding);
       backgroundColorPicker.setCxy(padding, textLabel.getCy(true, false, true));
@@ -957,7 +958,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeTextLabel():void
     {
-      application.trace("<" + this + " Board resizeTextLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board resizeTextLabel> called.", 1);
       textLabel.setMaxWidth(getDw() - 2 * application.getDynamicsConfig().getAppPadding(), false);
     }
     /**
@@ -967,7 +968,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeReposAll():void
     {
-      application.trace("<" + this + " Board resizeReposAll> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board resizeReposAll> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       frame.setDwh(getDw(), getDh());
       frame.x = 0;
@@ -991,8 +992,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function insideElementsSizesChanged(e:Event = null):void
     {
-      application.trace("<" + this + " Board insideElementsSizesChanged> called.", 1);
-      application.trace("<" + this + " Board insideElementsSizesChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board insideElementsSizesChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board insideElementsSizesChanged> e: " + e, 0);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       reposInsideElements();
       var maxh:int = 0;
@@ -1023,7 +1024,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function clearDrawnSprite():void
     {
-      application.trace("<" + this + " Board clearDrawnSprite> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board clearDrawnSprite> called.", 1);
       const boardPadding:int = application.getComponentsConfig().getBoardPadding();
       removeAllDrawnStrokes();
       removeAllUndoneStrokes();
@@ -1047,7 +1048,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function detachLastDrawnStroke():Shape
     {
-      application.trace("<" + this + " Board detachLastDrawnStroke> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board detachLastDrawnStroke> called.", 1);
       const stroke:Shape = Shape(drawnStrokes.pop());
       if (stroke == drawnStroke)
       {
@@ -1065,7 +1066,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeLastDrawnStroke():void
     {
-      application.trace("<" + this + " Board removeLastDrawnStroke> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board removeLastDrawnStroke> called.", 1);
       detachLastDrawnStroke().graphics.clear();
     }
     /**
@@ -1073,7 +1074,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeAllDrawnStrokes():void
     {
-      application.trace("<" + this + " Board removeAllDrawnStrokes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board removeAllDrawnStrokes> called.", 1);
       while (drawnStrokes.length > 0)
       {
         removeLastDrawnStroke();
@@ -1085,7 +1086,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeAllUndoneStrokes():void
     {
-      application.trace("<" + this + " Board removeAllUndoneStrokes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board removeAllUndoneStrokes> called.", 1);
       while (undoneStrokes.length > 0)
       {
         Shape(undoneStrokes.pop()).graphics.clear();
@@ -1099,8 +1100,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawnSpriteMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " Board drawnSpriteMouseDown> called.", 1);
-      application.trace("<" + this + " Board drawnSpriteMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board drawnSpriteMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board drawnSpriteMouseDown> e: " + e, 0);
       drawnSprite.mouseDownForScrollingEnabled = !ableToDraw;
       if (ableToDraw)
       {
@@ -1118,7 +1119,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function startDraw():void
     {
-      application.trace("<" + this + " Board startDraw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board startDraw> called.", 1);
       drawingIsInProgress = true;
       removeAllUndoneStrokes();
       backgroundIsLocked = true;
@@ -1143,7 +1144,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawing(e:Event):void
     {
-      application.trace("<" + this + " Board drawing> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Board drawing> called.", 0);
       if (drawnStroke != null)
       {
         const currentX:Number = drawnStroke.mouseX;
@@ -1164,7 +1165,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stopDraw():void
     {
-      application.trace("<" + this + " Board stopDraw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board stopDraw> called.", 1);
       removeEventListener(Event.ENTER_FRAME, drawing);
       if (drawnStroke != null)
       {
@@ -1181,8 +1182,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageMouseUp(e:MouseEvent):void
     {
-      application.trace("<" + this + " Board stageMouseUp> called.", 1);
-      application.trace("<" + this + " Board stageMouseUp> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board stageMouseUp> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board stageMouseUp> e: " + e, 0);
       if (resizingIsInProgress)
       {
         resizingIsInProgress = false;
@@ -1206,7 +1207,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function destroyBitmapData():void
     {
-      application.trace("<" + this + " Board destroyBitmapData> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board destroyBitmapData> called.", 1);
       if (bitmapData != null)
       {
         bitmapData.dispose();
@@ -1218,7 +1219,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " Board dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board dispatchEventChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventChanged);
@@ -1229,7 +1230,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventCleared():void
     {
-      application.trace("<" + this + " Board dispatchEventCleared> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Board dispatchEventCleared> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventCleared);
@@ -1240,8 +1241,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Board destroy> called.", 1);
-      application.trace("<" + this + " Board destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Board destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Board destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), redrawShapes);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BOX_CORNER_CHANGED(), redrawShapes);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BOX_FRAME_CHANGED(), redrawShapes);
@@ -1258,14 +1259,14 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
       }
-      application.trace("<" + this + " Board destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Board destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       eventCleared.stopImmediatePropagation();
       removeAllDrawnStrokes();
       removeAllUndoneStrokes();
       destroyBitmapData();
       drawnSprite.mask = null;
-      application.trace("<" + this + " Board destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Board destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       ableToDraw = false;
       resizeIsPossible = false;

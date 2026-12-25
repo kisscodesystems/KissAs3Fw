@@ -46,12 +46,12 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         System.exit(1);
       }
-      application.trace("<" + this + " BaseShape> called.", 1);
-      application.trace("<" + this + " BaseShape> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape> applicationRef: " + applicationRef, 0);
       addEventListener(Event.ADDED_TO_STAGE, addedToStage, false, 0, true);
       addEventListener(Event.REMOVED_FROM_STAGE, removedFromStage, false, 0, true);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
-      application.trace("<" + this + " BaseShape> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape> constructed.", 1);
     }
     /**
      * Clears everything drawn into this shape's graphics.
@@ -63,7 +63,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function clear():void
     {
-      application.trace("<" + this + " BaseShape clear> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape clear> called.", 1);
       graphics.clear();
       rectangleDrawn = false;
     }
@@ -73,8 +73,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setRadius(radius:int):void
     {
-      application.trace("<" + this + " BaseShape setRadius> called.", 1);
-      application.trace("<" + this + " BaseShape setRadius> radius: " + radius, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setRadius> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setRadius> radius: " + radius, 0);
       this.radius = radius;
     }
     /**
@@ -94,12 +94,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setColorsAndAlpha(newLineColor:Number, newFillColor1:Number, newFillColor2:Number, newFillAlpha:Number, newBrightColor1:Number):void
     {
-      application.trace("<" + this + " BaseShape setColorsAndAlpha> called.", 1);
-      application.trace("<" + this + " BaseShape setColorsAndAlpha> lineColor: " + newLineColor, 0);
-      application.trace("<" + this + " BaseShape setColorsAndAlpha> fillColor1: " + newFillColor1, 0);
-      application.trace("<" + this + " BaseShape setColorsAndAlpha> fillColor2: " + newFillColor2, 0);
-      application.trace("<" + this + " BaseShape setColorsAndAlpha> fillAlpha: " + newFillAlpha, 0);
-      application.trace("<" + this + " BaseShape setColorsAndAlpha> brightColor1: " + newBrightColor1, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setColorsAndAlpha> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setColorsAndAlpha> lineColor: " + newLineColor, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setColorsAndAlpha> fillColor1: " + newFillColor1, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setColorsAndAlpha> fillColor2: " + newFillColor2, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setColorsAndAlpha> fillAlpha: " + newFillAlpha, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setColorsAndAlpha> brightColor1: " + newBrightColor1, 0);
       lineColor = newLineColor;
       fillColor1 = newFillColor1;
       fillColor2 = newFillColor2;
@@ -147,8 +147,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setIsFilled(isFilled:Boolean):void
     {
-      application.trace("<" + this + " BaseShape setIsFilled> called.", 1);
-      application.trace("<" + this + " BaseShape setIsFilled> isFilled: " + isFilled, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setIsFilled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setIsFilled> isFilled: " + isFilled, 0);
       this.isFilled = isFilled;
     }
     /**
@@ -164,8 +164,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setIsBright(isBright:Boolean):void
     {
-      application.trace("<" + this + " BaseShape setIsBright> called.", 1);
-      application.trace("<" + this + " BaseShape setIsBright> isBright: " + isBright, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setIsBright> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setIsBright> isBright: " + isBright, 0);
       this.isBright = isBright;
     }
     /**
@@ -181,8 +181,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setType(type:int):void
     {
-      application.trace("<" + this + " BaseShape setType> called.", 1);
-      application.trace("<" + this + " BaseShape setType> type: " + type, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setType> type: " + type, 0);
       if (type == EnumBaseShapeTypes.BASE_SHAPE_TYPE_PRESSED()
        || type == EnumBaseShapeTypes.BASE_SHAPE_TYPE_FLAT()
        || type == EnumBaseShapeTypes.BASE_SHAPE_TYPE_NOT_PRESSED())
@@ -204,9 +204,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setBox(boxCorner:int, boxFrame:String):void
     {
-      application.trace("<" + this + " BaseShape setBox> called.", 1);
-      application.trace("<" + this + " BaseShape setBox> boxCorner: " + boxCorner, 0);
-      application.trace("<" + this + " BaseShape setBox> boxFrame: " + boxFrame, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setBox> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setBox> boxCorner: " + boxCorner, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setBox> boxFrame: " + boxFrame, 0);
       this.boxCorner = boxCorner;
       if (boxFrame == EnumBoxFrames.BOX_FRAME_FULL()
           || boxFrame == EnumBoxFrames.BOX_FRAME_HORIZONTAL()
@@ -236,7 +236,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function drawRect():void
     {
-      application.trace("<" + this + " BaseShape drawRect> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape drawRect> called.", 1);
       clear();
       // the clearing above tells this shape that it holds no rectangle at all, so this
       // stands after that one: there is a rectangle standing on it again from here on
@@ -268,8 +268,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " BaseShape setDw> called.", 1);
-      application.trace("<" + this + " BaseShape setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setDw> newdw: " + newdw, 0);
       dw = Math.max(newdw, application.getComponentsConfig().getBaseMinw());
     }
     /**
@@ -285,8 +285,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " BaseShape setDh> called.", 1);
-      application.trace("<" + this + " BaseShape setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setDh> newdh: " + newdh, 0);
       dh = Math.max(newdh, application.getComponentsConfig().getBaseMinh());
     }
     /**
@@ -303,9 +303,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BaseShape setDwh> called.", 1);
-      application.trace("<" + this + " BaseShape setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseShape setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape setDwh> newdh: " + newdh, 0);
       dw = Math.max(newdw, application.getComponentsConfig().getBaseMinw());
       dh = Math.max(newdh, application.getComponentsConfig().getBaseMinh());
     }
@@ -315,8 +315,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " BaseShape addedToStage> called.", 1);
-      application.trace("<" + this + " BaseShape addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape addedToStage> e: " + e, 0);
       application.callContentSizeRecalc(this);
     }
     /**
@@ -325,8 +325,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " BaseShape removedFromStage> called.", 1);
-      application.trace("<" + this + " BaseShape removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape removedFromStage> e: " + e, 0);
       application.callContentSizeRecalc(this);
     }
     /**
@@ -335,8 +335,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function lineThicknessChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseShape lineThicknessChanged> called.", 1);
-      application.trace("<" + this + " BaseShape lineThicknessChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape lineThicknessChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape lineThicknessChanged> e: " + e, 0);
       if (rectangleDrawn)
       {
         drawRect();
@@ -348,8 +348,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function drawThatRect(lineNeeded:Boolean):void
     {
-      application.trace("<" + this + " BaseShape drawThatRect> called.", 1);
-      application.trace("<" + this + " BaseShape drawThatRect> lineNeeded: " + lineNeeded, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape drawThatRect> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape drawThatRect> lineNeeded: " + lineNeeded, 0);
       const lineColor1:Number = application.getComponentsConfig().getLineColor1();
       const lineColor2:Number = application.getComponentsConfig().getLineColor2();
       const pixelHinting:Boolean = application.getComponentsConfig().getPixelHinting();
@@ -740,7 +740,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function systemGc():void
     {
-      application.trace("<" + this + " BaseShape systemGc> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape systemGc> called.", 1);
       for (var i:int = 0; i < 10; i++)
       {
         System.gc();
@@ -751,7 +751,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function allReset():void
     {
-      application.trace("<" + this + " BaseShape allReset> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape allReset> called.", 1);
       dw = 0;
       dh = 0;
       type = 0;
@@ -764,16 +764,16 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function destroy():void
     {
-      application.trace("<" + this + " BaseShape destroy> called.", 1);
-      application.trace("<" + this + " BaseShape destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseShape destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       removeEventListener(Event.ADDED_TO_STAGE, addedToStage);
       removeEventListener(Event.REMOVED_FROM_STAGE, removedFromStage);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
-      application.trace("<" + this + " BaseShape destroy> remove every child object if there are any (necessary only in BaseShape).", 0);
-      application.trace("<" + this + " BaseShape destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape destroy> remove every child object if there are any (necessary only in BaseShape).", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       graphics.clear();
       filters = null;
-      application.trace("<" + this + " BaseShape destroy> calling the super destroy (necessary only not in BaseShape) and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseShape destroy> calling the super destroy (necessary only not in BaseShape) and clearing everything.", 0);
       systemGc();
       allReset();
       baseMatrix = null;

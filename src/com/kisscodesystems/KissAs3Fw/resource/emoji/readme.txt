@@ -35,7 +35,23 @@ here hold the same bytes, and no two of them point at the same Fluent asset eith
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 
-Two groups of them are not taken as they stand:
+The flags of flags/ are of another set: Fluent ships no drawing for the flag of a country
+at all. Those 195 drawings, the flag of every member and observer state of the United
+Nations, are the Twemoji ones (version 17.0.3), taken unchanged and only renamed after
+the country, flags_hungary.svg out of 1f1ed-1f1fa.svg for example. They are licensed
+under the Creative Commons Attribution 4.0 International license, which asks for this
+very credit:
+
+  https://github.com/jdecked/twemoji
+
+  Copyright (c) 2022-present Jason Sofonia & Justine De Caires
+  Copyright (c) 2014-2021 Twitter
+  Graphics licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+The ui/Country picker of the framework displays them in front of the names of the
+countries.
+
+Two groups of the Fluent drawings are not taken as they stand:
 
   people/   Fluent ships no drawing for the emojis that hold more than one person, so
             people_boy_boy, people_girl_boy, people_girl_girl, people_man_woman_boy,

@@ -106,6 +106,15 @@ package com.kisscodesystems.KissAs3Fw.enum
       return "EVENT_QUANTIZED_HORIZONTAL_CHANGED";
     }
     /**
+     * Returns the type of the edge insets changed event: a scroll keeps another room
+     * between the edges of it and its content, see the setEdgeInsetsEnabled of the
+     * BaseScroll.
+     */
+    public static function EVENT_EDGE_INSETS_CHANGED():String
+    {
+      return "EVENT_EDGE_INSETS_CHANGED";
+    }
+    /**
      * Returns the type of the enabled vertical changed event.
      */
     public static function EVENT_ENABLED_VERTICAL_CHANGED():String
@@ -267,6 +276,34 @@ package com.kisscodesystems.KissAs3Fw.enum
     public static function EVENT_FILE_LOADED():String
     {
       return "EVENT_FILE_LOADED";
+    }
+    /**
+     * Returns the type of the file browse started event.
+     */
+    public static function EVENT_FILE_BROWSE():String
+    {
+      return "EVENT_FILE_BROWSE";
+    }
+    /**
+     * Returns the type of the file browse cancelled event.
+     */
+    public static function EVENT_FILE_BROWSE_CANCEL():String
+    {
+      return "EVENT_FILE_BROWSE_CANCEL";
+    }
+    /**
+     * Returns the type of the file upload done event.
+     */
+    public static function EVENT_FILE_UPLOAD_DONE():String
+    {
+      return "EVENT_FILE_UPLOAD_DONE";
+    }
+    /**
+     * Returns the type of the file upload failed event.
+     */
+    public static function EVENT_FILE_UPLOAD_FAIL():String
+    {
+      return "EVENT_FILE_UPLOAD_FAIL";
     }
     /**
      * Returns the type of the lang changed event.

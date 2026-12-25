@@ -37,9 +37,10 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function ButtonText(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " ButtonText> called.", 1);
-      application.trace("<" + this + " ButtonText> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText> applicationRef: " + applicationRef, 0);
       textLabel = new TextLabel(application);
+      textLabel.setPaddingEnabled(false);
       contentSprite.addChild(textLabel);
       textLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
       textLabel.setLabel(" ");
@@ -48,7 +49,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       textLabel.setLabel("");
       setSoundTypeClick(EnumSounds.button());
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), resize);
-      application.trace("<" + this + " ButtonText> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText> constructed.", 1);
     }
     /**
      * Returns the text or the text key this button displays.
@@ -63,8 +64,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLabel(newLabel:String):void
     {
-      application.trace("<" + this + " ButtonText setLabel> called.", 1);
-      application.trace("<" + this + " ButtonText setLabel> newLabel: " + newLabel, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText setLabel> newLabel: " + newLabel, 0);
       textLabel.setLabel(newLabel);
     }
     /**
@@ -73,8 +74,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIcon(iconType:String):void
     {
-      application.trace("<" + this + " ButtonText setIcon> called.", 1);
-      application.trace("<" + this + " ButtonText setIcon> iconType: " + iconType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText setIcon> iconType: " + iconType, 0);
       textLabel.setIcon(iconType);
     }
     /**
@@ -84,14 +85,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " ButtonText setEnabled> called.", 1);
-      application.trace("<" + this + " ButtonText setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText setEnabled> e: " + e, 0);
       super.setEnabled(e);
       if (e && mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height)
       {
         if (application.getDynamicsConfig().weAreInDesktopMode())
         {
-          application.trace("<" + this + " ButtonText setEnabled> performing rollOver.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " ButtonText setEnabled> performing rollOver.", 0);
           rollOver(null);
         }
       }
@@ -102,9 +103,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " ButtonText setDw> called.", 1);
-      application.trace("<" + this + " ButtonText setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " ButtonText setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this button come from the label of it, so this does nothing.
@@ -112,9 +113,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " ButtonText setDh> called.", 1);
-      application.trace("<" + this + " ButtonText setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ButtonText setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this button come from the label of it, so this does nothing.
@@ -123,10 +124,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ButtonText setDwh> called.", 1);
-      application.trace("<" + this + " ButtonText setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " ButtonText setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ButtonText setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText setDwh> do nothing.", 1);
     }
     /**
      * Renders this button in its initialized state as soon as it gets onto the stage.
@@ -134,24 +135,40 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " ButtonText addedToStage> called.", 1);
-      application.trace("<" + this + " ButtonText addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText addedToStage> e: " + e, 0);
       super.addedToStage(e);
       resize();
     }
     /**
-     * Takes the dimensions of this button from the label standing on it and positions
-     * that label into the middle of it.
+     * Takes the dimensions of this button from the getButtonDw and the getButtonDh below
+     * and positions the label into the middle of it.
      * @param e the dimensions changed event of the label or the padding changed event
      * of the application, null on a direct call
      */
     protected function resize(e:Event = null):void
     {
-      application.trace("<" + this + " ButtonText resize> called.", 1);
-      application.trace("<" + this + " ButtonText resize> e: " + e, 0);
-      const p:int = application.getDynamicsConfig().getAppPadding();
-      super.setDwh(textLabel.getDw() + 2 * p, textLabel.getDh() + 2 * p);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText resize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText resize> e: " + e, 0);
+      super.setDwh(getButtonDw(), getButtonDh());
       labelRepos();
+    }
+    /**
+     * Returns the width this button takes: the one of its label with the padding of the
+     * application on both sides. An extender displaying something else in the place of the
+     * label for a while overrides this, and it calls the resize above when that changes.
+     */
+    protected function getButtonDw():int
+    {
+      return textLabel.getDw() + 2 * application.getDynamicsConfig().getAppPadding();
+    }
+    /**
+     * Returns the height this button takes: the one of its label with the padding of the
+     * application above and below it, see the getButtonDw above.
+     */
+    protected function getButtonDh():int
+    {
+      return textLabel.getDh() + 2 * application.getDynamicsConfig().getAppPadding();
     }
     /**
      * Disables this button for the time of the work it has just started, then hands the
@@ -159,7 +176,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function baseWorkingButtonClick():void
     {
-      application.trace("<" + this + " ButtonText baseWorkingButtonClick> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText baseWorkingButtonClick> called.", 1);
       setEnabled(false);
       super.baseWorkingButtonClick();
     }
@@ -168,7 +185,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function labelRepos():void
     {
-      application.trace("<" + this + " ButtonText labelRepos> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText labelRepos> called.", 1);
       const p:int = application.getDynamicsConfig().getAppPadding();
       textLabel.setCxy(p, p);
     }
@@ -177,11 +194,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " ButtonText destroy> called.", 1);
-      application.trace("<" + this + " ButtonText destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonText destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), resize);
-      application.trace("<" + this + " ButtonText destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
-      application.trace("<" + this + " ButtonText destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonText destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       textLabel = null;
     }

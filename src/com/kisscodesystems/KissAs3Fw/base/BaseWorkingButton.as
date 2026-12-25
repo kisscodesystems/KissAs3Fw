@@ -20,7 +20,7 @@ package com.kisscodesystems.KissAs3Fw.base
     public function BaseWorkingButton(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " BaseWorkingButton> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton> called.", 1);
       eventClick = new Event(EnumEvents.EVENT_CLICK());
       baseButton = new BaseButton(application);
       addChild(baseButton);
@@ -36,7 +36,7 @@ package com.kisscodesystems.KissAs3Fw.base
       // the base button redraws its own visible shape on a radius change, but the rounded hit
       // area of the foreground sprite is drawn here, so this class has to follow it as well
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), radiusChanged);
-      application.trace("<" + this + " BaseWorkingButton> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton> constructed.", 1);
     }
     /**
      * Sets the custom event string to be dispatched on click.
@@ -44,8 +44,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCustomEventString(s:String):void
     {
-      application.trace("<" + this + " BaseWorkingButton setCustomEventString> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton setCustomEventString> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton setCustomEventString> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton setCustomEventString> s: " + s, 0);
       if (customEvent != null)
       {
         customEvent.stopImmediatePropagation();
@@ -62,8 +62,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setBaseWorkingButtonVisible(v:Boolean):void
     {
-      application.trace("<" + this + " BaseWorkingButton setBaseWorkingButtonVisible> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton setBaseWorkingButtonVisible> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton setBaseWorkingButtonVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton setBaseWorkingButtonVisible> v: " + v, 0);
       baseButton.visible = v;
       contentSprite.visible = v;
       foregroundSprite.visible = v;
@@ -80,7 +80,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function onRollOut():void
     {
-      application.trace("<" + this + " BaseWorkingButton onRollOut> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton onRollOut> called.", 1);
       if (foregroundSprite != null)
       {
         foregroundSprite.dispatchEvent(new MouseEvent(MouseEvent.ROLL_OUT));
@@ -92,8 +92,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " BaseWorkingButton setDw> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         super.setDw(newdw);
@@ -106,8 +106,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " BaseWorkingButton setDh> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton setDh> newdh: " + newdh, 0);
       if (getDh() != newdh)
       {
         super.setDh(newdh);
@@ -121,9 +121,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BaseWorkingButton setDwh> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseWorkingButton setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton setDwh> newdh: " + newdh, 0);
       if (getDw() != newdw || getDh() != newdh)
       {
         super.setDwh(newdw, newdh);
@@ -136,8 +136,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function rollOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseWorkingButton rollOver> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton rollOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton rollOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton rollOver> e: " + e, 0);
       if (getEnabled())
       {
         baseButton.setState(EnumBaseButtonStates.BASE_BUTTON_STATE_HIGHLIGHTED());
@@ -153,7 +153,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function baseWorkingButtonClick():void
     {
-      application.trace("<" + this + " BaseWorkingButton baseWorkingButtonClick> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton baseWorkingButtonClick> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventClick);
@@ -172,8 +172,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function rollOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseWorkingButton rollOut> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton rollOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton rollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton rollOut> e: " + e, 0);
       baseButton.setState(EnumBaseButtonStates.BASE_BUTTON_STATE_DEFAULT());
       contentSprite.setCxy(0, 0);
       if (e != null)
@@ -187,8 +187,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function mouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseWorkingButton mouseDown> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton mouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton mouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton mouseDown> e: " + e, 0);
       if (getEnabled())
       {
         baseButton.setState(EnumBaseButtonStates.BASE_BUTTON_STATE_PUSHED());
@@ -205,8 +205,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function click(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseWorkingButton click> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton click> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton click> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton click> e: " + e, 0);
       if (getEnabled())
       {
         if (baseButton.getState() == EnumBaseButtonStates.BASE_BUTTON_STATE_PUSHED())
@@ -219,7 +219,7 @@ package com.kisscodesystems.KissAs3Fw.base
           }
           catch (exception:*)
           {
-            application.trace("<" + this + " BaseWorkingButton click> exception: " + exception, 7);
+            if (application.isTraced(7)) application.trace("<" + this + " BaseWorkingButton click> exception: " + exception, 7);
           }
         }
       }
@@ -234,8 +234,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function radiusChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseWorkingButton radiusChanged> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton radiusChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton radiusChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton radiusChanged> e: " + e, 0);
       resetSizes();
     }
     /**
@@ -243,7 +243,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function resetSizes():void
     {
-      application.trace("<" + this + " BaseWorkingButton resetSizes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton resetSizes> called.", 1);
       baseButton.setDwh(getDw(), getDh());
       baseButton.drawRect();
       contentSprite.setDwh(getDw(), getDh());
@@ -259,21 +259,21 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " BaseWorkingButton destroy> called.", 1);
-      application.trace("<" + this + " BaseWorkingButton destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseWorkingButton destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       foregroundSprite.removeEventListener(MouseEvent.ROLL_OVER, rollOver);
       foregroundSprite.removeEventListener(MouseEvent.ROLL_OUT, rollOut);
       foregroundSprite.removeEventListener(MouseEvent.MOUSE_DOWN, mouseDown);
       foregroundSprite.removeEventListener(MouseEvent.CLICK, click);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), radiusChanged);
-      application.trace("<" + this + " BaseWorkingButton destroy> remove every child object if there are any (necessary only in BaseWorkingButton).", 0);
-      application.trace("<" + this + " BaseWorkingButton destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton destroy> remove every child object if there are any (necessary only in BaseWorkingButton).", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventClick.stopImmediatePropagation();
       if (customEvent != null)
       {
         customEvent.stopImmediatePropagation();
       }
-      application.trace("<" + this + " BaseWorkingButton destroy> calling the super destroy (necessary only not in BaseWorkingButton) and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseWorkingButton destroy> calling the super destroy (necessary only not in BaseWorkingButton) and clearing everything.", 0);
       super.destroy();
       foregroundSprite = null;
       contentSprite = null;

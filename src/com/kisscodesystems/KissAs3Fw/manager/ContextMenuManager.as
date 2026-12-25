@@ -42,12 +42,12 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<ContextMenuManager> called.", 1);
-      application.trace("<ContextMenuManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<ContextMenuManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<ContextMenuManager> applicationRef: " + applicationRef, 0);
       customContextMenu = new ContextMenu();
       customContextMenu.hideBuiltInItems();
       application.contextMenu = customContextMenu;
-      application.trace("<ContextMenuManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<ContextMenuManager> constructed.", 1);
     }
     /**
      * Adds a new custom context menu item.
@@ -57,18 +57,18 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function addNewContextMenuItem(label:String, url:String, handler:Function):void
     {
-      application.trace("<ContextMenuManager addNewContextMenuItem> called.", 1);
-      application.trace("<ContextMenuManager addNewContextMenuItem> label: " + label, 0);
-      application.trace("<ContextMenuManager addNewContextMenuItem> url: " + url, 0);
-      application.trace("<ContextMenuManager addNewContextMenuItem> handler: " + handler, 0);
+      if (application.isTraced(1)) application.trace("<ContextMenuManager addNewContextMenuItem> called.", 1);
+      if (application.isTraced(0)) application.trace("<ContextMenuManager addNewContextMenuItem> label: " + label, 0);
+      if (application.isTraced(0)) application.trace("<ContextMenuManager addNewContextMenuItem> url: " + url, 0);
+      if (application.isTraced(0)) application.trace("<ContextMenuManager addNewContextMenuItem> handler: " + handler, 0);
       if (customContextLabels.length >= 10)
       {
-        application.trace("<ContextMenuManager addNewContextMenuItem> only 10 custom menu elements can be displayed.", 6);
+        if (application.isTraced(6)) application.trace("<ContextMenuManager addNewContextMenuItem> only 10 custom menu elements can be displayed.", 6);
         return;
       }
       if (customContextLabels.indexOf(label) != -1)
       {
-        application.trace("<ContextMenuManager addNewContextMenuItem> only unique elements can be displayed.", 6);
+        if (application.isTraced(6)) application.trace("<ContextMenuManager addNewContextMenuItem> only unique elements can be displayed.", 6);
         return;
       }
       customContextLabels.push(label);
@@ -93,11 +93,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function removeContextMenuItem(i:int):void
     {
-      application.trace("<ContextMenuManager removeContextMenuItem> called.", 1);
-      application.trace("<ContextMenuManager removeContextMenuItem> i: " + i, 0);
+      if (application.isTraced(1)) application.trace("<ContextMenuManager removeContextMenuItem> called.", 1);
+      if (application.isTraced(0)) application.trace("<ContextMenuManager removeContextMenuItem> i: " + i, 0);
       if (!(i < customContextLabels.length && i >= 0))
       {
-        application.trace("<ContextMenuManager removeContextMenuItem> cannot remove context menu item at index: " + i, 6);
+        if (application.isTraced(6)) application.trace("<ContextMenuManager removeContextMenuItem> cannot remove context menu item at index: " + i, 6);
         return;
       }
       customContextLabels.splice(i, 1);
@@ -112,20 +112,20 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     private function contextMenuUrlItemClicked(e:ContextMenuEvent):void
     {
-      application.trace("<ContextMenuManager contextMenuUrlItemClicked> called.", 1);
-      application.trace("<ContextMenuManager contextMenuUrlItemClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<ContextMenuManager contextMenuUrlItemClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<ContextMenuManager contextMenuUrlItemClicked> e: " + e, 0);
       if (!customContextLabels || !customContextUrls)
       {
-        application.trace("<ContextMenuManager contextMenuUrlItemClicked> missing arrays!", 6);
+        if (application.isTraced(6)) application.trace("<ContextMenuManager contextMenuUrlItemClicked> missing arrays!", 6);
         return;
       }
       if (customContextLabels.indexOf(e.currentTarget.caption) == -1)
       {
-        application.trace("<ContextMenuManager contextMenuUrlItemClicked> index is -1!", 6);
+        if (application.isTraced(6)) application.trace("<ContextMenuManager contextMenuUrlItemClicked> index is -1!", 6);
         return;
       }
       const urlToNavigate:String = customContextUrls[customContextLabels.indexOf(e.currentTarget.caption)];
-      application.trace("<ContextMenuManager contextMenuUrlItemClicked> navigate to: " + urlToNavigate, 0);
+      if (application.isTraced(0)) application.trace("<ContextMenuManager contextMenuUrlItemClicked> navigate to: " + urlToNavigate, 0);
       navigateToURL(new URLRequest(urlToNavigate), "_blank");
     }
     /**
@@ -133,7 +133,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<ContextMenuManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<ContextMenuManager destroy> called.", 1);
       if (customContextMenu != null)
       {
         for (var i:int = 0; i < customContextMenu.customItems.length; i++)

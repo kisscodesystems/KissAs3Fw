@@ -27,6 +27,7 @@ package com.kisscodesystems.KissAs3Fw.suite
   public class BaseEventDispatcherUnitTest extends BaseUnitTest
   {
     private var changedCount:int = 0;
+    private var otherChangedCount:int = 0;
     /**
      * Constructs the suite.
      * @param applicationRef the main application reference
@@ -49,6 +50,7 @@ package com.kisscodesystems.KissAs3Fw.suite
     override public function run():void
     {
       changedCount = 0;
+      otherChangedCount = 0;
       const dispatcher:BaseEventDispatcher = new BaseEventDispatcher();
       // a fresh dispatcher belongs to nobody
       assertNull("getParentObject of a fresh BaseEventDispatcher", dispatcher.getParentObject());
@@ -79,8 +81,48 @@ package com.kisscodesystems.KissAs3Fw.suite
       dispatcher.removeAllListeners();
       dispatcher.dispatchEvent(new Event(EnumEvents.EVENT_CHANGED()));
       assertEquals("no listener is called after removeAllListeners with the gc", 2, changedCount);
+      // every listener is recorded once per type, the way the EventDispatcher registers it:
+      // one added again is still called once, and one removal takes it off for good
+      assertEquals("no listener is recorded after removeAllListeners", 0, dispatcher.getNumOfRegisteredListeners());
+      dispatcher.addEventListener(EnumEvents.EVENT_CHANGED(), changed);
+      dispatcher.addEventListener(EnumEvents.EVENT_CHANGED(), changed);
+      assertEquals("a listener added twice is recorded once", 1, dispatcher.getNumOfRegisteredListeners());
+      dispatcher.dispatchEvent(new Event(EnumEvents.EVENT_CHANGED()));
+      assertEquals("a listener added twice is called once", 3, changedCount);
+      dispatcher.addEventListener(EnumEvents.EVENT_CHANGED(), otherChanged);
+      dispatcher.addEventListener(EnumEvents.EVENT_CLICK(), changed);
+      assertEquals("every listener of every type is recorded", 3, dispatcher.getNumOfRegisteredListeners());
+      dispatcher.removeEventListener(EnumEvents.EVENT_CHANGED(), changed);
+      assertEquals("the removed listener is not recorded any more", 2, dispatcher.getNumOfRegisteredListeners());
+      dispatcher.dispatchEvent(new Event(EnumEvents.EVENT_CHANGED()));
+      assertEquals("the removed listener is not called", 3, changedCount);
+      assertEquals("the other listener of that type is still called", 1, otherChangedCount);
+      dispatcher.dispatchEvent(new Event(EnumEvents.EVENT_CLICK()));
+      assertEquals("the same listener of another type is still called", 4, changedCount);
+      dispatcher.removeEventListener(EnumEvents.EVENT_CHANGED(), changed);
+      assertEquals("removing a listener that is not there changes nothing", 2, dispatcher.getNumOfRegisteredListeners());
+      // a type named like a property of every object is a type like any other
+      dispatcher.addEventListener("toString", changed);
+      assertEquals("a type named toString is recorded", 3, dispatcher.getNumOfRegisteredListeners());
+      dispatcher.dispatchEvent(new Event("toString"));
+      assertEquals("a listener of the type named toString is called", 5, changedCount);
+      dispatcher.removeAllListeners(false);
+      assertEquals("nothing is recorded after removeAllListeners", 0, dispatcher.getNumOfRegisteredListeners());
+      dispatcher.dispatchEvent(new Event(EnumEvents.EVENT_CHANGED()));
+      dispatcher.dispatchEvent(new Event(EnumEvents.EVENT_CLICK()));
+      dispatcher.dispatchEvent(new Event("toString"));
+      assertEquals("no listener of any type is called after removeAllListeners", 5, changedCount);
+      assertEquals("nor the other one", 1, otherChangedCount);
       dispatcher.destroy();
       assertNull("getParentObject of the destroyed dispatcher", dispatcher.getParentObject());
+    }
+    /**
+     * Counts the events of the tested dispatcher reaching the other listener.
+     * @param e the event of the dispatcher
+     */
+    private function otherChanged(e:Event):void
+    {
+      otherChangedCount++;
     }
     /**
      * Counts the events of the tested dispatcher.
@@ -101,6 +143,7 @@ package com.kisscodesystems.KissAs3Fw.suite
       super.destroy();
       // 4: every reference and value should be reset to null, 0 or false.
       changedCount = 0;
+      otherChangedCount = 0;
     }
   }
 }

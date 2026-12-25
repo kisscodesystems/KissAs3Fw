@@ -35,6 +35,7 @@
   <value key="panelSettingsEnableImaging">true</value>
   <value key="panelSettingsEnableFonting">true</value>
   <value key="panelSettingsEnableDefaultAppearance">true</value>
+  <value key="panelSettingsEnableMain">false</value>
   <value key="timeDisplayingTimerDelay">200</value>
   <value key="drawOtherLineThickness">2</value>
   <value key="baseListMarkMinAlpha1">0.15</value>
@@ -63,8 +64,8 @@
   <value key="widgetEnableManualResize">true</value>
   <value key="widgetEnableManualClose">true</value>
   <value key="resizeMargin">12</value>
-  <value key="fontSizeFactorMobile">0.05263157894736842</value>
-  <value key="fontSizeFactorDesktop">0.014492753623188406</value>
+  <value key="fontSizeFactorMobile">0.05063157894736842</value>
+  <value key="fontSizeFactorDesktop">0.012492753623188406</value>
   <value key="isDesktop">true</value>
   <value key="lineAlpha">1</value>
   <value key="lineColor2">0xaaaaaa</value>
@@ -92,8 +93,9 @@
   <value key="maxNumOfWidgetcontainers">5</value>
   <value key="minFontSize">12</value>
   <value key="maxFontSize">72</value>
-  <value key="regexpStrFilename">^[a-zA-Z0-9_\-]{1,200}\.[a-zA-Z0-9]{3,4}$</value>
+  <value key="regexpStrFilename">^.+$</value>
   <value key="fileBrowseMaxElements">7</value>
+  <value key="fileBrowseWidthFactor">15</value>
   <value key="autoCompleteMaxElements">6</value>
   <value key="datePanelAlphaMouseOver">0.3</value>
   <value key="datePanelAlphaMouseDown">0.6</value>

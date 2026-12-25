@@ -36,8 +36,8 @@ package com.kisscodesystems.KissAs3Fw.app
     public function LangSetter(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " LangSetter> called.", 1);
-      application.trace("<" + this + " LangSetter> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter> applicationRef: " + applicationRef, 0);
       listPicker = new ListPicker(application);
       addChild(listPicker);
       listPicker.setNumOfElements(application.getComponentsConfig().getLangSetterMaxElements());
@@ -48,7 +48,7 @@ package com.kisscodesystems.KissAs3Fw.app
       // the languages are loaded right here on purpose: this object is usable from the
       // moment it exists, without anybody having to fill it up from the outside
       updateLangCodes();
-      application.trace("<" + this + " LangSetter> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter> constructed.", 1);
     }
     /**
      * Returns the index of the language that is displayed as the picked one, minus one
@@ -67,9 +67,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function setSelectedIndex(index:int, fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " LangSetter setSelectedIndex> called.", 1);
-      application.trace("<" + this + " LangSetter setSelectedIndex> index: " + index, 0);
-      application.trace("<" + this + " LangSetter setSelectedIndex> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter setSelectedIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter setSelectedIndex> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter setSelectedIndex> fireChangedEvent: " + fireChangedEvent, 0);
       if (listPicker != null)
       {
         listPicker.setSelectedIndex(index, fireChangedEvent);
@@ -81,7 +81,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function updateLangCodes():void
     {
-      application.trace("<" + this + " LangSetter updateLangCodes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter updateLangCodes> called.", 1);
       listPicker.setArrays(application.getLabelManager().getKeysLang(), application.getLabelManager().getKeysLang());
       langChanged(null);
     }
@@ -91,8 +91,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " LangSetter setEnabled> called.", 1);
-      application.trace("<" + this + " LangSetter setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter setEnabled> e: " + e, 0);
       super.setEnabled(e);
       if (listPicker != null)
       {
@@ -105,8 +105,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " LangSetter setDw> called.", 1);
-      application.trace("<" + this + " LangSetter setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         super.setDw(newdw);
@@ -120,9 +120,9 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " LangSetter setDh> called.", 1);
-      application.trace("<" + this + " LangSetter setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " LangSetter setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter setDh> do nothing.", 1);
     }
     /**
      * The height of this object cannot be set from the outside, so the setDw above
@@ -132,10 +132,10 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " LangSetter setDwh> called.", 1);
-      application.trace("<" + this + " LangSetter setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " LangSetter setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " LangSetter setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter setDwh> do nothing.", 1);
     }
     /**
      * The list picker has been resized, so this object takes its dimensions.
@@ -143,8 +143,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function listPickerDimensionsChanged(e:Event):void
     {
-      application.trace("<" + this + " LangSetter listPickerDimensionsChanged> called.", 1);
-      application.trace("<" + this + " LangSetter listPickerDimensionsChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter listPickerDimensionsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter listPickerDimensionsChanged> e: " + e, 0);
       super.setDwh(listPicker.getDw(), listPicker.getDh());
     }
     /**
@@ -153,8 +153,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function listPickerChanged(e:Event):void
     {
-      application.trace("<" + this + " LangSetter listPickerChanged> called.", 1);
-      application.trace("<" + this + " LangSetter listPickerChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter listPickerChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter listPickerChanged> e: " + e, 0);
       // the value of the picked item is asked for instead of an index of a list of the
       // languages: such a list could hold another language on that very index by now
       const langCode:String = listPicker.getSelectedValue();
@@ -173,8 +173,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function langChanged(e:Event):void
     {
-      application.trace("<" + this + " LangSetter langChanged> called.", 1);
-      application.trace("<" + this + " LangSetter langChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter langChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter langChanged> e: " + e, 0);
       // the language of the application is the new one already, so this is a silent
       // selection: a loud one would be taken as a language picked by the one using it
       listPicker.setSelectedIndex(application.getLabelManager().getKeysLang()
@@ -185,14 +185,14 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " LangSetter destroy> called.", 1);
-      application.trace("<" + this + " LangSetter destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LangSetter destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LANG_CHANGED(), langChanged);
-      application.trace("<" + this + " LangSetter destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
-      application.trace("<" + this + " LangSetter destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " LangSetter destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LangSetter destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       listPicker = null;
     }

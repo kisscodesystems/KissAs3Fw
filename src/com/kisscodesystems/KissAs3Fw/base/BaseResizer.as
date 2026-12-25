@@ -63,8 +63,8 @@ package com.kisscodesystems.KissAs3Fw.base
     public function BaseResizer(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " BaseResizer> called.", 1);
-      application.trace("<" + this + " BaseResizer> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       mouseDownForScrollingEnabled = false;
       addEventListener(MouseEvent.MOUSE_DOWN, resizerMouseDown);
@@ -72,7 +72,7 @@ package com.kisscodesystems.KissAs3Fw.base
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), appearanceChanged);
       resizeAndRepaint();
-      application.trace("<" + this + " BaseResizer> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer> constructed.", 1);
     }
     /**
      * Returns the width the owner of this handle has to take.
@@ -98,12 +98,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDimensions(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BaseResizer setDimensions> called.", 1);
-      application.trace("<" + this + " BaseResizer setDimensions> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseResizer setDimensions> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer setDimensions> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer setDimensions> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer setDimensions> newdh: " + newdh, 0);
       if (dragging)
       {
-        application.trace("<" + this + " BaseResizer setDimensions> the dimensions of a drag come from the mouse.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseResizer setDimensions> the dimensions of a drag come from the mouse.", 1);
         return;
       }
       dimensionDw = Math.max(newdw, getMinDw());
@@ -119,9 +119,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCornerDimensions(cornerDw:int, cornerDh:int):void
     {
-      application.trace("<" + this + " BaseResizer setCornerDimensions> called.", 1);
-      application.trace("<" + this + " BaseResizer setCornerDimensions> cornerDw: " + cornerDw, 0);
-      application.trace("<" + this + " BaseResizer setCornerDimensions> cornerDh: " + cornerDh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer setCornerDimensions> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer setCornerDimensions> cornerDw: " + cornerDw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer setCornerDimensions> cornerDh: " + cornerDh, 0);
       setCxy(Math.max(0, cornerDw - getDw()), Math.max(0, cornerDh - getDh()));
     }
     /**
@@ -137,8 +137,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " BaseResizer addedToStage> called.", 1);
-      application.trace("<" + this + " BaseResizer addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer addedToStage> e: " + e, 0);
       super.addedToStage(e);
       resizeAndRepaint();
     }
@@ -149,8 +149,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " BaseResizer removedFromStage> called.", 1);
-      application.trace("<" + this + " BaseResizer removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer removedFromStage> e: " + e, 0);
       dropDragging();
       super.removedFromStage(e);
     }
@@ -175,7 +175,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function resizeAndRepaint():void
     {
-      application.trace("<" + this + " BaseResizer resizeAndRepaint> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer resizeAndRepaint> called.", 1);
       const textFieldHeight:int = application.getDynamicsConfig().getTextFieldHeight(EnumTextTypes.TEXT_TYPE_BRIGHT());
       setDwh(textFieldHeight, textFieldHeight);
       const drawDelta:int = 3 * application.getDynamicsConfig().getAppLineThickness();
@@ -199,8 +199,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function appearanceChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseResizer appearanceChanged> called.", 1);
-      application.trace("<" + this + " BaseResizer appearanceChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer appearanceChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer appearanceChanged> e: " + e, 0);
       resizeAndRepaint();
     }
     /**
@@ -212,11 +212,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function resizerMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseResizer resizerMouseDown> called.", 1);
-      application.trace("<" + this + " BaseResizer resizerMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer resizerMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer resizerMouseDown> e: " + e, 0);
       if (stage == null)
       {
-        application.trace("<" + this + " BaseResizer resizerMouseDown> there is no stage to follow the mouse on.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseResizer resizerMouseDown> there is no stage to follow the mouse on.", 1);
         return;
       }
       dragging = true;
@@ -234,24 +234,24 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function stageMouseMove(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseResizer stageMouseMove> called.", 0);
-      application.trace("<" + this + " BaseResizer stageMouseMove> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer stageMouseMove> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer stageMouseMove> e: " + e, 0);
       if (!dragging || stage == null)
       {
-        application.trace("<" + this + " BaseResizer stageMouseMove> there is no drag going on.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseResizer stageMouseMove> there is no drag going on.", 0);
         return;
       }
       const newdw:int = Math.max(getMinDw(), dragStartDw + int(stage.mouseX) - dragStartMouseX);
       const newdh:int = Math.max(getMinDh(), dragStartDh + int(stage.mouseY) - dragStartMouseY);
       if (dimensionDw == newdw && dimensionDh == newdh)
       {
-        application.trace("<" + this + " BaseResizer stageMouseMove> there are no new dimensions.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseResizer stageMouseMove> there are no new dimensions.", 0);
         return;
       }
       dimensionDw = newdw;
       dimensionDh = newdh;
-      application.trace("<" + this + " BaseResizer stageMouseMove> dimensionDw: " + dimensionDw, 0);
-      application.trace("<" + this + " BaseResizer stageMouseMove> dimensionDh: " + dimensionDh, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer stageMouseMove> dimensionDw: " + dimensionDw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer stageMouseMove> dimensionDh: " + dimensionDh, 0);
       getBaseEventDispatcher().dispatchEvent(eventChanged);
     }
     /**
@@ -260,8 +260,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function stageMouseUp(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseResizer stageMouseUp> called.", 1);
-      application.trace("<" + this + " BaseResizer stageMouseUp> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer stageMouseUp> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer stageMouseUp> e: " + e, 0);
       stageMouseMove(e);
       dropDragging();
     }
@@ -270,7 +270,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function dropDragging():void
     {
-      application.trace("<" + this + " BaseResizer dropDragging> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer dropDragging> called.", 1);
       dragging = false;
       if (stage != null)
       {
@@ -283,16 +283,16 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " BaseResizer destroy> called.", 1);
-      application.trace("<" + this + " BaseResizer destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseResizer destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       removeEventListener(MouseEvent.MOUSE_DOWN, resizerMouseDown);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_BRIGHT_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), appearanceChanged);
-      application.trace("<" + this + " BaseResizer destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       dropDragging();
       eventChanged.stopImmediatePropagation();
-      application.trace("<" + this + " BaseResizer destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseResizer destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       dimensionDw = 0;
       dimensionDh = 0;

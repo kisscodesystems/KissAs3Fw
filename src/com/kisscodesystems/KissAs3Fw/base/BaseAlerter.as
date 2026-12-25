@@ -36,11 +36,11 @@ package com.kisscodesystems.KissAs3Fw.base
     public function BaseAlerter(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " BaseAlerter> called.", 1);
-      application.trace("<" + this + " BaseAlerter> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseAlerter> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter> applicationRef: " + applicationRef, 0);
       pendingTypes = new Array();
       pendingFunctions = new Array();
-      application.trace("<" + this + " BaseAlerter> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseAlerter> constructed.", 1);
     }
     /**
      * Displays a confirm message and wires the ok and cancel handlers to the base event dispatcher.
@@ -48,8 +48,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function showConfirm(messageString:String):void
     {
-      application.trace("<" + this + " BaseAlerter showConfirm> called.", 1);
-      application.trace("<" + this + " BaseAlerter showConfirm> messageString: " + messageString, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseAlerter showConfirm> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter showConfirm> messageString: " + messageString, 0);
       const uniqueString:String = application.getUtils().getRandomGuid();
       const okType:String = uniqueString + EnumOkCancel.OC_OK();
       const cancelType:String = uniqueString + EnumOkCancel.OC_CANCEL();
@@ -87,7 +87,7 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       else
       {
-        application.trace("<" + this + " BaseAlerter showConfirm> there is no foreground to display the confirm on.", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseAlerter showConfirm> there is no foreground to display the confirm on.", 6);
       }
     }
     /**
@@ -97,9 +97,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function showAlert(messageString:String, fullscreen:Boolean = false):void
     {
-      application.trace("<" + this + " BaseAlerter showAlert> called.", 1);
-      application.trace("<" + this + " BaseAlerter showAlert> messageString: " + messageString, 0);
-      application.trace("<" + this + " BaseAlerter showAlert> fullScreen: " + fullscreen, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseAlerter showAlert> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter showAlert> messageString: " + messageString, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter showAlert> fullScreen: " + fullscreen, 0);
       const uniqueString:String = application.getUtils().getRandomGuid();
       const okType:String = uniqueString + EnumOkCancel.OC_OK();
       const okFunction:Function = function(e:Event):void
@@ -119,7 +119,7 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       else
       {
-        application.trace("<" + this + " BaseAlerter showAlert> there is no foreground to display the alert on.", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseAlerter showAlert> there is no foreground to display the alert on.", 6);
       }
     }
     /**
@@ -128,8 +128,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function closeTheAlert(uniqueString:String):void
     {
-      application.trace("<" + this + " BaseAlerter closeTheAlert> called.", 1);
-      application.trace("<" + this + " BaseAlerter closeTheAlert> uniqueString: " + uniqueString, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseAlerter closeTheAlert> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter closeTheAlert> uniqueString: " + uniqueString, 0);
       if (application.getForeground() != null)
       {
         application.getForeground().closeAlert(uniqueString);
@@ -143,9 +143,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function addPending(type:String, answerFunction:Function):void
     {
-      application.trace("<" + this + " BaseAlerter addPending> called.", 1);
-      application.trace("<" + this + " BaseAlerter addPending> type: " + type, 0);
-      application.trace("<" + this + " BaseAlerter addPending> answerFunction: " + answerFunction, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseAlerter addPending> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter addPending> type: " + type, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter addPending> answerFunction: " + answerFunction, 0);
       pendingTypes.push(type);
       pendingFunctions.push(answerFunction);
       application.getBaseEventDispatcher().addEventListener(type, answerFunction);
@@ -157,9 +157,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function clearPending(type:String, answerFunction:Function):void
     {
-      application.trace("<" + this + " BaseAlerter clearPending> called.", 1);
-      application.trace("<" + this + " BaseAlerter clearPending> type: " + type, 0);
-      application.trace("<" + this + " BaseAlerter clearPending> answerFunction: " + answerFunction, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseAlerter clearPending> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter clearPending> type: " + type, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter clearPending> answerFunction: " + answerFunction, 0);
       application.getBaseEventDispatcher().removeEventListener(type, answerFunction);
       const index:int = pendingTypes.indexOf(type);
       if (index > -1)
@@ -173,8 +173,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " BaseAlerter destroy> called.", 1);
-      application.trace("<" + this + " BaseAlerter destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseAlerter destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       // an alert or a confirm that has never been answered still holds its own handlers on
       // the dispatcher of the application, and those handlers hold this object as well.
       // The handler is taken out of the array with an "as Function" and not with a
@@ -191,10 +191,10 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         application.getBaseEventDispatcher().removeEventListener(String(pendingTypes[i]), pendingFunctions[i] as Function);
       }
-      application.trace("<" + this + " BaseAlerter destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       pendingTypes.splice(0);
       pendingFunctions.splice(0);
-      application.trace("<" + this + " BaseAlerter destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseAlerter destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       alertOK = null;
       confirmOK = null;

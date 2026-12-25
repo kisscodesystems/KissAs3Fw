@@ -54,8 +54,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function XmlLister(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " XmlLister> called.", 1);
-      application.trace("<" + this + " XmlLister> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       eventOpened = new Event(EnumEvents.EVENT_OPENED());
       eventClosed = new Event(EnumEvents.EVENT_CLOSED());
@@ -66,7 +66,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       list.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), listResized);
       list.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CHANGED(), listChanged);
       emptyArrays();
-      application.trace("<" + this + " XmlLister> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister> constructed.", 1);
     }
     /**
      * Returns the text type of the list of this object.
@@ -99,8 +99,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setXmlAsString(s:String):void
     {
-      application.trace("<" + this + " XmlLister setXmlAsString> called.", 1);
-      application.trace("<" + this + " XmlLister setXmlAsString> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setXmlAsString> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setXmlAsString> s: " + s, 0);
       xmlString = s;
       try
       {
@@ -109,7 +109,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " XmlLister setXmlAsString> the xml can not be parsed: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " XmlLister setXmlAsString> the xml can not be parsed: " + e, 7);
         xml = null;
         emptyArrays();
         setArraysToList(0);
@@ -128,8 +128,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setNumOfElements(num:int):void
     {
-      application.trace("<" + this + " XmlLister setNumOfElements> called.", 1);
-      application.trace("<" + this + " XmlLister setNumOfElements> num: " + num, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setNumOfElements> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setNumOfElements> num: " + num, 0);
       list.setNumOfElements(num);
     }
     /**
@@ -145,8 +145,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setStartIndex(index:int):void
     {
-      application.trace("<" + this + " XmlLister setStartIndex> called.", 1);
-      application.trace("<" + this + " XmlLister setStartIndex> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setStartIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setStartIndex> index: " + index, 0);
       startIndex = index;
       list.setStartIndex(startIndex);
     }
@@ -165,8 +165,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setAlwaysDispatchSelectedEvent(b:Boolean):void
     {
-      application.trace("<" + this + " XmlLister setAlwaysDispatchSelectedEvent> called.", 1);
-      application.trace("<" + this + " XmlLister setAlwaysDispatchSelectedEvent> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setAlwaysDispatchSelectedEvent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setAlwaysDispatchSelectedEvent> b: " + b, 0);
       list.setAlwaysDispatchSelectedEvent(b);
     }
     /**
@@ -175,8 +175,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " XmlLister setDw> called.", 1);
-      application.trace("<" + this + " XmlLister setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         super.setDw(newdw);
@@ -190,9 +190,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " XmlLister setDh> called.", 1);
-      application.trace("<" + this + " XmlLister setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " XmlLister setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setDh> do nothing.", 1);
     }
     /**
      * The height of this object comes from the number of the displayed items, so this
@@ -202,10 +202,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " XmlLister setDwh> called.", 1);
-      application.trace("<" + this + " XmlLister setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " XmlLister setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " XmlLister setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setDwh> do nothing.", 1);
     }
     /**
      * Enables or disables this object together with its list.
@@ -213,8 +213,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " XmlLister setEnabled> called.", 1);
-      application.trace("<" + this + " XmlLister setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setEnabled> e: " + e, 0);
       super.setEnabled(e);
       list.setEnabled(e);
     }
@@ -224,8 +224,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " XmlLister addedToStage> called.", 1);
-      application.trace("<" + this + " XmlLister addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister addedToStage> e: " + e, 0);
       super.addedToStage(e);
       resizeToList();
     }
@@ -234,7 +234,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function emptyArrays():void
     {
-      application.trace("<" + this + " XmlLister emptyArrays> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister emptyArrays> called.", 1);
       arrayLabels = new Array();
       arrayValues = new Array();
       arrayIcons = new Array();
@@ -246,8 +246,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setArraysToList(index:int):void
     {
-      application.trace("<" + this + " XmlLister setArraysToList> called.", 1);
-      application.trace("<" + this + " XmlLister setArraysToList> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister setArraysToList> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister setArraysToList> index: " + index, 0);
       list.setArrays(arrayLabels, arrayValues, arrayIcons, arrayTabcnts);
       list.setStartIndex(index);
     }
@@ -257,7 +257,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createArrays():void
     {
-      application.trace("<" + this + " XmlLister createArrays> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister createArrays> called.", 1);
       try
       {
         emptyArrays();
@@ -265,7 +265,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " XmlLister createArrays> the xml can not be walked: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " XmlLister createArrays> the xml can not be walked: " + e, 7);
         emptyArrays();
       }
       setArraysToList(startIndex);
@@ -278,9 +278,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listAnItem(xmlList:XMLList, tabcnt:int):void
     {
-      application.trace("<" + this + " XmlLister listAnItem> called.", 1);
-      application.trace("<" + this + " XmlLister listAnItem> xmlList: " + xmlList, 0);
-      application.trace("<" + this + " XmlLister listAnItem> tabcnt: " + tabcnt, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister listAnItem> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister listAnItem> xmlList: " + xmlList, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister listAnItem> tabcnt: " + tabcnt, 0);
       for each (var x:XML in xmlList)
       {
         // A leaf item has no items under it, so it is collected as it is.
@@ -310,10 +310,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function pushAnItem(x:XML, tabcnt:int, iconType:String):void
     {
-      application.trace("<" + this + " XmlLister pushAnItem> called.", 1);
-      application.trace("<" + this + " XmlLister pushAnItem> x: " + x, 0);
-      application.trace("<" + this + " XmlLister pushAnItem> tabcnt: " + tabcnt, 0);
-      application.trace("<" + this + " XmlLister pushAnItem> iconType: " + iconType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister pushAnItem> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister pushAnItem> x: " + x, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister pushAnItem> tabcnt: " + tabcnt, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister pushAnItem> iconType: " + iconType, 0);
       arrayLabels.push(String(x.@value));
       arrayValues.push(String(x.@value));
       arrayIcons.push(iconType);
@@ -329,8 +329,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listResized(e:Event):void
     {
-      application.trace("<" + this + " XmlLister listResized> called.", 1);
-      application.trace("<" + this + " XmlLister listResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister listResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister listResized> e: " + e, 0);
       resizeToList();
     }
     /**
@@ -338,7 +338,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeToList():void
     {
-      application.trace("<" + this + " XmlLister resizeToList> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister resizeToList> called.", 1);
       super.setDwh(list.getDw(), list.getDh());
     }
     /**
@@ -348,8 +348,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function listChanged(e:Event):void
     {
-      application.trace("<" + this + " XmlLister listChanged> called.", 1);
-      application.trace("<" + this + " XmlLister listChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister listChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister listChanged> e: " + e, 0);
       const selectedIndex:int = list.getSelectedIndexes()[0];
       const selectedValue:String = arrayValues[selectedIndex];
       const xmlList:XMLList = xml..item.(@value == selectedValue);
@@ -388,7 +388,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " XmlLister dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister dispatchEventChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventChanged);
@@ -399,8 +399,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " XmlLister destroy> called.", 1);
-      application.trace("<" + this + " XmlLister destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " XmlLister destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       eventOpened.stopImmediatePropagation();
       eventClosed.stopImmediatePropagation();
@@ -408,7 +408,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       arrayValues.splice(0);
       arrayIcons.splice(0);
       arrayTabcnts.splice(0);
-      application.trace("<" + this + " XmlLister destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " XmlLister destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       list = null;
       xmlString = null;

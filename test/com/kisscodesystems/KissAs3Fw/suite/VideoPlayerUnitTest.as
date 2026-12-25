@@ -42,6 +42,9 @@
  *   small to hold it and the video that has no chapter to be picked from it
  * - the file of the chapter is a local one that does not exist at all: the states of
  *   the playing are the ones checked here, and a test run reaches no network
+ * - the net connection of a streaming server given from the outside: kept by the player,
+ *   taken back by a null one, never closed by it, and a chapter that can not be streamed
+ *   on a connection standing nowhere is simply not played
  */
 package com.kisscodesystems.KissAs3Fw.suite
 {
@@ -54,6 +57,7 @@ package com.kisscodesystems.KissAs3Fw.suite
   import com.kisscodesystems.KissAs3Ut.UnitTestReport;
   import flash.display.DisplayObjectContainer;
   import flash.events.Event;
+  import flash.net.NetConnection;
   public class VideoPlayerUnitTest extends BaseUnitTest
   {
     // the chapters every test below works on: the files of them do not exist at all, so
@@ -126,6 +130,9 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertEquals("getBoxDh of a fresh player", 0, videoPlayer.getBoxDh());
       assertEquals("getVideoDw of a fresh player", 0, videoPlayer.getVideoDw());
       assertEquals("getVideoDh of a fresh player", 0, videoPlayer.getVideoDh());
+      assertNull("getNetConnection of a fresh player: the plain progressive download"
+        , videoPlayer.getNetConnection());
+      runNetConnectionTests();
       runChapterTests(videoPlayer);
       runNavigationTests(videoPlayer);
       runDimensionsTests(videoPlayer);
@@ -809,6 +816,28 @@ package com.kisscodesystems.KissAs3Fw.suite
     private function videoPlayerChapterChanged(e:Event):void
     {
       chapterChangedCount++;
+    }
+    /**
+     * The net connection of a streaming server given from the outside, on a player of its
+     * own: the connection is kept, a null one takes the plain progressive download back,
+     * and a chapter set on a connection standing nowhere (not connected) is not played,
+     * the connection itself left as it has been.
+     */
+    private function runNetConnectionTests():void
+    {
+      const player:VideoPlayer = new VideoPlayer(application);
+      addTested(player);
+      const nc:NetConnection = new NetConnection();
+      player.setNetConnection(nc);
+      assertTrue("setNetConnection keeps the connection given", player.getNetConnection() == nc);
+      player.setChapters(["A stream"], ["play_aNameOfNoServer"]);
+      player.play();
+      assertFalse("a stream on a connection standing nowhere is not played", player.isPlaying() && !player.isContentNotFound()
+        && nc.connected);
+      assertFalse("the connection given is never connected by the player", nc.connected);
+      player.clearChapters();
+      player.setNetConnection(null);
+      assertNull("a null one takes the plain progressive download back", player.getNetConnection());
     }
     /**
      * Frees everything this suite holds.

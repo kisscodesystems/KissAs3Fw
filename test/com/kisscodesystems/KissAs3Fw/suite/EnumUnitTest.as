@@ -29,6 +29,7 @@ package com.kisscodesystems.KissAs3Fw.suite
   import com.kisscodesystems.KissAs3Fw.enum.EnumBoxFrames;
   import com.kisscodesystems.KissAs3Fw.enum.EnumCameraResolutions;
   import com.kisscodesystems.KissAs3Fw.enum.EnumDisplayingStyles;
+  import com.kisscodesystems.KissAs3Fw.enum.EnumEmojis;
   import com.kisscodesystems.KissAs3Fw.enum.EnumEvents;
   import com.kisscodesystems.KissAs3Fw.enum.EnumLanguages;
   import com.kisscodesystems.KissAs3Fw.enum.EnumMonths;
@@ -36,6 +37,7 @@ package com.kisscodesystems.KissAs3Fw.suite
   import com.kisscodesystems.KissAs3Fw.enum.EnumOrientations;
   import com.kisscodesystems.KissAs3Fw.enum.EnumRoles;
   import com.kisscodesystems.KissAs3Fw.enum.EnumTextTypes;
+  import com.kisscodesystems.KissAs3Fw.enum.EnumToastTypes;
   import com.kisscodesystems.KissAs3Fw.enum.EnumWeekdays;
   import com.kisscodesystems.KissAs3Fw.enum.EnumWidgetModes;
   import com.kisscodesystems.KissAs3Fw.enum.EnumYesNo;
@@ -80,6 +82,22 @@ package com.kisscodesystems.KissAs3Fw.suite
         , EnumMonths.MONTH_AUG(), EnumMonths.MONTH_SEP(), EnumMonths.MONTH_OKT(), EnumMonths.MONTH_NOV()
         , EnumMonths.MONTH_DEC()]);
       checkTextKeys("EnumOkCancel", [EnumOkCancel.OC_OK(), EnumOkCancel.OC_CANCEL()]);
+      checkTextKeys("EnumToastTypes", [EnumToastTypes.TOAST_INFO(), EnumToastTypes.TOAST_WARNING()
+        , EnumToastTypes.TOAST_ERROR()]);
+      // the type of a toast decides the emoji in front of its text, and anything else is no type
+      assertTrue("EnumToastTypes the info is a type", EnumToastTypes.isToastType(EnumToastTypes.TOAST_INFO()));
+      assertTrue("EnumToastTypes the warning is a type", EnumToastTypes.isToastType(EnumToastTypes.TOAST_WARNING()));
+      assertTrue("EnumToastTypes the error is a type", EnumToastTypes.isToastType(EnumToastTypes.TOAST_ERROR()));
+      assertFalse("EnumToastTypes an ok is no type", EnumToastTypes.isToastType(EnumOkCancel.OC_OK()));
+      assertFalse("EnumToastTypes null is no type", EnumToastTypes.isToastType(null));
+      assertEquals("EnumToastTypes the emoji of the info", EnumEmojis.symbols_information_source()
+        , EnumToastTypes.emojiOfType(EnumToastTypes.TOAST_INFO()));
+      assertEquals("EnumToastTypes the emoji of the warning", EnumEmojis.warning_warning()
+        , EnumToastTypes.emojiOfType(EnumToastTypes.TOAST_WARNING()));
+      assertEquals("EnumToastTypes the emoji of the error", EnumEmojis.warning_no_entry()
+        , EnumToastTypes.emojiOfType(EnumToastTypes.TOAST_ERROR()));
+      assertEquals("EnumToastTypes the emoji of no type is the one of the info"
+        , EnumEmojis.symbols_information_source(), EnumToastTypes.emojiOfType("nothing"));
       checkTextKeys("EnumOrientations", [EnumOrientations.ORIENTATION_MANUAL()
         , EnumOrientations.ORIENTATION_VERTICAL(), EnumOrientations.ORIENTATION_HORIZONTAL()
         , EnumOrientations.ORIENTATION_FLOW(), EnumOrientations.ORIENTATION_DOCK()]);
@@ -111,6 +129,7 @@ package com.kisscodesystems.KissAs3Fw.suite
         , EnumAppDisplayedProperties.appFontColorToBackground(), EnumAppDisplayedProperties.appFontBold()
         , EnumAppDisplayedProperties.appFontItalic()]);
       checkValues("EnumAppEnvs", [EnumAppEnvs.appEnvDev(), EnumAppEnvs.appEnvTst(), EnumAppEnvs.appEnvPrd()]);
+      checkAppEnvsOfAppIds();
       checkValues("EnumCameraResolutions", EnumCameraResolutions.getEveryResolution());
       checkValues("EnumEvents", [EnumEvents.EVENT_STOP_SCROLL_TO_TARGET()
         , EnumEvents.EVENT_START_SCROLL_TO_TARGET(), EnumEvents.EVENT_CENTER_SCROLLING_START()
@@ -118,7 +137,8 @@ package com.kisscodesystems.KissAs3Fw.suite
         , EnumEvents.EVENT_OUTER_FACTOR_CHANGED(), EnumEvents.EVENT_CONTENT_DW_CHANGED()
         , EnumEvents.EVENT_CONTENT_DH_CHANGED(), EnumEvents.EVENT_CONTENT_CX_CHANGED()
         , EnumEvents.EVENT_CONTENT_CY_CHANGED(), EnumEvents.EVENT_QUANTIZED_VERTICAL_CHANGED()
-        , EnumEvents.EVENT_QUANTIZED_HORIZONTAL_CHANGED(), EnumEvents.EVENT_ENABLED_VERTICAL_CHANGED()
+        , EnumEvents.EVENT_QUANTIZED_HORIZONTAL_CHANGED(), EnumEvents.EVENT_EDGE_INSETS_CHANGED()
+        , EnumEvents.EVENT_ENABLED_VERTICAL_CHANGED()
         , EnumEvents.EVENT_ENABLED_HORIZONTAL_CHANGED(), EnumEvents.EVENT_CONTENT_CACHE_BEGIN()
         , EnumEvents.EVENT_LEFT_REACHED(), EnumEvents.EVENT_RIGHT_REACHED(), EnumEvents.EVENT_TOP_REACHED()
         , EnumEvents.EVENT_BOTTOM_REACHED(), EnumEvents.EVENT_PLAYED_BY_HAND()
@@ -126,7 +146,8 @@ package com.kisscodesystems.KissAs3Fw.suite
         , EnumEvents.EVENT_STOPPED_BY_HAND(), EnumEvents.EVENT_CHANGED(), EnumEvents.EVENT_CLEARED()
         , EnumEvents.EVENT_STEPPED(), EnumEvents.EVENT_WATCH_CHANGED(), EnumEvents.EVENT_WATCH_REPOSITIONED()
         , EnumEvents.EVENT_TRACE_LEVEL_CHANGED(), EnumEvents.EVENT_OPENED(), EnumEvents.EVENT_CLOSED()
-        , EnumEvents.EVENT_CLICK(), EnumEvents.EVENT_FILE_LOADED(), EnumEvents.EVENT_LANG_CHANGED()
+        , EnumEvents.EVENT_CLICK(), EnumEvents.EVENT_FILE_LOADED(), EnumEvents.EVENT_FILE_BROWSE()
+        , EnumEvents.EVENT_FILE_BROWSE_CANCEL(), EnumEvents.EVENT_FILE_UPLOAD_DONE(), EnumEvents.EVENT_FILE_UPLOAD_FAIL(), EnumEvents.EVENT_LANG_CHANGED()
         , EnumEvents.EVENT_COORDINATES_CHANGED(), EnumEvents.EVENT_WIDGET_CLOSE_ME()
         , EnumEvents.EVENT_WIDGET_CLOSED(), EnumEvents.EVENT_WIDGET_DRAG_START()
         , EnumEvents.EVENT_WIDGET_DRAG_STOP(), EnumEvents.EVENT_DIMENSIONS_CHANGED()
@@ -195,6 +216,29 @@ package com.kisscodesystems.KissAs3Fw.suite
         assertEquals(enumName + " " + value + " stands in that enum once", i, values.indexOf(value));
       }
       values.splice(0);
+    }
+    /**
+     * Checks the environment told by the end of an application id: "lcal" and "dev" are the
+     * development ones, "test" and "tst" are the test ones, whatever the case of the letters
+     * is, and every other id, a missing one among them, is a production one.
+     */
+    private function checkAppEnvsOfAppIds():void
+    {
+      const dev:String = EnumAppEnvs.appEnvDev();
+      const tst:String = EnumAppEnvs.appEnvTst();
+      const prd:String = EnumAppEnvs.appEnvPrd();
+      const cases:Array = [["ApplicationMycoli.lcal", dev], ["ApplicationMycoliDev", dev]
+        , ["ApplicationMycoli.dev", dev], ["DEV", dev], ["ApplicationMycoli.test", tst]
+        , ["ApplicationMycoliTst", tst], ["ApplicationMycoli.TEST", tst], ["tst", tst]
+        , ["ApplicationMycoli", prd], ["ApplicationMycoli.prd", prd], ["ApplicationMycoli.dev.prd", prd]
+        , ["ApplicationMycoli.devx", prd], ["ApplicationMycoli.testing", prd], ["ev", prd], ["", prd]
+        , [null, prd]];
+      for (var i:int = 0; i < cases.length; i++)
+      {
+        assertEquals("EnumAppEnvs.appEnvOfAppId " + cases[i][0], cases[i][1]
+          , EnumAppEnvs.appEnvOfAppId(cases[i][0]));
+      }
+      cases.splice(0);
     }
     /**
      * Checks the values of one numbered enum: no two of them can be the same one.

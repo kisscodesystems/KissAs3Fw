@@ -44,9 +44,9 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Icon(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Icon> called.", 1);
-      application.trace("<" + this + " Icon> applicationRef: " + applicationRef, 0);
-      application.trace("<" + this + " Icon> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon> constructed.", 1);
     }
     /**
      * Returns the type of the icon drawn into this object, an empty string when there
@@ -85,7 +85,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function destBitmapData():void
     {
-      application.trace("<" + this + " Icon destBitmapData> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon destBitmapData> called.", 1);
       if (bitmapData != null)
       {
         // the surface is cleared in front of the freeing on purpose: the fill drawn on it
@@ -94,7 +94,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         graphics.clear();
         bitmapData.dispose();
         bitmapData = null;
-        application.trace("<" + this + " Icon destBitmapData> bitmapData has been cleared.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " Icon destBitmapData> bitmapData has been cleared.", 0);
       }
       super.setDwh(0, 0);
     }
@@ -108,10 +108,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function drawBitmapData(newIconType:String, newTextType:String, newIconSize:int):void
     {
-      application.trace("<" + this + " Icon drawBitmapData> called.", 1);
-      application.trace("<" + this + " Icon drawBitmapData> newIconType: " + newIconType, 0);
-      application.trace("<" + this + " Icon drawBitmapData> newTextType: " + newTextType, 0);
-      application.trace("<" + this + " Icon drawBitmapData> newIconSize: " + newIconSize, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon drawBitmapData> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon drawBitmapData> newIconType: " + newIconType, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon drawBitmapData> newTextType: " + newTextType, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon drawBitmapData> newIconSize: " + newIconSize, 0);
       destBitmapData();
       bitmapData = application.getIconManager().getNewBitmapData(newIconType, newTextType, newIconSize);
       repaintBitmapData(newIconSize);
@@ -122,7 +122,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       emojiType = "";
       textType = newTextType;
       iconSize = newIconSize;
-      application.trace("<" + this + " Icon drawBitmapData> the icon and the shadow of it are drawn.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon drawBitmapData> the icon and the shadow of it are drawn.", 0);
       super.setDwh(newIconSize, newIconSize);
     }
     /**
@@ -134,9 +134,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function drawEmojiBitmapData(newEmojiType:String, newIconSize:int):void
     {
-      application.trace("<" + this + " Icon drawEmojiBitmapData> called.", 1);
-      application.trace("<" + this + " Icon drawEmojiBitmapData> newEmojiType: " + newEmojiType, 0);
-      application.trace("<" + this + " Icon drawEmojiBitmapData> newIconSize: " + newIconSize, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon drawEmojiBitmapData> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon drawEmojiBitmapData> newEmojiType: " + newEmojiType, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon drawEmojiBitmapData> newIconSize: " + newIconSize, 0);
       destBitmapData();
       bitmapData = application.getEmojiManager().getNewBitmapData(newEmojiType, newIconSize);
       repaintBitmapData(newIconSize);
@@ -146,7 +146,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       emojiType = newEmojiType;
       textType = "";
       iconSize = newIconSize;
-      application.trace("<" + this + " Icon drawEmojiBitmapData> the emoji is drawn.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon drawEmojiBitmapData> the emoji is drawn.", 0);
       super.setDwh(newIconSize, newIconSize);
     }
     /**
@@ -155,9 +155,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Icon setDw> called.", 1);
-      application.trace("<" + this + " Icon setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " Icon setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from the drawing of it, so this does nothing.
@@ -165,9 +165,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Icon setDh> called.", 1);
-      application.trace("<" + this + " Icon setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Icon setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from the drawing of it, so this does nothing.
@@ -176,10 +176,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Icon setDwh> called.", 1);
-      application.trace("<" + this + " Icon setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Icon setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Icon setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon setDwh> do nothing.", 1);
     }
     /**
      * Draws the content of this object over again as soon as it really lands on the
@@ -196,8 +196,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Icon addedToStage> called.", 1);
-      application.trace("<" + this + " Icon addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon addedToStage> e: " + e, 0);
       super.addedToStage(e);
       repeatDrawing();
     }
@@ -209,10 +209,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function repeatDrawing():void
     {
-      application.trace("<" + this + " Icon repeatDrawing> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon repeatDrawing> called.", 1);
       if (bitmapData == null)
       {
-        application.trace("<" + this + " Icon repeatDrawing> there is nothing drawn into this object yet.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Icon repeatDrawing> there is nothing drawn into this object yet.", 1);
         return;
       }
       repaintBitmapData(iconSize);
@@ -231,8 +231,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getColorOfTextType(newTextType:String):Number
     {
-      application.trace("<" + this + " Icon getColorOfTextType> called.", 1);
-      application.trace("<" + this + " Icon getColorOfTextType> newTextType: " + newTextType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon getColorOfTextType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon getColorOfTextType> newTextType: " + newTextType, 0);
       if (newTextType == EnumTextTypes.TEXT_TYPE_MID())
       {
         return application.getDynamicsConfig().getAppFontColorMid();
@@ -250,8 +250,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function repaintBitmapData(size:int):void
     {
-      application.trace("<" + this + " Icon repaintBitmapData> called.", 1);
-      application.trace("<" + this + " Icon repaintBitmapData> size: " + size, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon repaintBitmapData> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon repaintBitmapData> size: " + size, 0);
       if (bitmapData != null)
       {
         graphics.clear();
@@ -261,7 +261,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         graphics.beginBitmapFill(bitmapData, null, false, true);
         graphics.drawRect(0, 0, size, size);
         graphics.endFill();
-        application.trace("<" + this + " Icon repaintBitmapData> bitmap data is drawn.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " Icon repaintBitmapData> bitmap data is drawn.", 0);
       }
     }
     /**
@@ -271,17 +271,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setDropShadowFilter(color:Number):void
     {
-      application.trace("<" + this + " Icon setDropShadowFilter> called.", 1);
-      application.trace("<" + this + " Icon setDropShadowFilter> color: " + color, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon setDropShadowFilter> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon setDropShadowFilter> color: " + color, 0);
       if (application.brightShadowToApply(color.toString(16)))
       {
         filters = application.getComponentsConfig().getTextDropShadowArrayBright();
-        application.trace("<" + this + " Icon setDropShadowFilter> BRIGHT.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " Icon setDropShadowFilter> BRIGHT.", 0);
       }
       else
       {
         filters = application.getComponentsConfig().getTextDropShadowArrayDark();
-        application.trace("<" + this + " Icon setDropShadowFilter> DARK.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " Icon setDropShadowFilter> DARK.", 0);
       }
     }
     /**
@@ -291,8 +291,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updateTextFormatListener(newTextType:String):void
     {
-      application.trace("<" + this + " Icon updateTextFormatListener> called.", 1);
-      application.trace("<" + this + " Icon updateTextFormatListener> newTextType: " + newTextType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon updateTextFormatListener> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon updateTextFormatListener> newTextType: " + newTextType, 0);
       if (textType != newTextType)
       {
         removeTextFormatListeners();
@@ -308,7 +308,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         {
           application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_BRIGHT_CHANGED(), textFormatChanged);
         }
-        application.trace("<" + this + " Icon updateTextFormatListener> the new text type is followed.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " Icon updateTextFormatListener> the new text type is followed.", 0);
       }
     }
     /**
@@ -320,10 +320,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeTextFormatListeners():void
     {
-      application.trace("<" + this + " Icon removeTextFormatListeners> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon removeTextFormatListeners> called.", 1);
       if (textType == "")
       {
-        application.trace("<" + this + " Icon removeTextFormatListeners> no text format is followed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Icon removeTextFormatListeners> no text format is followed.", 1);
         return;
       }
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_BRIGHT_CHANGED(), textFormatChanged);
@@ -338,8 +338,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textFormatChanged(e:Event):void
     {
-      application.trace("<" + this + " Icon textFormatChanged> called.", 1);
-      application.trace("<" + this + " Icon textFormatChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon textFormatChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon textFormatChanged> e: " + e, 0);
       drawBitmapData(iconType, textType, iconSize);
     }
     /**
@@ -347,12 +347,12 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Icon destroy> called.", 1);
-      application.trace("<" + this + " Icon destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Icon destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       removeTextFormatListeners();
-      application.trace("<" + this + " Icon destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       destBitmapData();
-      application.trace("<" + this + " Icon destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Icon destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       filters = undefined;
       iconType = null;

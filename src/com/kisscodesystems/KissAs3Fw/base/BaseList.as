@@ -16,6 +16,8 @@
  * - every element can be marked in two different strengths, or left unmarked
  * - the height is determined by the number of the elements, it can not be set from outside
  * - the elements are repositioned and remarked on every style change they depend on
+ * - the leading slot of an element displays an icon, or an emoji when the icon types
+ *   given to this list are emoji types (the flags of the countries, for example)
  */
 package com.kisscodesystems.KissAs3Fw.base
 {
@@ -31,6 +33,10 @@ package com.kisscodesystems.KissAs3Fw.base
     private var textMarkedArray:Array = null;
     private var textType:String = null;
     private var mark:BaseShape = null;
+    // whether the labels of the elements resolve the text keys standing in them
+    private var textKeysEnabled:Boolean = true;
+    // whether the icon types given to the elements are emoji types
+    private var iconsAsEmojis:Boolean = false;
     /**
      * Constructs the BaseList object and creates the shape its elements are marked on.
      * @param applicationRef the main application reference
@@ -38,8 +44,8 @@ package com.kisscodesystems.KissAs3Fw.base
     public function BaseList(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " BaseList> called.", 1);
-      application.trace("<" + this + " BaseList> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList> applicationRef: " + applicationRef, 0);
       textLabelArray = new Array();
       textMarkedArray = new Array();
       mark = new BaseShape(application);
@@ -48,7 +54,7 @@ package com.kisscodesystems.KissAs3Fw.base
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), radiusChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), backgroundColorBrightChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), backgroundColorAlphaChanged);
-      application.trace("<" + this + " BaseList> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList> constructed.", 1);
     }
     /**
      * Returns the number of the elements of this list.
@@ -63,8 +69,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setNumOfElements(numOfElements:int):void
     {
-      application.trace("<" + this + " BaseList setNumOfElements> called.", 1);
-      application.trace("<" + this + " BaseList setNumOfElements> numOfElements: " + numOfElements, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setNumOfElements> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setNumOfElements> numOfElements: " + numOfElements, 0);
       if (numOfElements >= 0)
       {
         if (textLabelArray.length < numOfElements)
@@ -83,6 +89,46 @@ package com.kisscodesystems.KissAs3Fw.base
       }
     }
     /**
+     * Tells whether the labels of the elements resolve the text keys standing in them.
+     */
+    public function getTextKeysEnabled():Boolean
+    {
+      return textKeysEnabled;
+    }
+    /**
+     * Sets whether the labels of the elements resolve the text keys standing in them. A list
+     * of names coming from the outside, the names of files for example, switches it off: a
+     * name holding brackets would be looked up as a text key otherwise.
+     * @param b false to display every label as it is
+     */
+    public function setTextKeysEnabled(b:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setTextKeysEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setTextKeysEnabled> b: " + b, 0);
+      textKeysEnabled = b;
+      for (var i:int = 0; i < textLabelArray.length; i++)
+      {
+        TextLabel(textLabelArray[i]).getBaseTextField().setTextKeysEnabled(b);
+      }
+    }
+    /**
+     * Tells whether the icon types given to the elements of this list are emoji types.
+     */
+    public function getIconsAsEmojis():Boolean
+    {
+      return iconsAsEmojis;
+    }
+    /**
+     * Sets whether the icon types given to the elements of this list are emoji types. It
+     * takes effect on the next setLabel of the elements, so set it before those.
+     * @param b true to display the icon types as emojis
+     */
+    public function setIconsAsEmojis(b:Boolean):void
+    {
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setIconsAsEmojis> b: " + b, 0);
+      iconsAsEmojis = b;
+    }
+    /**
      * Returns the text type of the elements of this list.
      */
     public function getTextType():String
@@ -95,8 +141,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setTextType(newTextType:String):void
     {
-      application.trace("<" + this + " BaseList setTextType> called.", 1);
-      application.trace("<" + this + " BaseList setTextType> newTextType: " + newTextType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setTextType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setTextType> newTextType: " + newTextType, 0);
       if (textType != newTextType)
       {
         textType = newTextType;
@@ -112,22 +158,27 @@ package com.kisscodesystems.KissAs3Fw.base
      * Sets the label of the element of the given index, does nothing on an invalid index.
      * @param i the index of the element
      * @param newLabel the text code of the new label of that element
-     * @param newIconType the icon type of that element, no icon on a null or an empty one
+     * @param newIconType the icon type of that element, or its emoji type when the icon
+     *                    types are emoji types, nothing on a null or an empty one
      * @param newTabcnt the number of the tabulators that element is indented by
      */
     public function setLabel(i:int, newLabel:String, newIconType:String = null, newTabcnt:int = 0):void
     {
-      application.trace("<" + this + " BaseList setLabel> called.", 1);
-      application.trace("<" + this + " BaseList setLabel> i: " + i, 0);
-      application.trace("<" + this + " BaseList setLabel> newLabel: " + newLabel, 0);
-      application.trace("<" + this + " BaseList setLabel> newIconType: " + newIconType, 0);
-      application.trace("<" + this + " BaseList setLabel> newTabcnt: " + newTabcnt, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setLabel> i: " + i, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setLabel> newLabel: " + newLabel, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setLabel> newIconType: " + newIconType, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setLabel> newTabcnt: " + newTabcnt, 0);
       if (i > -1 && i < textLabelArray.length)
       {
         const textLabel:TextLabel = TextLabel(textLabelArray[i]);
         textLabel.setCx(newTabcnt * textLabel.getDh());
         textLabel.setLabel(newLabel);
-        if (newIconType != null && newIconType != "")
+        if (newIconType != null && newIconType != "" && iconsAsEmojis)
+        {
+          textLabel.setEmoji(newIconType);
+        }
+        else if (newIconType != null && newIconType != "")
         {
           textLabel.setIcon(newIconType);
         }
@@ -145,9 +196,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function markElement(i:int, marking:int):void
     {
-      application.trace("<" + this + " BaseList markElement> called.", 1);
-      application.trace("<" + this + " BaseList markElement> i: " + i, 0);
-      application.trace("<" + this + " BaseList markElement> marking: " + marking, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList markElement> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList markElement> i: " + i, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList markElement> marking: " + marking, 0);
       if (i > -1 && i < textLabelArray.length)
       {
         if (marking == 0 || marking == 1 || marking == 2)
@@ -161,7 +212,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function markElements():void
     {
-      application.trace("<" + this + " BaseList markElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList markElements> called.", 1);
       if (application != null)
       {
         mark.graphics.clear();
@@ -188,8 +239,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " BaseList setDw> called.", 1);
-      application.trace("<" + this + " BaseList setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setDw> newdw: " + newdw, 0);
       if (newdw != getDw())
       {
         for (var i:int = 0; i < textLabelArray.length; i++)
@@ -205,9 +256,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " BaseList setDh> called.", 1);
-      application.trace("<" + this + " BaseList setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " BaseList setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setDh> do nothing.", 1);
     }
     /**
      * The height of this list comes from the number of its elements, so it does nothing.
@@ -216,17 +267,17 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BaseList setDwh> called.", 1);
-      application.trace("<" + this + " BaseList setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseList setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " BaseList setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setDwh> do nothing.", 1);
     }
     /**
      * Remarks the elements after the dimensions of this list have been changed.
      */
     override protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " BaseList doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList doDimensionsChanged> called.", 1);
       markElements();
       super.doDimensionsChanged();
     }
@@ -235,9 +286,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function addElement():void
     {
-      application.trace("<" + this + " BaseList addElement> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList addElement> called.", 1);
       const textLabel:TextLabel = new TextLabel(application);
+      textLabel.setPaddingEnabled(false);
       addChild(textLabel);
+      textLabel.getBaseTextField().setTextKeysEnabled(textKeysEnabled);
       textLabel.setLabel("");
       textLabel.setType(textType);
       textLabel.setMaxWidth(getDw(), false);
@@ -252,8 +305,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function removeElementsFromIndex(index:int):void
     {
-      application.trace("<" + this + " BaseList removeElementsFromIndex> called.", 1);
-      application.trace("<" + this + " BaseList removeElementsFromIndex> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList removeElementsFromIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList removeElementsFromIndex> index: " + index, 0);
       for (var i:int = index; i < textLabelArray.length; i++)
       {
         if (textLabelArray[i] is TextLabel)
@@ -277,7 +330,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function setHeight():void
     {
-      application.trace("<" + this + " BaseList setHeight> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList setHeight> called.", 1);
       const textFieldHeight:int = application.getDynamicsConfig().getTextFieldHeight(textType);
       for (var i:int = 0; i < textLabelArray.length; i++)
       {
@@ -293,9 +346,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function drawMark(a:Number, i:int):void
     {
-      application.trace("<" + this + " BaseList drawMark> called.", 1);
-      application.trace("<" + this + " BaseList drawMark> a: " + a, 0);
-      application.trace("<" + this + " BaseList drawMark> i: " + i, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList drawMark> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList drawMark> a: " + a, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList drawMark> i: " + i, 0);
       const textLabel:TextLabel = TextLabel(textLabelArray[i]);
       const radius:int = application.getDynamicsConfig().getAppRadius();
       mark.graphics.beginFill(application.getDynamicsConfig().getAppBackgroundColorBright(), a);
@@ -309,8 +362,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function textLabelResized(e:Event):void
     {
-      application.trace("<" + this + " BaseList textLabelResized> called.", 1);
-      application.trace("<" + this + " BaseList textLabelResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList textLabelResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList textLabelResized> e: " + e, 0);
       setHeight();
     }
     /**
@@ -319,8 +372,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function radiusChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseList radiusChanged> called.", 1);
-      application.trace("<" + this + " BaseList radiusChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList radiusChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList radiusChanged> e: " + e, 0);
       markElements();
     }
     /**
@@ -329,8 +382,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function backgroundColorBrightChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseList backgroundColorBrightChanged> called.", 1);
-      application.trace("<" + this + " BaseList backgroundColorBrightChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList backgroundColorBrightChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList backgroundColorBrightChanged> e: " + e, 0);
       markElements();
     }
     /**
@@ -339,8 +392,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function backgroundColorAlphaChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseList backgroundColorAlphaChanged> called.", 1);
-      application.trace("<" + this + " BaseList backgroundColorAlphaChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList backgroundColorAlphaChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList backgroundColorAlphaChanged> e: " + e, 0);
       markElements();
     }
     /**
@@ -348,20 +401,22 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " BaseList destroy> called.", 1);
-      application.trace("<" + this + " BaseList destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseList destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), radiusChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), backgroundColorBrightChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), backgroundColorAlphaChanged);
-      application.trace("<" + this + " BaseList destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       textLabelArray.splice(0);
       textMarkedArray.splice(0);
-      application.trace("<" + this + " BaseList destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseList destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       textLabelArray = null;
       textMarkedArray = null;
       textType = null;
       mark = null;
+      textKeysEnabled = false;
+      iconsAsEmojis = false;
     }
   }
 }

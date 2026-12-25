@@ -37,9 +37,9 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<CacheManager> called.", 1);
-      application.trace("<CacheManager> applicationRef: " + applicationRef, 0);
-      application.trace("<CacheManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<CacheManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<CacheManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<CacheManager> constructed.", 1);
     }
     /**
      * Stores the cached country ids.
@@ -47,7 +47,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function setCachedCountryIds(s:String):void
     {
-      application.trace("<CacheManager setCachedCountryIds> s: " + s, 0);
+      if (application.isTraced(0)) application.trace("<CacheManager setCachedCountryIds> s: " + s, 0);
       cachedCountryIds = s;
     }
     /**
@@ -63,7 +63,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function setCachedCountryNames(s:String):void
     {
-      application.trace("<CacheManager setCachedCountryNames> s: " + s, 0);
+      if (application.isTraced(0)) application.trace("<CacheManager setCachedCountryNames> s: " + s, 0);
       cachedCountryNames = s;
     }
     /**
@@ -79,7 +79,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function setCachedCountryCodes(s:String):void
     {
-      application.trace("<CacheManager setCachedCountryCodes> s: " + s, 0);
+      if (application.isTraced(0)) application.trace("<CacheManager setCachedCountryCodes> s: " + s, 0);
       cachedCountryCodes = s;
     }
     /**
@@ -95,7 +95,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function setCachedCountryPrefixes(s:String):void
     {
-      application.trace("<CacheManager setCachedCountryPrefixes> s: " + s, 0);
+      if (application.isTraced(0)) application.trace("<CacheManager setCachedCountryPrefixes> s: " + s, 0);
       cachedCountryPrefixes = s;
     }
     /**
@@ -110,7 +110,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<CacheManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<CacheManager destroy> called.", 1);
       cachedCountryIds = null;
       cachedCountryNames = null;
       cachedCountryCodes = null;

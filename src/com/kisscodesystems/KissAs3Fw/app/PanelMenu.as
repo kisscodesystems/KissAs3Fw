@@ -46,8 +46,8 @@ package com.kisscodesystems.KissAs3Fw.app
     public function PanelMenu(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " PanelMenu> called.", 1);
-      application.trace("<" + this + " PanelMenu> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu> applicationRef: " + applicationRef, 0);
       setDefaultContent();
       contentMultiple.setElementsFix(0, 2);
       // the menu of this panel is the only object that is scrolled on it, and the number
@@ -61,16 +61,16 @@ package com.kisscodesystems.KissAs3Fw.app
       // the size of the object displaying the menu depends on these two
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), stuffsChanged);
-      application.trace("<" + this + " PanelMenu> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu> constructed.", 1);
     }
     /**
      * Returns the menu item that is the picked one right now.
      */
     public function getSelectedItem():String
     {
-      application.trace("<" + this + " PanelMenu getSelectedItem> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu getSelectedItem> called.", 1);
       const selectedItem:String = xmlLister.getSelectedItem();
-      application.trace("<" + this + " PanelMenu getSelectedItem> selectedItem: " + selectedItem, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu getSelectedItem> selectedItem: " + selectedItem, 0);
       return selectedItem;
     }
     /**
@@ -78,7 +78,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     public function updateMenuxml():void
     {
-      application.trace("<" + this + " PanelMenu updateMenuxml> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu updateMenuxml> called.", 1);
       if (xmlLister != null)
       {
         xmlLister.setXmlAsString(application.getMenuxml());
@@ -90,8 +90,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " PanelMenu setEnabled> called.", 1);
-      application.trace("<" + this + " PanelMenu setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu setEnabled> e: " + e, 0);
       super.setEnabled(e);
       if (xmlLister != null)
       {
@@ -108,7 +108,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " PanelMenu doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu doDimensionsChanged> called.", 1);
       recalcMenu();
       super.doDimensionsChanged();
     }
@@ -117,7 +117,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function createElements():void
     {
-      application.trace("<" + this + " PanelMenu createElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu createElements> called.", 1);
       // in mobile mode this panel covers almost everything, so a closing button helps
       buttonLinkClos = new ButtonLink(application);
       contentMultiple.addToContent(0, buttonLinkClos, 0);
@@ -139,7 +139,7 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function recalcMenu():void
     {
-      application.trace("<" + this + " PanelMenu recalcMenu> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu recalcMenu> called.", 1);
       if (application == null || application.getMiddleground() == null || xmlLister == null)
       {
         return;
@@ -160,8 +160,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function elementsResize(e:Event):void
     {
-      application.trace("<" + this + " PanelMenu elementsResize> called.", 1);
-      application.trace("<" + this + " PanelMenu elementsResize> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu elementsResize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu elementsResize> e: " + e, 0);
       recalcMenu();
     }
     /**
@@ -170,8 +170,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function stuffsChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelMenu stuffsChanged> called.", 1);
-      application.trace("<" + this + " PanelMenu stuffsChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu stuffsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu stuffsChanged> e: " + e, 0);
       recalcMenu();
     }
     /**
@@ -180,8 +180,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function buttonLinkClosClick(e:Event):void
     {
-      application.trace("<" + this + " PanelMenu buttonLinkClosClick> called.", 1);
-      application.trace("<" + this + " PanelMenu buttonLinkClosClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu buttonLinkClosClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu buttonLinkClosClick> e: " + e, 0);
       if (application.getMiddleground() != null)
       {
         application.getMiddleground().closePanelMenu();
@@ -193,8 +193,8 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     private function xmlListerChanged(e:Event):void
     {
-      application.trace("<" + this + " PanelMenu xmlListerChanged> called.", 1);
-      application.trace("<" + this + " PanelMenu xmlListerChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu xmlListerChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu xmlListerChanged> e: " + e, 0);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(e);
@@ -205,14 +205,14 @@ package com.kisscodesystems.KissAs3Fw.app
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " PanelMenu destroy> called.", 1);
-      application.trace("<" + this + " PanelMenu destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PanelMenu destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), stuffsChanged);
-      application.trace("<" + this + " PanelMenu destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " PanelMenu destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " PanelMenu destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       xmlLister = null;
       buttonLinkClos = null;

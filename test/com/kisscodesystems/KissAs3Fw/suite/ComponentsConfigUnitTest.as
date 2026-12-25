@@ -130,6 +130,9 @@ package com.kisscodesystems.KissAs3Fw.suite
       config.getPanelSettingsEnableImaging();
       config.getPanelSettingsEnableFonting();
       config.getPanelSettingsEnableDefaultAppearance();
+      // the main content of the settings panel is the one of an application: the
+      // framework itself switches it off
+      assertFalse("getPanelSettingsEnableMain is false by default", config.getPanelSettingsEnableMain());
       assertTrue("getDrawOtherLineThickness gives a value", config.getDrawOtherLineThickness() >= 0);
       assertTrue("getBaseListMarkMinAlpha1 gives a value", config.getBaseListMarkMinAlpha1() >= 0);
       assertTrue("getBaseListMarkMinAlpha2 gives a value", config.getBaseListMarkMinAlpha2() >= 0);
@@ -180,6 +183,7 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertTrue("getMaxNumOfWidgetcontainers gives a value", config.getMaxNumOfWidgetcontainers() >= 0);
       assertNotNull("getRegexpStrFilename gives a value", config.getRegexpStrFilename());
       assertTrue("getFileBrowseMaxElements gives a value", config.getFileBrowseMaxElements() >= 0);
+      assertEquals("getFileBrowseWidthFactor gives the value of the xml", 15, config.getFileBrowseWidthFactor());
       assertTrue("getDatePanelAlphaMouseOver gives a value", config.getDatePanelAlphaMouseOver() >= 0);
       assertTrue("getDatePanelAlphaMouseDown gives a value", config.getDatePanelAlphaMouseDown() >= 0);
       assertNotNull("getDatePanelDateFormat gives a value", config.getDatePanelDateFormat());

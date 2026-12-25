@@ -42,6 +42,9 @@
  * - every one of these stands on a settings panel of its own as well, which is
  *   opened by a press on the picture, so this object is usable without a single
  *   element around it
+ * - the extenders of this class reach that settings panel and the button of the photo on
+ *   it (getSettingsContent, getTakePictureButtonText), so they can put their own
+ *   elements next to that button or in place of it
  * - that panel is opened by a press on the picture and closed by a press anywhere
  *   outside this object, and both of those are reported by the changed event of it, so
  *   the one holding this object follows the panel the very way it follows every setting
@@ -187,8 +190,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Camera(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Camera> called.", 1);
-      application.trace("<" + this + " Camera> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera> applicationRef: " + applicationRef, 0);
       cameraResolution = EnumCameraResolutions.CAMERA_RESOLUTION_43();
       cameraWidth = application.getComponentsConfig().getCameraWidthIni();
       cameraFps = application.getComponentsConfig().getCameraFpsIni();
@@ -246,7 +249,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       displayVideoMuted();
       displaySound();
       reposResizeEverything();
-      application.trace("<" + this + " Camera> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera> constructed.", 1);
     }
     /**
      * Returns the camera device of this object, a null one when there is none grabbed at
@@ -295,10 +298,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function attachCamera():void
     {
-      application.trace("<" + this + " Camera attachCamera> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera attachCamera> called.", 1);
       if (isCameraAttached())
       {
-        application.trace("<" + this + " Camera attachCamera> there is a camera device grabbed already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera attachCamera> there is a camera device grabbed already.", 1);
         return;
       }
       // the devices are read again while this object knows of none: reading them grabs and
@@ -311,13 +314,13 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       if (cameraDevices.length < 1)
       {
-        application.trace("<" + this + " Camera attachCamera> this machine holds no camera device at all!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera attachCamera> this machine holds no camera device at all!", 6);
         showAlert(EnumTextKeys.REQUIRED_PERMISSIONS_ALERT());
         return;
       }
       if (!weAreInLandscape())
       {
-        application.trace("<" + this + " Camera attachCamera> a camera is usable in landscape only.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera attachCamera> a camera is usable in landscape only.", 1);
         showAlert(EnumTextKeys.CAMERA_IS_USABLE_IN_HORIZONTAL());
         return;
       }
@@ -325,12 +328,12 @@ package com.kisscodesystems.KissAs3Fw.ui
       camera = flash.media.Camera.getCamera("" + deviceListPicker.getSelectedIndex());
       if (camera == null)
       {
-        application.trace("<" + this + " Camera attachCamera> the picked device could not be grabbed, the default one comes.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " Camera attachCamera> the picked device could not be grabbed, the default one comes.", 0);
         camera = flash.media.Camera.getCamera();
       }
       if (camera == null)
       {
-        application.trace("<" + this + " Camera attachCamera> there is no camera device to be used!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera attachCamera> there is no camera device to be used!", 6);
         detachCamera();
         // the picture has been cleared above already, and nothing else tells the outside
         dispatchEventChanged();
@@ -347,7 +350,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       detachButtonLink.setSpriteVisible(true);
       if (camera.muted)
       {
-        application.trace("<" + this + " Camera attachCamera> the device is not allowed yet, the status event of it is the one to tell.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera attachCamera> the device is not allowed yet, the status event of it is the one to tell.", 1);
         // the device is held already, and the picture has been cleared: the attached event
         // comes with the picture only, so the change of the grabbing is told here
         dispatchEventChanged();
@@ -362,7 +365,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function detachCamera():void
     {
-      application.trace("<" + this + " Camera detachCamera> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera detachCamera> called.", 1);
       const wasInUse:Boolean = cameraInUse;
       const wasAttached:Boolean = camera != null;
       cameraInUse = false;
@@ -420,11 +423,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSelectedDeviceIndex(index:int):void
     {
-      application.trace("<" + this + " Camera setSelectedDeviceIndex> called.", 1);
-      application.trace("<" + this + " Camera setSelectedDeviceIndex> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setSelectedDeviceIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setSelectedDeviceIndex> index: " + index, 0);
       if (index < 0 || index >= cameraDevices.length)
       {
-        application.trace("<" + this + " Camera setSelectedDeviceIndex> there is no device of this index!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setSelectedDeviceIndex> there is no device of this index!", 6);
         return;
       }
       deviceListPicker.setSelectedIndex(index, false);
@@ -454,11 +457,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setVideoMuted(b:Boolean):void
     {
-      application.trace("<" + this + " Camera setVideoMuted> called.", 1);
-      application.trace("<" + this + " Camera setVideoMuted> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setVideoMuted> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setVideoMuted> b: " + b, 0);
       if (videoMuted == b)
       {
-        application.trace("<" + this + " Camera setVideoMuted> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setVideoMuted> nothing to do.", 1);
         return;
       }
       videoMuted = b;
@@ -492,11 +495,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSelectedMicrophoneIndex(index:int):void
     {
-      application.trace("<" + this + " Camera setSelectedMicrophoneIndex> called.", 1);
-      application.trace("<" + this + " Camera setSelectedMicrophoneIndex> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setSelectedMicrophoneIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setSelectedMicrophoneIndex> index: " + index, 0);
       if (index < 0 || index >= microphoneDevices.length)
       {
-        application.trace("<" + this + " Camera setSelectedMicrophoneIndex> there is no device of this index!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setSelectedMicrophoneIndex> there is no device of this index!", 6);
         return;
       }
       microphoneListPicker.setSelectedIndex(index, false);
@@ -528,11 +531,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSoundMuted(b:Boolean):void
     {
-      application.trace("<" + this + " Camera setSoundMuted> called.", 1);
-      application.trace("<" + this + " Camera setSoundMuted> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setSoundMuted> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setSoundMuted> b: " + b, 0);
       if (soundMuted == b)
       {
-        application.trace("<" + this + " Camera setSoundMuted> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setSoundMuted> nothing to do.", 1);
         return;
       }
       soundMuted = b;
@@ -558,17 +561,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSoundVolume(v:int):void
     {
-      application.trace("<" + this + " Camera setSoundVolume> called.", 1);
-      application.trace("<" + this + " Camera setSoundVolume> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setSoundVolume> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setSoundVolume> v: " + v, 0);
       if (v < application.getComponentsConfig().getCameraSoundVolumeMin()
         || v > application.getComponentsConfig().getCameraSoundVolumeMax())
       {
-        application.trace("<" + this + " Camera setSoundVolume> this is out of the range of a camera!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setSoundVolume> this is out of the range of a camera!", 6);
         return;
       }
       if (soundVolume == v)
       {
-        application.trace("<" + this + " Camera setSoundVolume> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setSoundVolume> nothing to do.", 1);
         return;
       }
       soundVolume = v;
@@ -588,7 +591,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getSoundLevel():int
     {
-      application.trace("<" + this + " Camera getSoundLevel> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera getSoundLevel> called.", 0);
       const volumeMin:int = application.getComponentsConfig().getCameraSoundVolumeMin();
       if (microphone == null || soundMuted)
       {
@@ -615,16 +618,16 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setCameraResolution(resolution:String):void
     {
-      application.trace("<" + this + " Camera setCameraResolution> called.", 1);
-      application.trace("<" + this + " Camera setCameraResolution> resolution: " + resolution, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setCameraResolution> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setCameraResolution> resolution: " + resolution, 0);
       if (EnumCameraResolutions.getEveryResolution().indexOf(resolution) < 0)
       {
-        application.trace("<" + this + " Camera setCameraResolution> there is no such aspect ratio!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setCameraResolution> there is no such aspect ratio!", 6);
         return;
       }
       if (cameraResolution == resolution)
       {
-        application.trace("<" + this + " Camera setCameraResolution> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setCameraResolution> nothing to do.", 1);
         return;
       }
       cameraResolution = resolution;
@@ -648,8 +651,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setResolutionFixed(b:Boolean):void
     {
-      application.trace("<" + this + " Camera setResolutionFixed> called.", 1);
-      application.trace("<" + this + " Camera setResolutionFixed> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setResolutionFixed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setResolutionFixed> b: " + b, 0);
       resolutionFixed = b;
       resolutionListPicker.setEnabled(!resolutionFixed);
     }
@@ -670,17 +673,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setCameraWidth(newWidth:int):void
     {
-      application.trace("<" + this + " Camera setCameraWidth> called.", 1);
-      application.trace("<" + this + " Camera setCameraWidth> newWidth: " + newWidth, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setCameraWidth> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setCameraWidth> newWidth: " + newWidth, 0);
       if (newWidth < application.getComponentsConfig().getCameraWidthMin(cameraResolution)
         || newWidth > application.getComponentsConfig().getCameraWidthMax(cameraResolution))
       {
-        application.trace("<" + this + " Camera setCameraWidth> this width is out of the range of this aspect ratio!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setCameraWidth> this width is out of the range of this aspect ratio!", 6);
         return;
       }
       if (cameraWidth == newWidth)
       {
-        application.trace("<" + this + " Camera setCameraWidth> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setCameraWidth> nothing to do.", 1);
         return;
       }
       cameraWidth = newWidth;
@@ -710,17 +713,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setCameraFps(newFps:int):void
     {
-      application.trace("<" + this + " Camera setCameraFps> called.", 1);
-      application.trace("<" + this + " Camera setCameraFps> newFps: " + newFps, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setCameraFps> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setCameraFps> newFps: " + newFps, 0);
       if (newFps < application.getComponentsConfig().getCameraFpsMin()
         || newFps > application.getComponentsConfig().getCameraFpsMax())
       {
-        application.trace("<" + this + " Camera setCameraFps> this is out of the range of a camera!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setCameraFps> this is out of the range of a camera!", 6);
         return;
       }
       if (cameraFps == newFps)
       {
-        application.trace("<" + this + " Camera setCameraFps> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setCameraFps> nothing to do.", 1);
         return;
       }
       cameraFps = newFps;
@@ -746,17 +749,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setCameraQuality(newQuality:int):void
     {
-      application.trace("<" + this + " Camera setCameraQuality> called.", 1);
-      application.trace("<" + this + " Camera setCameraQuality> newQuality: " + newQuality, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setCameraQuality> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setCameraQuality> newQuality: " + newQuality, 0);
       if (newQuality < application.getComponentsConfig().getCameraQualityMin()
         || newQuality > application.getComponentsConfig().getCameraQualityMax())
       {
-        application.trace("<" + this + " Camera setCameraQuality> this is out of the range of a camera!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setCameraQuality> this is out of the range of a camera!", 6);
         return;
       }
       if (cameraQuality == newQuality)
       {
-        application.trace("<" + this + " Camera setCameraQuality> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setCameraQuality> nothing to do.", 1);
         return;
       }
       cameraQuality = newQuality;
@@ -782,17 +785,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFilterBlur(newBlur:int):void
     {
-      application.trace("<" + this + " Camera setFilterBlur> called.", 1);
-      application.trace("<" + this + " Camera setFilterBlur> newBlur: " + newBlur, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setFilterBlur> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setFilterBlur> newBlur: " + newBlur, 0);
       if (newBlur < application.getComponentsConfig().getCameraBlurMin()
         || newBlur > application.getComponentsConfig().getCameraBlurMax())
       {
-        application.trace("<" + this + " Camera setFilterBlur> this is out of the range of a camera!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setFilterBlur> this is out of the range of a camera!", 6);
         return;
       }
       if (filterBlur == newBlur)
       {
-        application.trace("<" + this + " Camera setFilterBlur> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setFilterBlur> nothing to do.", 1);
         return;
       }
       filterBlur = newBlur;
@@ -813,11 +816,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFilterRed(n:Number):void
     {
-      application.trace("<" + this + " Camera setFilterRed> called.", 1);
-      application.trace("<" + this + " Camera setFilterRed> n: " + n, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setFilterRed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setFilterRed> n: " + n, 0);
       if (!channelValueIsValid(n, application.getComponentsConfig().getCameraChannelMax()))
       {
-        application.trace("<" + this + " Camera setFilterRed> this is out of the range of a channel!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setFilterRed> this is out of the range of a channel!", 6);
         return;
       }
       filterRed = n;
@@ -838,11 +841,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFilterGreen(n:Number):void
     {
-      application.trace("<" + this + " Camera setFilterGreen> called.", 1);
-      application.trace("<" + this + " Camera setFilterGreen> n: " + n, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setFilterGreen> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setFilterGreen> n: " + n, 0);
       if (!channelValueIsValid(n, application.getComponentsConfig().getCameraChannelMax()))
       {
-        application.trace("<" + this + " Camera setFilterGreen> this is out of the range of a channel!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setFilterGreen> this is out of the range of a channel!", 6);
         return;
       }
       filterGreen = n;
@@ -863,11 +866,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFilterBlue(n:Number):void
     {
-      application.trace("<" + this + " Camera setFilterBlue> called.", 1);
-      application.trace("<" + this + " Camera setFilterBlue> n: " + n, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setFilterBlue> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setFilterBlue> n: " + n, 0);
       if (!channelValueIsValid(n, application.getComponentsConfig().getCameraChannelMax()))
       {
-        application.trace("<" + this + " Camera setFilterBlue> this is out of the range of a channel!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setFilterBlue> this is out of the range of a channel!", 6);
         return;
       }
       filterBlue = n;
@@ -890,11 +893,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFilterAlpha(n:Number):void
     {
-      application.trace("<" + this + " Camera setFilterAlpha> called.", 1);
-      application.trace("<" + this + " Camera setFilterAlpha> n: " + n, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setFilterAlpha> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setFilterAlpha> n: " + n, 0);
       if (!channelValueIsValid(n, application.getComponentsConfig().getCameraChannelAlphaMax()))
       {
-        application.trace("<" + this + " Camera setFilterAlpha> this is out of the range of a channel!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera setFilterAlpha> this is out of the range of a channel!", 6);
         return;
       }
       filterAlpha = n;
@@ -913,7 +916,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function resetSettings():void
     {
-      application.trace("<" + this + " Camera resetSettings> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera resetSettings> called.", 1);
       setVideoMuted(false);
       setSoundMuted(false);
       setSoundVolume(application.getComponentsConfig().getCameraSoundVolumeIni());
@@ -938,8 +941,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Camera setEnabled> called.", 1);
-      application.trace("<" + this + " Camera setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setEnabled> e: " + e, 0);
       if (getEnabled() && !e)
       {
         detachCamera();
@@ -953,6 +956,22 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         pictureCloserButtonLink.setEnabled(getEnabled());
       }
+    }
+    /**
+     * Returns the settings panel of this object, so the extenders of this class can put
+     * elements of their own onto it.
+     */
+    protected function getSettingsContent():ContentSingle
+    {
+      return settingsContent;
+    }
+    /**
+     * Returns the button of the photo standing on the settings panel, so the extenders of
+     * this class can hide it or display it again.
+     */
+    protected function getTakePictureButtonText():ButtonText
+    {
+      return takePictureButtonText;
     }
     /**
      * Tells whether the settings panel of this object is displayed at the moment.
@@ -970,11 +989,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSettingsVisible(b:Boolean):void
     {
-      application.trace("<" + this + " Camera setSettingsVisible> called.", 1);
-      application.trace("<" + this + " Camera setSettingsVisible> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setSettingsVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setSettingsVisible> b: " + b, 0);
       if (getSettingsVisible() == b)
       {
-        application.trace("<" + this + " Camera setSettingsVisible> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setSettingsVisible> nothing to do.", 1);
         return;
       }
       // the devices of the machine are read again on the opening of the panel offering them:
@@ -1000,7 +1019,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       else
       {
-        application.trace("<" + this + " Camera setSettingsVisible> there is no stage to be listened to.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera setSettingsVisible> there is no stage to be listened to.", 1);
       }
       dispatchEventChanged();
     }
@@ -1018,15 +1037,15 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function takePicture():void
     {
-      application.trace("<" + this + " Camera takePicture> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera takePicture> called.", 1);
       if (!cameraInUse)
       {
-        application.trace("<" + this + " Camera takePicture> there is no camera device to take a photo of!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera takePicture> there is no camera device to take a photo of!", 6);
         return;
       }
       if (videoMuted)
       {
-        application.trace("<" + this + " Camera takePicture> the picture of the camera is muted!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera takePicture> the picture of the camera is muted!", 6);
         return;
       }
       clearPicture();
@@ -1090,11 +1109,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function showPicture():void
     {
-      application.trace("<" + this + " Camera showPicture> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera showPicture> called.", 1);
       dropPictureObjects();
       if (bitmapData == null)
       {
-        application.trace("<" + this + " Camera showPicture> there is no photo to be displayed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera showPicture> there is no photo to be displayed.", 1);
         return;
       }
       pictureSprite = new BaseSprite(application);
@@ -1103,6 +1122,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       pictureSprite.graphics.drawRect(0, 0, cameraWidth, cameraHeight);
       pictureSprite.graphics.endFill();
       pictureNameTextLabel = new TextLabel(application);
+      pictureNameTextLabel.setPaddingEnabled(false);
       addChild(pictureNameTextLabel);
       pictureNameTextLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
       pictureNameTextLabel.setLabel(pictureName);
@@ -1120,7 +1140,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function clearPicture():void
     {
-      application.trace("<" + this + " Camera clearPicture> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera clearPicture> called.", 1);
       dropPictureObjects();
       if (bitmapData != null)
       {
@@ -1141,9 +1161,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Camera setDw> called.", 1);
-      application.trace("<" + this + " Camera setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " Camera setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setDw> do nothing.", 1);
     }
     /**
      * The height of this object comes from the picture of the camera, so this does
@@ -1152,9 +1172,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Camera setDh> called.", 1);
-      application.trace("<" + this + " Camera setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Camera setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from the picture of the camera, so this does
@@ -1164,10 +1184,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Camera setDwh> called.", 1);
-      application.trace("<" + this + " Camera setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Camera setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Camera setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera setDwh> do nothing.", 1);
     }
     /**
      * Renders this object in its initialized state as soon as it gets onto the stage,
@@ -1178,8 +1198,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Camera addedToStage> called.", 1);
-      application.trace("<" + this + " Camera addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera addedToStage> e: " + e, 0);
       super.addedToStage(e);
       if (stage != null)
       {
@@ -1198,8 +1218,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " Camera removedFromStage> called.", 1);
-      application.trace("<" + this + " Camera removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera removedFromStage> e: " + e, 0);
       setSettingsVisible(false);
       dropTakePictureTimer();
       dropSoundLevelTimer();
@@ -1217,7 +1237,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function startTakePictureTimer():void
     {
-      application.trace("<" + this + " Camera startTakePictureTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera startTakePictureTimer> called.", 1);
       dropTakePictureTimer();
       takePictureTimer = new Timer(application.getComponentsConfig().getCameraTakePictureTimerDelay(), 1);
       takePictureTimer.addEventListener(TimerEvent.TIMER, takePictureTimerHandler);
@@ -1233,7 +1253,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshTakePictureButtonText():void
     {
-      application.trace("<" + this + " Camera refreshTakePictureButtonText> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera refreshTakePictureButtonText> called.", 1);
       takePictureButtonText.setEnabled(getEnabled() && cameraInUse && !videoMuted
           && takePictureTimer == null);
     }
@@ -1244,8 +1264,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function takePictureTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " Camera takePictureTimerHandler> called.", 1);
-      application.trace("<" + this + " Camera takePictureTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera takePictureTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera takePictureTimerHandler> e: " + e, 0);
       dropTakePictureTimer();
     }
     /**
@@ -1257,7 +1277,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropTakePictureTimer():void
     {
-      application.trace("<" + this + " Camera dropTakePictureTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera dropTakePictureTimer> called.", 1);
       if (takePictureTimer != null)
       {
         takePictureTimer.stop();
@@ -1280,7 +1300,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createSettingsContent():void
     {
-      application.trace("<" + this + " Camera createSettingsContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera createSettingsContent> called.", 1);
       settingsContent = new ContentSingle(application);
       addChild(settingsContent);
       settingsContent.visible = false;
@@ -1397,9 +1417,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createSettingsTextLabel(textKey:String, cellIndex:int):TextLabel
     {
-      application.trace("<" + this + " Camera createSettingsTextLabel> called.", 1);
-      application.trace("<" + this + " Camera createSettingsTextLabel> textKey: " + textKey, 0);
-      application.trace("<" + this + " Camera createSettingsTextLabel> cellIndex: " + cellIndex, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera createSettingsTextLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsTextLabel> textKey: " + textKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsTextLabel> cellIndex: " + cellIndex, 0);
       const textLabel:TextLabel = new TextLabel(application);
       settingsContent.addToContent(textLabel, cellIndex);
       textLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
@@ -1419,14 +1439,14 @@ package com.kisscodesystems.KissAs3Fw.ui
     private function createSettingsPotmeter(cellIndex:int, min:Number, max:Number, inc:Number
         , precision:int, iniValue:Number, changedHandler:Function):Potmeter
     {
-      application.trace("<" + this + " Camera createSettingsPotmeter> called.", 1);
-      application.trace("<" + this + " Camera createSettingsPotmeter> cellIndex: " + cellIndex, 0);
-      application.trace("<" + this + " Camera createSettingsPotmeter> min: " + min, 0);
-      application.trace("<" + this + " Camera createSettingsPotmeter> max: " + max, 0);
-      application.trace("<" + this + " Camera createSettingsPotmeter> inc: " + inc, 0);
-      application.trace("<" + this + " Camera createSettingsPotmeter> precision: " + precision, 0);
-      application.trace("<" + this + " Camera createSettingsPotmeter> iniValue: " + iniValue, 0);
-      application.trace("<" + this + " Camera createSettingsPotmeter> changedHandler: " + changedHandler, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera createSettingsPotmeter> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsPotmeter> cellIndex: " + cellIndex, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsPotmeter> min: " + min, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsPotmeter> max: " + max, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsPotmeter> inc: " + inc, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsPotmeter> precision: " + precision, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsPotmeter> iniValue: " + iniValue, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera createSettingsPotmeter> changedHandler: " + changedHandler, 0);
       const potmeter:Potmeter = new Potmeter(application);
       settingsContent.addToContent(potmeter, cellIndex);
       potmeter.setDecimalPrecision(precision);
@@ -1463,7 +1483,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function applyWidthRangeOfResolution():void
     {
-      application.trace("<" + this + " Camera applyWidthRangeOfResolution> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera applyWidthRangeOfResolution> called.", 1);
       const widthMin:int = application.getComponentsConfig().getCameraWidthMin(cameraResolution);
       const widthMax:int = application.getComponentsConfig().getCameraWidthMax(cameraResolution);
       const widthInc:int = application.getComponentsConfig().getCameraWidthInc(cameraResolution);
@@ -1471,7 +1491,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       widthPotmeter.setEnabled(widthMin < widthMax);
       cameraWidth = widthOfRange(cameraWidth, widthMin, widthMax, widthInc);
       widthPotmeter.setCurValue(cameraWidth, false);
-      application.trace("<" + this + " Camera applyWidthRangeOfResolution> cameraWidth: " + cameraWidth, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera applyWidthRangeOfResolution> cameraWidth: " + cameraWidth, 0);
     }
     /**
      * Returns the given width taken into the given range of the widths: the step of that
@@ -1484,19 +1504,19 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function widthOfRange(width:int, widthMin:int, widthMax:int, widthInc:int):int
     {
-      application.trace("<" + this + " Camera widthOfRange> called.", 1);
-      application.trace("<" + this + " Camera widthOfRange> width: " + width, 0);
-      application.trace("<" + this + " Camera widthOfRange> widthMin: " + widthMin, 0);
-      application.trace("<" + this + " Camera widthOfRange> widthMax: " + widthMax, 0);
-      application.trace("<" + this + " Camera widthOfRange> widthInc: " + widthInc, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera widthOfRange> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera widthOfRange> width: " + width, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera widthOfRange> widthMin: " + widthMin, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera widthOfRange> widthMax: " + widthMax, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera widthOfRange> widthInc: " + widthInc, 0);
       if (widthInc < 1)
       {
-        application.trace("<" + this + " Camera widthOfRange> the step of this range is no step at all!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Camera widthOfRange> the step of this range is no step at all!", 6);
         return widthMin;
       }
       const stepsAbove:int = Math.round((width - widthMin) / widthInc);
       const widthInRange:int = Math.min(widthMax, Math.max(widthMin, widthMin + stepsAbove * widthInc));
-      application.trace("<" + this + " Camera widthOfRange> widthInRange: " + widthInRange, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera widthOfRange> widthInRange: " + widthInRange, 0);
       return widthInRange;
     }
     /**
@@ -1507,7 +1527,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function iniWidthOfResolution():int
     {
-      application.trace("<" + this + " Camera iniWidthOfResolution> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera iniWidthOfResolution> called.", 1);
       return widthOfRange(application.getComponentsConfig().getCameraWidthIni()
         , application.getComponentsConfig().getCameraWidthMin(cameraResolution)
         , application.getComponentsConfig().getCameraWidthMax(cameraResolution)
@@ -1520,7 +1540,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function applyCameraMode():void
     {
-      application.trace("<" + this + " Camera applyCameraMode> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera applyCameraMode> called.", 1);
       cameraHeight = EnumCameraResolutions.getHeightOfWidth(cameraResolution, cameraWidth);
       dropVideo();
       if (camera != null)
@@ -1540,15 +1560,15 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayCameraPicture():void
     {
-      application.trace("<" + this + " Camera displayCameraPicture> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera displayCameraPicture> called.", 1);
       if (camera == null)
       {
-        application.trace("<" + this + " Camera displayCameraPicture> there is no camera device to be displayed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera displayCameraPicture> there is no camera device to be displayed.", 1);
         return;
       }
       if (cameraInUse)
       {
-        application.trace("<" + this + " Camera displayCameraPicture> the camera device is in use already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera displayCameraPicture> the camera device is in use already.", 1);
         return;
       }
       cameraInUse = true;
@@ -1567,20 +1587,20 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createVideo():void
     {
-      application.trace("<" + this + " Camera createVideo> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera createVideo> called.", 1);
       if (camera == null)
       {
-        application.trace("<" + this + " Camera createVideo> there is no camera device to be displayed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera createVideo> there is no camera device to be displayed.", 1);
         return;
       }
       if (!cameraInUse)
       {
-        application.trace("<" + this + " Camera createVideo> the camera device is not usable yet.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera createVideo> the camera device is not usable yet.", 1);
         return;
       }
       if (videoMuted)
       {
-        application.trace("<" + this + " Camera createVideo> the picture of the camera is muted.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera createVideo> the picture of the camera is muted.", 1);
         return;
       }
       video = new Video();
@@ -1594,7 +1614,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropVideo():void
     {
-      application.trace("<" + this + " Camera dropVideo> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera dropVideo> called.", 1);
       if (video != null)
       {
         video.attachCamera(null);
@@ -1613,7 +1633,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function applyFilters():void
     {
-      application.trace("<" + this + " Camera applyFilters> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera applyFilters> called.", 1);
       blurFilter = null;
       if (filterBlur > application.getComponentsConfig().getCameraBlurMin())
       {
@@ -1646,7 +1666,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createPictureName():String
     {
-      application.trace("<" + this + " Camera createPictureName> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera createPictureName> called.", 1);
       const date:Date = new Date();
       return application.getComponentsConfig().getCameraPictureNamePrefix()
         + "-D" + ("" + date.fullYear).substr(2, 2) + twoDigits(date.month + 1) + twoDigits(date.date)
@@ -1670,11 +1690,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function copyApplicationBackground():void
     {
-      application.trace("<" + this + " Camera copyApplicationBackground> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera copyApplicationBackground> called.", 1);
       if (filterAlpha == application.getComponentsConfig().getCameraChannelIni()
         || bitmapData == null || application.getBackground() == null)
       {
-        application.trace("<" + this + " Camera copyApplicationBackground> the picture is opaque, there is nothing to be copied.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera copyApplicationBackground> the picture is opaque, there is nothing to be copied.", 1);
         return;
       }
       const globalPoint:Point = localToGlobal(new Point(0, 0));
@@ -1688,7 +1708,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropPictureObjects():void
     {
-      application.trace("<" + this + " Camera dropPictureObjects> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera dropPictureObjects> called.", 1);
       // every one of them follows the appearance of the application on listeners of its
       // own, so they have to be destroyed and not only dropped: a dropped one would be
       // held by those listeners for the whole life of the application, and a new photo
@@ -1729,7 +1749,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposPictureObjects():void
     {
-      application.trace("<" + this + " Camera reposPictureObjects> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera reposPictureObjects> called.", 1);
       if (pictureNameTextLabel != null)
       {
         pictureNameTextLabel.setCxy(Math.max(0, cameraWidth - pictureNameTextLabel.getDw())
@@ -1747,7 +1767,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResizeEverything():void
     {
-      application.trace("<" + this + " Camera reposResizeEverything> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera reposResizeEverything> called.", 1);
       super.setDwh(cameraWidth, cameraHeight);
       videoSprite.setDwh(cameraWidth, cameraHeight);
       settingsContent.setDwh(cameraWidth, cameraHeight);
@@ -1774,7 +1794,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeSettingsPickers():void
     {
-      application.trace("<" + this + " Camera resizeSettingsPickers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera resizeSettingsPickers> called.", 1);
       const colorsDw:int = redPotmeter.getDw() + greenPotmeter.getDw() + bluePotmeter.getDw()
           + alphaPotmeter.getDw();
       if (colorsDw > 0)
@@ -1796,9 +1816,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getDeviceRowPickerDw(rowDw:int, elementsDw:int):int
     {
-      application.trace("<" + this + " Camera getDeviceRowPickerDw> called.", 1);
-      application.trace("<" + this + " Camera getDeviceRowPickerDw> rowDw: " + rowDw, 0);
-      application.trace("<" + this + " Camera getDeviceRowPickerDw> elementsDw: " + elementsDw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera getDeviceRowPickerDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera getDeviceRowPickerDw> rowDw: " + rowDw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera getDeviceRowPickerDw> elementsDw: " + elementsDw, 0);
       return Math.max(application.getDynamicsConfig()
           .getTextFieldHeight(deviceListPicker.getTextType()), rowDw - elementsDw);
     }
@@ -1815,14 +1835,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function attachMicrophone():void
     {
-      application.trace("<" + this + " Camera attachMicrophone> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera attachMicrophone> called.", 1);
       if (microphoneDevices.length < 1)
       {
         refreshMicrophoneDevices();
       }
       if (microphoneDevices.length < 1)
       {
-        application.trace("<" + this + " Camera attachMicrophone> this machine holds no microphone device at all.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera attachMicrophone> this machine holds no microphone device at all.", 1);
         return;
       }
       // every refusal of the sound device is written down and left there: not every machine
@@ -1833,12 +1853,12 @@ package com.kisscodesystems.KissAs3Fw.ui
         microphone = Microphone.getMicrophone(microphoneListPicker.getSelectedIndex());
         if (microphone == null)
         {
-          application.trace("<" + this + " Camera attachMicrophone> the picked device could not be grabbed, the default one comes.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " Camera attachMicrophone> the picked device could not be grabbed, the default one comes.", 0);
           microphone = Microphone.getMicrophone();
         }
         if (microphone == null || microphone.muted)
         {
-          application.trace("<" + this + " Camera attachMicrophone> there is no microphone device to be used.", 1);
+          if (application.isTraced(1)) application.trace("<" + this + " Camera attachMicrophone> there is no microphone device to be used.", 1);
           microphone = null;
           return;
         }
@@ -1852,7 +1872,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " Camera attachMicrophone> the microphone device could not be taken into use: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " Camera attachMicrophone> the microphone device could not be taken into use: " + e, 7);
         detachMicrophone();
         return;
       }
@@ -1865,7 +1885,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function detachMicrophone():void
     {
-      application.trace("<" + this + " Camera detachMicrophone> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera detachMicrophone> called.", 1);
       dropSoundLevelTimer();
       if (microphone != null)
       {
@@ -1879,7 +1899,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         }
         catch (e:Error)
         {
-          application.trace("<" + this + " Camera detachMicrophone> the listening of the microphone could not be stopped: " + e, 7);
+          if (application.isTraced(7)) application.trace("<" + this + " Camera detachMicrophone> the listening of the microphone could not be stopped: " + e, 7);
         }
         microphone = null;
       }
@@ -1892,7 +1912,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function startSoundLevelTimer():void
     {
-      application.trace("<" + this + " Camera startSoundLevelTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera startSoundLevelTimer> called.", 1);
       dropSoundLevelTimer();
       soundLevelTimer = new Timer(application.getComponentsConfig().getCameraSoundLevelTimerDelay());
       soundLevelTimer.addEventListener(TimerEvent.TIMER, soundLevelTimerHandler);
@@ -1906,7 +1926,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function soundLevelTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " Camera soundLevelTimerHandler> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera soundLevelTimerHandler> called.", 0);
       drawSoundLevel();
     }
     /**
@@ -1916,7 +1936,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropSoundLevelTimer():void
     {
-      application.trace("<" + this + " Camera dropSoundLevelTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera dropSoundLevelTimer> called.", 1);
       if (soundLevelTimer != null)
       {
         soundLevelTimer.stop();
@@ -1934,14 +1954,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawSoundLevel():void
     {
-      application.trace("<" + this + " Camera drawSoundLevel> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera drawSoundLevel> called.", 0);
       soundLevelSprite.graphics.clear();
       const volumeMin:int = application.getComponentsConfig().getCameraSoundVolumeMin();
       const volumeMax:int = application.getComponentsConfig().getCameraSoundVolumeMax();
       const level:int = getSoundLevel();
       if (level <= volumeMin || volumeMax <= volumeMin)
       {
-        application.trace("<" + this + " Camera drawSoundLevel> there is no sound to be displayed.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " Camera drawSoundLevel> there is no sound to be displayed.", 0);
         return;
       }
       const share:Number = (level - volumeMin) / (volumeMax - volumeMin);
@@ -1959,7 +1979,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displaySound():void
     {
-      application.trace("<" + this + " Camera displaySound> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera displaySound> called.", 1);
       if (microphone != null)
       {
         microphone.gain = soundMuted
@@ -1977,7 +1997,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getSoundIcon():String
     {
-      application.trace("<" + this + " Camera getSoundIcon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera getSoundIcon> called.", 1);
       if (soundMuted)
       {
         return EnumIcons.soundmuted();
@@ -2004,7 +2024,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayVideoMuted():void
     {
-      application.trace("<" + this + " Camera displayVideoMuted> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera displayVideoMuted> called.", 1);
       videoMuteButtonLink.setIcon(videoMuted ? EnumIcons.cameracrossed() : EnumIcons.camera());
     }
     /**
@@ -2016,9 +2036,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function pushDeviceNames(devices:Array, names:Array):void
     {
-      application.trace("<" + this + " Camera pushDeviceNames> called.", 1);
-      application.trace("<" + this + " Camera pushDeviceNames> devices: " + devices, 0);
-      application.trace("<" + this + " Camera pushDeviceNames> names: " + names, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera pushDeviceNames> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera pushDeviceNames> devices: " + devices, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera pushDeviceNames> names: " + names, 0);
       for (var i:int = 0; i < names.length; i++)
       {
         devices.push(names[i]);
@@ -2030,7 +2050,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshCameraDevices():void
     {
-      application.trace("<" + this + " Camera refreshCameraDevices> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera refreshCameraDevices> called.", 1);
       const namesNow:Array = flash.media.Camera.names;
       refreshDevices(cameraDevices, namesNow, deviceListPicker);
       namesNow.splice(0);
@@ -2041,7 +2061,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshMicrophoneDevices():void
     {
-      application.trace("<" + this + " Camera refreshMicrophoneDevices> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera refreshMicrophoneDevices> called.", 1);
       const namesNow:Array = Microphone.names;
       refreshDevices(microphoneDevices, namesNow, microphoneListPicker);
       namesNow.splice(0);
@@ -2057,13 +2077,13 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshDevices(devices:Array, names:Array, picker:ListPicker):void
     {
-      application.trace("<" + this + " Camera refreshDevices> called.", 1);
-      application.trace("<" + this + " Camera refreshDevices> devices: " + devices, 0);
-      application.trace("<" + this + " Camera refreshDevices> names: " + names, 0);
-      application.trace("<" + this + " Camera refreshDevices> picker: " + picker, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera refreshDevices> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera refreshDevices> devices: " + devices, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera refreshDevices> names: " + names, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera refreshDevices> picker: " + picker, 0);
       if (names.join("|") == devices.join("|"))
       {
-        application.trace("<" + this + " Camera refreshDevices> these are the very same devices.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera refreshDevices> these are the very same devices.", 1);
         return;
       }
       const deviceNameBefore:String = picker.getSelectedValue();
@@ -2080,7 +2100,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawShapes():void
     {
-      application.trace("<" + this + " Camera redrawShapes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera redrawShapes> called.", 1);
       const radius:int = application.getDynamicsConfig().getAppRadius();
       maskShape.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorDark()
@@ -2111,8 +2131,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textFormatChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera textFormatChanged> called.", 1);
-      application.trace("<" + this + " Camera textFormatChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera textFormatChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera textFormatChanged> e: " + e, 0);
       resizeSettingsPickers();
     }
     /**
@@ -2126,8 +2146,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function settingsElementResized(e:Event):void
     {
-      application.trace("<" + this + " Camera settingsElementResized> called.", 1);
-      application.trace("<" + this + " Camera settingsElementResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera settingsElementResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera settingsElementResized> e: " + e, 0);
       resizeSettingsPickers();
     }
     /**
@@ -2138,8 +2158,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function pictureCloserResized(e:Event):void
     {
-      application.trace("<" + this + " Camera pictureCloserResized> called.", 1);
-      application.trace("<" + this + " Camera pictureCloserResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera pictureCloserResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera pictureCloserResized> e: " + e, 0);
       reposPictureObjects();
     }
     /**
@@ -2150,8 +2170,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function appearanceChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera appearanceChanged> called.", 1);
-      application.trace("<" + this + " Camera appearanceChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera appearanceChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera appearanceChanged> e: " + e, 0);
       redrawShapes();
       drawSoundLevel();
     }
@@ -2162,11 +2182,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageResized(e:Event):void
     {
-      application.trace("<" + this + " Camera stageResized> called.", 1);
-      application.trace("<" + this + " Camera stageResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera stageResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera stageResized> e: " + e, 0);
       if (weAreInLandscape())
       {
-        application.trace("<" + this + " Camera stageResized> the screen stands in landscape, there is nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera stageResized> the screen stands in landscape, there is nothing to do.", 1);
         return;
       }
       if (isCameraAttached())
@@ -2181,8 +2201,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function clickSpriteMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " Camera clickSpriteMouseDown> called.", 1);
-      application.trace("<" + this + " Camera clickSpriteMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera clickSpriteMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera clickSpriteMouseDown> e: " + e, 0);
       setSettingsVisible(true);
     }
     /**
@@ -2193,11 +2213,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " Camera stageMouseDown> called.", 1);
-      application.trace("<" + this + " Camera stageMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera stageMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera stageMouseDown> e: " + e, 0);
       if (mouseX > 0 && mouseX < getDw() && mouseY > 0 && mouseY < getDh())
       {
-        application.trace("<" + this + " Camera stageMouseDown> the press has arrived onto this object.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera stageMouseDown> the press has arrived onto this object.", 1);
         return;
       }
       setSettingsVisible(false);
@@ -2208,8 +2228,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function attachButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Camera attachButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Camera attachButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera attachButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera attachButtonLinkClicked> e: " + e, 0);
       attachCamera();
     }
     /**
@@ -2218,8 +2238,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function detachButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Camera detachButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Camera detachButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera detachButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera detachButtonLinkClicked> e: " + e, 0);
       detachCamera();
     }
     /**
@@ -2228,8 +2248,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function takePictureButtonTextClicked(e:Event):void
     {
-      application.trace("<" + this + " Camera takePictureButtonTextClicked> called.", 1);
-      application.trace("<" + this + " Camera takePictureButtonTextClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera takePictureButtonTextClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera takePictureButtonTextClicked> e: " + e, 0);
       takePicture();
     }
     /**
@@ -2243,8 +2263,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function pictureCloserButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Camera pictureCloserButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Camera pictureCloserButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera pictureCloserButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera pictureCloserButtonLinkClicked> e: " + e, 0);
       clearPicture();
       attachCamera();
       dispatchEventChanged();
@@ -2256,8 +2276,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resetButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Camera resetButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Camera resetButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera resetButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera resetButtonLinkClicked> e: " + e, 0);
       resetSettings();
     }
     /**
@@ -2266,8 +2286,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function deviceChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera deviceChanged> called.", 1);
-      application.trace("<" + this + " Camera deviceChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera deviceChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera deviceChanged> e: " + e, 0);
       setSelectedDeviceIndex(deviceListPicker.getSelectedIndex());
     }
     /**
@@ -2276,8 +2296,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function microphoneChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera microphoneChanged> called.", 1);
-      application.trace("<" + this + " Camera microphoneChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera microphoneChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera microphoneChanged> e: " + e, 0);
       setSelectedMicrophoneIndex(microphoneListPicker.getSelectedIndex());
     }
     /**
@@ -2287,8 +2307,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function videoMuteButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Camera videoMuteButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Camera videoMuteButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera videoMuteButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera videoMuteButtonLinkClicked> e: " + e, 0);
       setVideoMuted(!isVideoMuted());
     }
     /**
@@ -2298,8 +2318,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function soundMuteButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Camera soundMuteButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Camera soundMuteButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera soundMuteButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera soundMuteButtonLinkClicked> e: " + e, 0);
       setSoundMuted(!isSoundMuted());
     }
     /**
@@ -2308,8 +2328,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function soundVolumeChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera soundVolumeChanged> called.", 1);
-      application.trace("<" + this + " Camera soundVolumeChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera soundVolumeChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera soundVolumeChanged> e: " + e, 0);
       setSoundVolume(int(soundVolumePotmeter.getCurValue()));
     }
     /**
@@ -2318,8 +2338,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resolutionChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera resolutionChanged> called.", 1);
-      application.trace("<" + this + " Camera resolutionChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera resolutionChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera resolutionChanged> e: " + e, 0);
       setCameraResolution(resolutionListPicker.getSelectedValue());
     }
     /**
@@ -2328,8 +2348,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function widthChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera widthChanged> called.", 1);
-      application.trace("<" + this + " Camera widthChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera widthChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera widthChanged> e: " + e, 0);
       setCameraWidth(int(widthPotmeter.getCurValue()));
     }
     /**
@@ -2338,8 +2358,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function fpsChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera fpsChanged> called.", 1);
-      application.trace("<" + this + " Camera fpsChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera fpsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera fpsChanged> e: " + e, 0);
       setCameraFps(int(fpsPotmeter.getCurValue()));
     }
     /**
@@ -2348,8 +2368,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function qualityChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera qualityChanged> called.", 1);
-      application.trace("<" + this + " Camera qualityChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera qualityChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera qualityChanged> e: " + e, 0);
       setCameraQuality(int(qualityPotmeter.getCurValue()));
     }
     /**
@@ -2358,8 +2378,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function blurChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera blurChanged> called.", 1);
-      application.trace("<" + this + " Camera blurChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera blurChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera blurChanged> e: " + e, 0);
       setFilterBlur(int(blurPotmeter.getCurValue()));
     }
     /**
@@ -2368,8 +2388,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera redChanged> called.", 1);
-      application.trace("<" + this + " Camera redChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera redChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera redChanged> e: " + e, 0);
       setFilterRed(redPotmeter.getCurValue());
     }
     /**
@@ -2378,8 +2398,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function greenChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera greenChanged> called.", 1);
-      application.trace("<" + this + " Camera greenChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera greenChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera greenChanged> e: " + e, 0);
       setFilterGreen(greenPotmeter.getCurValue());
     }
     /**
@@ -2388,8 +2408,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function blueChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera blueChanged> called.", 1);
-      application.trace("<" + this + " Camera blueChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera blueChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera blueChanged> e: " + e, 0);
       setFilterBlue(bluePotmeter.getCurValue());
     }
     /**
@@ -2398,8 +2418,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function alphaChanged(e:Event):void
     {
-      application.trace("<" + this + " Camera alphaChanged> called.", 1);
-      application.trace("<" + this + " Camera alphaChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera alphaChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera alphaChanged> e: " + e, 0);
       setFilterAlpha(alphaPotmeter.getCurValue());
     }
     /**
@@ -2409,16 +2429,16 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function cameraStatus(e:StatusEvent):void
     {
-      application.trace("<" + this + " Camera cameraStatus> called.", 1);
-      application.trace("<" + this + " Camera cameraStatus> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera cameraStatus> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera cameraStatus> e: " + e, 0);
       if (camera == null)
       {
-        application.trace("<" + this + " Camera cameraStatus> there is no camera device of this object any more.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera cameraStatus> there is no camera device of this object any more.", 1);
         return;
       }
       if (camera.muted)
       {
-        application.trace("<" + this + " Camera cameraStatus> the camera device is not usable.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera cameraStatus> the camera device is not usable.", 1);
         const wasInUse:Boolean = cameraInUse;
         detachCamera();
         // a device that has never been in use is one the one using the application has just
@@ -2429,7 +2449,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         }
         return;
       }
-      application.trace("<" + this + " Camera cameraStatus> the camera device is usable.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera cameraStatus> the camera device is usable.", 1);
       displayCameraPicture();
     }
     /**
@@ -2441,11 +2461,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function microphoneStatus(e:StatusEvent):void
     {
-      application.trace("<" + this + " Camera microphoneStatus> called.", 1);
-      application.trace("<" + this + " Camera microphoneStatus> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera microphoneStatus> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera microphoneStatus> e: " + e, 0);
       if (microphone != null && !microphone.muted)
       {
-        application.trace("<" + this + " Camera microphoneStatus> the microphone device is usable.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Camera microphoneStatus> the microphone device is usable.", 1);
         return;
       }
       detachMicrophone();
@@ -2458,7 +2478,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " Camera dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera dispatchEventChanged> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventChanged);
     }
     /**
@@ -2467,8 +2487,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Camera destroy> called.", 1);
-      application.trace("<" + this + " Camera destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Camera destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       dropTakePictureTimer();
       dropSoundLevelTimer();
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), textFormatChanged);
@@ -2483,7 +2503,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         stage.removeEventListener(Event.RESIZE, stageResized);
         stage.removeEventListener(MouseEvent.MOUSE_DOWN, stageMouseDown);
       }
-      application.trace("<" + this + " Camera destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       detachCamera();
       clearPicture();
       eventCameraIsAttached.stopImmediatePropagation();
@@ -2496,7 +2516,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       soundLevelSprite.graphics.clear();
       cameraDevices.splice(0);
       microphoneDevices.splice(0);
-      application.trace("<" + this + " Camera destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Camera destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       videoSprite = null;
       maskShape = null;

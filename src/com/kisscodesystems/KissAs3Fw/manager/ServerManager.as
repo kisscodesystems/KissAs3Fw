@@ -82,8 +82,8 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<" + this + " ServerManager> called.", 1);
-      application.trace("<" + this + " ServerManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager> applicationRef: " + applicationRef, 0);
       servers = new Object();
       eventServersChanged = new Event(EnumEvents.EVENT_SERVERS_CHANGED());
       initializeServers();
@@ -91,21 +91,21 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         setServerInUse(getRandomServerKey());
       }
-      application.trace("<" + this + " ServerManager> the server in use: " + serverInUse, 1);
-      application.trace("<" + this + " ServerManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager> the server in use: " + serverInUse, 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager> constructed.", 1);
     }
     /**
      * Returns the names of the machines the servers of this application stand on.
      */
     public function getServerKeys():Array
     {
-      application.trace("<" + this + " ServerManager getServerKeys> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager getServerKeys> called.", 1);
       const serverKeys:Array = new Array();
       for (var serverKey:String in servers)
       {
         serverKeys.push(serverKey);
       }
-      application.trace("<" + this + " ServerManager getServerKeys> serverKeys: " + serverKeys, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager getServerKeys> serverKeys: " + serverKeys, 0);
       return serverKeys;
     }
     /**
@@ -115,11 +115,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function getServerAddress(serverKey:String):String
     {
-      application.trace("<" + this + " ServerManager getServerAddress> called.", 1);
-      application.trace("<" + this + " ServerManager getServerAddress> serverKey: " + serverKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager getServerAddress> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager getServerAddress> serverKey: " + serverKey, 0);
       if (servers[serverKey] == undefined)
       {
-        application.trace("<" + this + " ServerManager getServerAddress> there is no server with this name!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager getServerAddress> there is no server with this name!", 6);
         return "";
       }
       return "" + servers[serverKey];
@@ -129,13 +129,13 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function getServerCount():int
     {
-      application.trace("<" + this + " ServerManager getServerCount> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager getServerCount> called.", 1);
       var serverCount:int = 0;
       for (var serverKey:String in servers)
       {
         serverCount++;
       }
-      application.trace("<" + this + " ServerManager getServerCount> serverCount: " + serverCount, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager getServerCount> serverCount: " + serverCount, 0);
       return serverCount;
     }
     /**
@@ -153,20 +153,20 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function setServerInUse(serverKey:String):Boolean
     {
-      application.trace("<" + this + " ServerManager setServerInUse> called.", 1);
-      application.trace("<" + this + " ServerManager setServerInUse> serverKey: " + serverKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager setServerInUse> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager setServerInUse> serverKey: " + serverKey, 0);
       if (servers[serverKey] == undefined)
       {
-        application.trace("<" + this + " ServerManager setServerInUse> there is no server with this name!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager setServerInUse> there is no server with this name!", 6);
         return false;
       }
       if (serverInUse == serverKey)
       {
-        application.trace("<" + this + " ServerManager setServerInUse> this server is the one in use already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " ServerManager setServerInUse> this server is the one in use already.", 1);
         return true;
       }
       serverInUse = serverKey;
-      application.trace("<" + this + " ServerManager setServerInUse> the server in use: " + serverInUse, 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager setServerInUse> the server in use: " + serverInUse, 1);
       serversChanged();
       return true;
     }
@@ -181,20 +181,20 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function serverFailed(serverKey:String):Boolean
     {
-      application.trace("<" + this + " ServerManager serverFailed> called.", 1);
-      application.trace("<" + this + " ServerManager serverFailed> serverKey: " + serverKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager serverFailed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager serverFailed> serverKey: " + serverKey, 0);
       if (serverKey != serverInUse)
       {
-        application.trace("<" + this + " ServerManager serverFailed> this server is not the one in use, so it has been left behind already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " ServerManager serverFailed> this server is not the one in use, so it has been left behind already.", 1);
         return false;
       }
       const anotherServerKey:String = getAnotherServerKey(serverKey);
       if (anotherServerKey == "")
       {
-        application.trace("<" + this + " ServerManager serverFailed> this application has no other server to turn to!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager serverFailed> this application has no other server to turn to!", 6);
         return false;
       }
-      application.trace("<" + this + " ServerManager serverFailed> the server " + serverKey + " has failed, so this application turns to " + anotherServerKey + ".", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager serverFailed> the server " + serverKey + " has failed, so this application turns to " + anotherServerKey + ".", 1);
       return setServerInUse(anotherServerKey);
     }
     /**
@@ -206,16 +206,16 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function addServer(serverKey:String, serverAddress:String):Boolean
     {
-      application.trace("<" + this + " ServerManager addServer> called.", 1);
-      application.trace("<" + this + " ServerManager addServer> serverKey: " + serverKey, 0);
-      application.trace("<" + this + " ServerManager addServer> serverAddress: " + serverAddress, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager addServer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager addServer> serverKey: " + serverKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager addServer> serverAddress: " + serverAddress, 0);
       if (serverKey == null || serverKey == "" || serverAddress == null || serverAddress == "")
       {
-        application.trace("<" + this + " ServerManager addServer> a server has to have a name and an address!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager addServer> a server has to have a name and an address!", 6);
         return false;
       }
       servers[serverKey] = serverAddress;
-      application.trace("<" + this + " ServerManager addServer> the server " + serverKey + " stands at " + serverAddress + ".", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager addServer> the server " + serverKey + " stands at " + serverAddress + ".", 1);
       return true;
     }
     /**
@@ -225,25 +225,25 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function removeServer(serverKey:String):Boolean
     {
-      application.trace("<" + this + " ServerManager removeServer> called.", 1);
-      application.trace("<" + this + " ServerManager removeServer> serverKey: " + serverKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager removeServer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager removeServer> serverKey: " + serverKey, 0);
       if (servers[serverKey] == undefined)
       {
-        application.trace("<" + this + " ServerManager removeServer> there is no server with this name!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager removeServer> there is no server with this name!", 6);
         return false;
       }
       if (getServerCount() <= 1)
       {
-        application.trace("<" + this + " ServerManager removeServer> this is the last server of this application, so it is kept instead of being removed!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager removeServer> this is the last server of this application, so it is kept instead of being removed!", 6);
         return false;
       }
       servers[serverKey] = null;
       if (!delete servers[serverKey])
       {
-        application.trace("<" + this + " ServerManager removeServer> unable to remove this server!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager removeServer> unable to remove this server!", 6);
         return false;
       }
-      application.trace("<" + this + " ServerManager removeServer> the server " + serverKey + " is removed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager removeServer> the server " + serverKey + " is removed.", 1);
       if (serverInUse == serverKey)
       {
         // the machine this application stood on has just been taken away, so another one
@@ -263,16 +263,16 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function refreshServers():Boolean
     {
-      application.trace("<" + this + " ServerManager refreshServers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager refreshServers> called.", 1);
       if (activeServersUri == "")
       {
-        application.trace("<" + this + " ServerManager refreshServers> the uri of the api of the active servers is not set, so there is nothing to ask for.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " ServerManager refreshServers> the uri of the api of the active servers is not set, so there is nothing to ask for.", 1);
         return false;
       }
       const urlRequestManager:UrlRequestManager = application.getUrlRequestManager();
       if (urlRequestManager == null)
       {
-        application.trace("<" + this + " ServerManager refreshServers> there is no url request manager to ask those addresses with!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager refreshServers> there is no url request manager to ask those addresses with!", 6);
         return false;
       }
       return urlRequestManager.loadActiveServers(activeServersUri, activeServersStatusHandler
@@ -287,21 +287,21 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function startRefreshingServers():void
     {
-      application.trace("<" + this + " ServerManager startRefreshingServers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager startRefreshingServers> called.", 1);
       if (activeServersUri == "")
       {
-        application.trace("<" + this + " ServerManager startRefreshingServers> the uri of the api of the active servers is not set, so the servers of this application are never refreshed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " ServerManager startRefreshingServers> the uri of the api of the active servers is not set, so the servers of this application are never refreshed.", 1);
         return;
       }
       if (activeServersTimer != null)
       {
-        application.trace("<" + this + " ServerManager startRefreshingServers> the refreshing is running already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " ServerManager startRefreshingServers> the refreshing is running already.", 1);
         return;
       }
       activeServersTimer = new Timer(application.getComponentsConfig().getActiveServersTimerDelay());
       activeServersTimer.addEventListener(TimerEvent.TIMER, activeServersTimerHandler);
       activeServersTimer.start();
-      application.trace("<" + this + " ServerManager startRefreshingServers> the timer of the refreshing is started.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager startRefreshingServers> the timer of the refreshing is started.", 1);
       refreshServers();
     }
     /**
@@ -312,8 +312,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function initializeServers():void
     {
-      application.trace("<" + this + " ServerManager initializeServers> called.", 1);
-      application.trace("<" + this + " ServerManager initializeServers> the extenders of this class add the servers of their own here.", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager initializeServers> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager initializeServers> the extenders of this class add the servers of their own here.", 0);
     }
     /**
      * Handles the events of the request asking the addresses of the active servers: the
@@ -324,15 +324,15 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function activeServersStatusHandler(e:Event):void
     {
-      application.trace("<" + this + " ServerManager activeServersStatusHandler> called.", 1);
-      application.trace("<" + this + " ServerManager activeServersStatusHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager activeServersStatusHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager activeServersStatusHandler> e: " + e, 0);
       if (e == null || e.type != Event.COMPLETE)
       {
         return;
       }
       if (!(e.target is URLLoader))
       {
-        application.trace("<" + this + " ServerManager activeServersStatusHandler> e.target is not a URLLoader object!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager activeServersStatusHandler> e.target is not a URLLoader object!", 6);
         return;
       }
       activeServersAnswer("" + URLLoader(e.target).data);
@@ -345,9 +345,9 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function activeServersErrorHandler(e:Event):void
     {
-      application.trace("<" + this + " ServerManager activeServersErrorHandler> called.", 1);
-      application.trace("<" + this + " ServerManager activeServersErrorHandler> e: " + e, 0);
-      application.trace("<" + this + " ServerManager activeServersErrorHandler> the addresses of the active servers cannot be asked at the moment, so the servers of this application are left alone.", 6);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager activeServersErrorHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager activeServersErrorHandler> e: " + e, 0);
+      if (application.isTraced(6)) application.trace("<" + this + " ServerManager activeServersErrorHandler> the addresses of the active servers cannot be asked at the moment, so the servers of this application are left alone.", 6);
     }
     /**
      * Takes the answer of the api of this application: the addresses of the servers
@@ -359,12 +359,12 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function activeServersAnswer(answer:String):void
     {
-      application.trace("<" + this + " ServerManager activeServersAnswer> called.", 1);
-      application.trace("<" + this + " ServerManager activeServersAnswer> answer: " + answer, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager activeServersAnswer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager activeServersAnswer> answer: " + answer, 0);
       const answerToRead:String = application.getUtils().trim(answer);
       if (answerToRead == "")
       {
-        application.trace("<" + this + " ServerManager activeServersAnswer> the api has answered no address at all, so the servers of this application are left alone!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager activeServersAnswer> the api has answered no address at all, so the servers of this application are left alone!", 6);
         return;
       }
       updateServers(answerToRead.split(ACTIVE_SERVERS_SEPARATOR));
@@ -379,11 +379,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function updateServers(serverAddresses:Array):Boolean
     {
-      application.trace("<" + this + " ServerManager updateServers> called.", 1);
-      application.trace("<" + this + " ServerManager updateServers> serverAddresses: " + serverAddresses, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager updateServers> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager updateServers> serverAddresses: " + serverAddresses, 0);
       if (serverAddresses == null || serverAddresses.length == 0)
       {
-        application.trace("<" + this + " ServerManager updateServers> there is no address to store, so the servers of this application are left alone!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager updateServers> there is no address to store, so the servers of this application are left alone!", 6);
         return false;
       }
       const activeServerKeys:Object = new Object();
@@ -396,18 +396,18 @@ package com.kisscodesystems.KissAs3Fw.manager
         serverKey = serverKeyOfAddress(serverAddress);
         if (serverKey == "")
         {
-          application.trace("<" + this + " ServerManager updateServers> this address of a server holds no name of a machine: " + serverAddresses[i], 6);
+          if (application.isTraced(6)) application.trace("<" + this + " ServerManager updateServers> this address of a server holds no name of a machine: " + serverAddresses[i], 6);
           continue;
         }
         activeServerKeys[serverKey] = serverAddress;
         if (getServerAddress(serverKey) == serverAddress)
         {
-          application.trace("<" + this + " ServerManager updateServers> the server " + serverKey + " stands here already.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " ServerManager updateServers> the server " + serverKey + " stands here already.", 0);
           continue;
         }
         if (addServer(serverKey, serverAddress))
         {
-          application.trace("<" + this + " ServerManager updateServers> the server " + serverKey + " has just appeared.", 1);
+          if (application.isTraced(1)) application.trace("<" + this + " ServerManager updateServers> the server " + serverKey + " has just appeared.", 1);
           changed = true;
         }
       }
@@ -422,7 +422,7 @@ package com.kisscodesystems.KissAs3Fw.manager
         // machine this application stood on, and it tells that with an event of its own
         if (removeServer(storedServerKeys[j]))
         {
-          application.trace("<" + this + " ServerManager updateServers> the server " + storedServerKeys[j] + " has disappeared.", 1);
+          if (application.isTraced(1)) application.trace("<" + this + " ServerManager updateServers> the server " + storedServerKeys[j] + " has disappeared.", 1);
           changed = true;
         }
       }
@@ -441,11 +441,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function serverKeyOfAddress(serverAddress:String):String
     {
-      application.trace("<" + this + " ServerManager serverKeyOfAddress> called.", 1);
-      application.trace("<" + this + " ServerManager serverKeyOfAddress> serverAddress: " + serverAddress, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager serverKeyOfAddress> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager serverKeyOfAddress> serverAddress: " + serverAddress, 0);
       if (serverAddress == null)
       {
-        application.trace("<" + this + " ServerManager serverKeyOfAddress> serverAddress is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager serverKeyOfAddress> serverAddress is null!", 6);
         return "";
       }
       const domainAt:int = serverAddress.indexOf(ACTIVE_SERVERS_DOMAIN_DELIMITER);
@@ -457,11 +457,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function getRandomServerKey():String
     {
-      application.trace("<" + this + " ServerManager getRandomServerKey> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager getRandomServerKey> called.", 1);
       const serverKeys:Array = getServerKeys();
       if (serverKeys.length == 0)
       {
-        application.trace("<" + this + " ServerManager getRandomServerKey> this application knows no server at all!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager getRandomServerKey> this application knows no server at all!", 6);
         return "";
       }
       return "" + serverKeys[application.getUtils().getRandomInt(0, serverKeys.length - 1)];
@@ -474,8 +474,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function getAnotherServerKey(serverKey:String):String
     {
-      application.trace("<" + this + " ServerManager getAnotherServerKey> called.", 1);
-      application.trace("<" + this + " ServerManager getAnotherServerKey> serverKey: " + serverKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager getAnotherServerKey> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager getAnotherServerKey> serverKey: " + serverKey, 0);
       const otherServerKeys:Array = new Array();
       const serverKeys:Array = getServerKeys();
       for (var i:int = 0; i < serverKeys.length; i++)
@@ -487,7 +487,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       if (otherServerKeys.length == 0)
       {
-        application.trace("<" + this + " ServerManager getAnotherServerKey> this application knows no server other than " + serverKey + "!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager getAnotherServerKey> this application knows no server other than " + serverKey + "!", 6);
         return "";
       }
       return "" + otherServerKeys[application.getUtils().getRandomInt(0, otherServerKeys.length - 1)];
@@ -499,10 +499,10 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function serversChanged():void
     {
-      application.trace("<" + this + " ServerManager serversChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager serversChanged> called.", 1);
       if (eventServersChanged == null)
       {
-        application.trace("<" + this + " ServerManager serversChanged> the event of the changing is not there!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " ServerManager serversChanged> the event of the changing is not there!", 6);
         return;
       }
       application.getBaseEventDispatcher().dispatchEvent(eventServersChanged);
@@ -514,8 +514,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     private function activeServersTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " ServerManager activeServersTimerHandler> called.", 1);
-      application.trace("<" + this + " ServerManager activeServersTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager activeServersTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ServerManager activeServersTimerHandler> e: " + e, 0);
       refreshServers();
     }
     /**
@@ -524,7 +524,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<" + this + " ServerManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ServerManager destroy> called.", 1);
       if (activeServersTimer != null)
       {
         activeServersTimer.removeEventListener(TimerEvent.TIMER, activeServersTimerHandler);

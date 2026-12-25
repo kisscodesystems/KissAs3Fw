@@ -33,9 +33,9 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<WidgetManager> called.", 1);
-      application.trace("<WidgetManager> applicationRef: " + applicationRef, 0);
-      application.trace("<WidgetManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<WidgetManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<WidgetManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<WidgetManager> constructed.", 1);
     }
     /**
      * Handles the selection of a widget menu item.
@@ -43,8 +43,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function handleMenuSelect(selectedItem:String):void
     {
-      application.trace("<WidgetManager handleMenuSelect> called.", 1);
-      application.trace("<WidgetManager handleMenuSelect> selectedItem: " + selectedItem, 0);
+      if (application.isTraced(1)) application.trace("<WidgetManager handleMenuSelect> called.", 1);
+      if (application.isTraced(0)) application.trace("<WidgetManager handleMenuSelect> selectedItem: " + selectedItem, 0);
       if (application.getMiddleground() != null)
       {
         application.getMiddleground().closePanelMenu();
@@ -55,7 +55,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<WidgetManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<WidgetManager destroy> called.", 1);
       application = null;
     }
   }
