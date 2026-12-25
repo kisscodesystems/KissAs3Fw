@@ -244,10 +244,12 @@ package com.kisscodesystems.KissAs3Fw.suite
      * The character of a text input event is not in the field yet when that event is
      * heard, so the text this typing starts from and the position of the caret in it are
      * given from the outside, exactly as the runtime would leave them.
-     * That caret only stands where it is put while the field is the one in focus, and the
-     * window of this run can lose that focus at any time. So the focus is taken back before
-     * every character, and the caret is checked: a lost one is reported as a lost caret and
-     * not only as a wrong list of matches.
+     * The window of this run is not the active one while the user works in another one, and
+     * the runtime loses the caret of a field there, even of the one the stage has its focus
+     * on: a text ending before the caret of the previous one takes that caret to 0, and
+     * the setSelection called after it is ignored. So the caret goes to the beginning before
+     * the text is replaced, and it is checked before the character is typed: a lost one is
+     * reported as a lost caret and not only as a wrong list of matches.
      * @param text the text of the input the character is typed into
      * @param caretIndex the position of the caret inside that text
      * @param character the typed character
@@ -256,6 +258,7 @@ package com.kisscodesystems.KissAs3Fw.suite
     {
       const baseTextField:BaseTextField = findBaseTextField();
       testedTextInput.toFocus();
+      baseTextField.setSelection(0, 0);
       baseTextField.text = text;
       baseTextField.setSelection(caretIndex, caretIndex);
       assertEquals("the caret before [" + character + "] is typed into [" + text + "]"
