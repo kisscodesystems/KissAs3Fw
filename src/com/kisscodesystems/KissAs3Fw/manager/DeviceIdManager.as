@@ -85,13 +85,13 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<" + this + " DeviceIdManager> called.", 1);
-      application.trace("<" + this + " DeviceIdManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DeviceIdManager> applicationRef: " + applicationRef, 0);
       crypto = new Crypto(application);
       storeName = application.getPropertiesConfig().getDeviceIdStoreName();
       secret = application.getPropertiesConfig().getDeviceIdSecret();
-      application.trace("<" + this + " DeviceIdManager> storeName: " + storeName, 0);
-      application.trace("<" + this + " DeviceIdManager> constructed.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " DeviceIdManager> storeName: " + storeName, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager> constructed.", 1);
     }
     /**
      * Returns the identifier of this device, creating and keeping it if it is not there
@@ -101,12 +101,12 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function getDeviceId():String
     {
-      application.trace("<" + this + " DeviceIdManager getDeviceId> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager getDeviceId> called.", 1);
       if (deviceId == "")
       {
         loadOrCreateDeviceId();
       }
-      application.trace("<" + this + " DeviceIdManager getDeviceId> deviceId: " + deviceId, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " DeviceIdManager getDeviceId> deviceId: " + deviceId, 0);
       return deviceId;
     }
     /**
@@ -126,7 +126,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function forgetDeviceId():void
     {
-      application.trace("<" + this + " DeviceIdManager forgetDeviceId> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager forgetDeviceId> called.", 1);
       removeFromEncryptedLocalStore();
       removeFromSharedObject();
       deviceId = "";
@@ -140,7 +140,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function loadOrCreateDeviceId():void
     {
-      application.trace("<" + this + " DeviceIdManager loadOrCreateDeviceId> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager loadOrCreateDeviceId> called.", 1);
       const idOfEncryptedLocalStore:String = readFromEncryptedLocalStore();
       const idOfSharedObject:String = readFromSharedObject();
       newDeviceId = false;
@@ -156,7 +156,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         deviceId = generateDeviceId();
         newDeviceId = true;
-        application.trace("<" + this + " DeviceIdManager loadOrCreateDeviceId> this application has not stood on this device yet, so the identifier of it is a new one.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager loadOrCreateDeviceId> this application has not stood on this device yet, so the identifier of it is a new one.", 1);
       }
       if (idOfEncryptedLocalStore != deviceId)
       {
@@ -173,7 +173,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function readFromEncryptedLocalStore():String
     {
-      application.trace("<" + this + " DeviceIdManager readFromEncryptedLocalStore> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager readFromEncryptedLocalStore> called.", 1);
       var payload:ByteArray = null;
       try
       {
@@ -183,12 +183,12 @@ package com.kisscodesystems.KissAs3Fw.manager
         }
         else
         {
-          application.trace("<" + this + " DeviceIdManager readFromEncryptedLocalStore> the encrypted local store is not supported here!", 6);
+          if (application.isTraced(6)) application.trace("<" + this + " DeviceIdManager readFromEncryptedLocalStore> the encrypted local store is not supported here!", 6);
         }
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " DeviceIdManager readFromEncryptedLocalStore> the encrypted local store has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " DeviceIdManager readFromEncryptedLocalStore> the encrypted local store has thrown an error: " + e, 7);
       }
       return decodeDeviceId(payload);
     }
@@ -198,7 +198,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function writeToEncryptedLocalStore(id:String):void
     {
-      application.trace("<" + this + " DeviceIdManager writeToEncryptedLocalStore> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager writeToEncryptedLocalStore> called.", 1);
       const payload:ByteArray = encodeDeviceId(id);
       try
       {
@@ -211,7 +211,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " DeviceIdManager writeToEncryptedLocalStore> the encrypted local store has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " DeviceIdManager writeToEncryptedLocalStore> the encrypted local store has thrown an error: " + e, 7);
       }
       payload.clear();
     }
@@ -220,7 +220,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function removeFromEncryptedLocalStore():void
     {
-      application.trace("<" + this + " DeviceIdManager removeFromEncryptedLocalStore> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager removeFromEncryptedLocalStore> called.", 1);
       try
       {
         if (EncryptedLocalStore.isSupported)
@@ -230,7 +230,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " DeviceIdManager removeFromEncryptedLocalStore> the encrypted local store has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " DeviceIdManager removeFromEncryptedLocalStore> the encrypted local store has thrown an error: " + e, 7);
       }
     }
     /**
@@ -239,7 +239,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function readFromSharedObject():String
     {
-      application.trace("<" + this + " DeviceIdManager readFromSharedObject> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager readFromSharedObject> called.", 1);
       var payload:ByteArray = null;
       const sharedObject:SharedObject = openSharedObject();
       if (sharedObject != null)
@@ -255,7 +255,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function writeToSharedObject(id:String):void
     {
-      application.trace("<" + this + " DeviceIdManager writeToSharedObject> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager writeToSharedObject> called.", 1);
       const sharedObject:SharedObject = openSharedObject();
       if (sharedObject == null)
       {
@@ -268,12 +268,12 @@ package com.kisscodesystems.KissAs3Fw.manager
         const status:String = sharedObject.flush();
         if (status != SharedObjectFlushStatus.FLUSHED)
         {
-          application.trace("<" + this + " DeviceIdManager writeToSharedObject> the shared object has not been written yet, its status is: " + status, 6);
+          if (application.isTraced(6)) application.trace("<" + this + " DeviceIdManager writeToSharedObject> the shared object has not been written yet, its status is: " + status, 6);
         }
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " DeviceIdManager writeToSharedObject> the shared object has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " DeviceIdManager writeToSharedObject> the shared object has thrown an error: " + e, 7);
       }
       sharedObject.close();
     }
@@ -283,7 +283,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function removeFromSharedObject():void
     {
-      application.trace("<" + this + " DeviceIdManager removeFromSharedObject> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager removeFromSharedObject> called.", 1);
       const sharedObject:SharedObject = openSharedObject();
       if (sharedObject == null)
       {
@@ -295,7 +295,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " DeviceIdManager removeFromSharedObject> the shared object has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " DeviceIdManager removeFromSharedObject> the shared object has thrown an error: " + e, 7);
       }
       sharedObject.close();
     }
@@ -306,7 +306,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function openSharedObject():SharedObject
     {
-      application.trace("<" + this + " DeviceIdManager openSharedObject> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager openSharedObject> called.", 1);
       var sharedObject:SharedObject = null;
       try
       {
@@ -314,11 +314,11 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " DeviceIdManager openSharedObject> the shared object has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " DeviceIdManager openSharedObject> the shared object has thrown an error: " + e, 7);
       }
       if (sharedObject == null)
       {
-        application.trace("<" + this + " DeviceIdManager openSharedObject> the shared object of this application is not there!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DeviceIdManager openSharedObject> the shared object of this application is not there!", 6);
       }
       return sharedObject;
     }
@@ -330,7 +330,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function encodeDeviceId(id:String):ByteArray
     {
-      application.trace("<" + this + " DeviceIdManager encodeDeviceId> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager encodeDeviceId> called.", 1);
       const payload:ByteArray = new ByteArray();
       payload.writeByte(PAYLOAD_VERSION);
       const plain:ByteArray = crypto.stringToBytes(id);
@@ -351,7 +351,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function decodeDeviceId(payload:ByteArray):String
     {
-      application.trace("<" + this + " DeviceIdManager decodeDeviceId> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager decodeDeviceId> called.", 1);
       if (payload == null || payload.length == 0)
       {
         return "";
@@ -360,7 +360,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       const version:int = payload.readUnsignedByte();
       if (version != PAYLOAD_VERSION)
       {
-        application.trace("<" + this + " DeviceIdManager decodeDeviceId> the payload has been written by another version of this manager: " + version, 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DeviceIdManager decodeDeviceId> the payload has been written by another version of this manager: " + version, 6);
         return "";
       }
       const enciphered:ByteArray = new ByteArray();
@@ -369,14 +369,14 @@ package com.kisscodesystems.KissAs3Fw.manager
       enciphered.clear();
       if (plain == null)
       {
-        application.trace("<" + this + " DeviceIdManager decodeDeviceId> the payload cannot be deciphered, so it is thrown away!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DeviceIdManager decodeDeviceId> the payload cannot be deciphered, so it is thrown away!", 6);
         return "";
       }
       const id:String = crypto.bytesToString(plain);
       plain.clear();
       if (!isValidDeviceId(id))
       {
-        application.trace("<" + this + " DeviceIdManager decodeDeviceId> the payload holds something else than an identifier, so it is thrown away!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " DeviceIdManager decodeDeviceId> the payload holds something else than an identifier, so it is thrown away!", 6);
         return "";
       }
       return id;
@@ -387,7 +387,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function generateDeviceId():String
     {
-      application.trace("<" + this + " DeviceIdManager generateDeviceId> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager generateDeviceId> called.", 1);
       const bytes:ByteArray = crypto.randomBytes(DEVICE_ID_BYTES);
       const id:String = crypto.bytesToHex(bytes);
       bytes.clear();
@@ -416,7 +416,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<" + this + " DeviceIdManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " DeviceIdManager destroy> called.", 1);
       if (crypto != null)
       {
         crypto.destroy();

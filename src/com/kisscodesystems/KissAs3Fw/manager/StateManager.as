@@ -59,11 +59,11 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<" + this + " StateManager> called.", 1);
-      application.trace("<" + this + " StateManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " StateManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " StateManager> applicationRef: " + applicationRef, 0);
       storeName = application.getPropertiesConfig().getStateStoreName();
-      application.trace("<" + this + " StateManager> storeName: " + storeName, 0);
-      application.trace("<" + this + " StateManager> constructed.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " StateManager> storeName: " + storeName, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " StateManager> constructed.", 1);
     }
     /**
      * Writes the given state onto the device, in the place of the one kept there.
@@ -72,11 +72,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function writeState(state:Object):Boolean
     {
-      application.trace("<" + this + " StateManager writeState> called.", 1);
-      application.trace("<" + this + " StateManager writeState> state: " + state, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " StateManager writeState> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " StateManager writeState> state: " + state, 0);
       if (state == null)
       {
-        application.trace("<" + this + " StateManager writeState> there is no state to be written!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " StateManager writeState> there is no state to be written!", 6);
         return false;
       }
       const sharedObject:SharedObject = openSharedObject();
@@ -93,12 +93,12 @@ package com.kisscodesystems.KissAs3Fw.manager
         written = status == SharedObjectFlushStatus.FLUSHED;
         if (!written)
         {
-          application.trace("<" + this + " StateManager writeState> the shared object has not been written yet, its status is: " + status, 6);
+          if (application.isTraced(6)) application.trace("<" + this + " StateManager writeState> the shared object has not been written yet, its status is: " + status, 6);
         }
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " StateManager writeState> the shared object has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " StateManager writeState> the shared object has thrown an error: " + e, 7);
       }
       sharedObject.close();
       return written;
@@ -110,7 +110,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function readState():Object
     {
-      application.trace("<" + this + " StateManager readState> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " StateManager readState> called.", 1);
       const sharedObject:SharedObject = openSharedObject();
       if (sharedObject == null)
       {
@@ -125,15 +125,15 @@ package com.kisscodesystems.KissAs3Fw.manager
         }
         else if (sharedObject.data[SHARED_OBJECT_VERSION_NAME] != undefined)
         {
-          application.trace("<" + this + " StateManager readState> the state has been written by another version of this manager: " + sharedObject.data[SHARED_OBJECT_VERSION_NAME], 6);
+          if (application.isTraced(6)) application.trace("<" + this + " StateManager readState> the state has been written by another version of this manager: " + sharedObject.data[SHARED_OBJECT_VERSION_NAME], 6);
         }
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " StateManager readState> the shared object has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " StateManager readState> the shared object has thrown an error: " + e, 7);
       }
       sharedObject.close();
-      application.trace("<" + this + " StateManager readState> state: " + state, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " StateManager readState> state: " + state, 0);
       return state;
     }
     /**
@@ -141,7 +141,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function clearState():void
     {
-      application.trace("<" + this + " StateManager clearState> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " StateManager clearState> called.", 1);
       const sharedObject:SharedObject = openSharedObject();
       if (sharedObject == null)
       {
@@ -153,7 +153,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " StateManager clearState> the shared object has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " StateManager clearState> the shared object has thrown an error: " + e, 7);
       }
       sharedObject.close();
     }
@@ -164,7 +164,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function openSharedObject():SharedObject
     {
-      application.trace("<" + this + " StateManager openSharedObject> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " StateManager openSharedObject> called.", 1);
       var sharedObject:SharedObject = null;
       try
       {
@@ -172,11 +172,11 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       catch (e:Error)
       {
-        application.trace("<" + this + " StateManager openSharedObject> the shared object has thrown an error: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " StateManager openSharedObject> the shared object has thrown an error: " + e, 7);
       }
       if (sharedObject == null)
       {
-        application.trace("<" + this + " StateManager openSharedObject> the shared object of this application is not there!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " StateManager openSharedObject> the shared object of this application is not there!", 6);
       }
       return sharedObject;
     }
@@ -186,11 +186,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<" + this + " StateManager destroy> called.", 1);
-      application.trace("<" + this + " StateManager destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
-      application.trace("<" + this + " StateManager destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
-      application.trace("<" + this + " StateManager destroy> 3: calling the super destroy.", 0);
-      application.trace("<" + this + " StateManager destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " StateManager destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " StateManager destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " StateManager destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " StateManager destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " StateManager destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       storeName = null;
       application = null;
     }

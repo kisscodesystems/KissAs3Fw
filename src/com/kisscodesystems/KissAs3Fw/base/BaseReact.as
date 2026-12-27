@@ -19,8 +19,9 @@
  * - the picker opens on the most common emojis, then it holds every emoji of the emoji
  *   manager, grouped by its categories, one content is built up only when it is opened
  *   for the first time
- * - the opened picker turns the react row into a search field, and the very first
- *   character typed into it displays the matching emojis in a search content of its own
+ * - the opened picker turns the react row into a search field carrying a magnifier icon,
+ *   and the very first character typed into it displays the matching emojis in a search
+ *   content of its own
  * - the picked emojis are displayed in buttons carrying the number of their hits,
  *   in a descending order by that number
  * - one hit stores the name of the user, the type of the emoji and the current date
@@ -86,8 +87,8 @@ package com.kisscodesystems.KissAs3Fw.base
     public function BaseReact(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " BaseReact> called.", 1);
-      application.trace("<" + this + " BaseReact> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact> applicationRef: " + applicationRef, 0);
       hitsArray = new Array();
       reactionButtonLinksArray = new Array();
       pickerContentNamesArray = new Array();
@@ -99,7 +100,7 @@ package com.kisscodesystems.KissAs3Fw.base
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), applicationAppearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), applicationAppearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), applicationAppearanceChanged);
-      application.trace("<" + this + " BaseReact> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact> constructed.", 1);
     }
     /**
      * Tells whether this object can be reacted to at the moment.
@@ -116,11 +117,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setReactEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " BaseReact setReactEnabled> called.", 1);
-      application.trace("<" + this + " BaseReact setReactEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact setReactEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact setReactEnabled> b: " + b, 0);
       if (reactEnabled != b)
       {
-        application.trace("<" + this + " BaseReact setReactEnabled> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact setReactEnabled> conditions OK.", 1);
         reactEnabled = b;
         if (reactEnabled)
         {
@@ -154,8 +155,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getNumOfHitsOfEmoji(emojiType:String):int
     {
-      application.trace("<" + this + " BaseReact getNumOfHitsOfEmoji> called.", 1);
-      application.trace("<" + this + " BaseReact getNumOfHitsOfEmoji> emojiType: " + emojiType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact getNumOfHitsOfEmoji> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact getNumOfHitsOfEmoji> emojiType: " + emojiType, 0);
       var numOfHits:int = 0;
       for (var i:int = 0; i < hitsArray.length; i++)
       {
@@ -164,7 +165,7 @@ package com.kisscodesystems.KissAs3Fw.base
           numOfHits++;
         }
       }
-      application.trace("<" + this + " BaseReact getNumOfHitsOfEmoji> numOfHits: " + numOfHits, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact getNumOfHitsOfEmoji> numOfHits: " + numOfHits, 0);
       return numOfHits;
     }
     /**
@@ -173,7 +174,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getEmojiTypesByHits():Array
     {
-      application.trace("<" + this + " BaseReact getEmojiTypesByHits> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact getEmojiTypesByHits> called.", 1);
       const hitsPerEmojiTypeArray:Array = getHitsPerEmojiTypeArray();
       const emojiTypesArray:Array = new Array();
       for (var i:int = 0; i < hitsPerEmojiTypeArray.length; i++)
@@ -189,9 +190,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function hasHitOfUser(username:String, emojiType:String):Boolean
     {
-      application.trace("<" + this + " BaseReact hasHitOfUser> called.", 1);
-      application.trace("<" + this + " BaseReact hasHitOfUser> username: " + username, 0);
-      application.trace("<" + this + " BaseReact hasHitOfUser> emojiType: " + emojiType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact hasHitOfUser> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact hasHitOfUser> username: " + username, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact hasHitOfUser> emojiType: " + emojiType, 0);
       for (var i:int = 0; i < hitsArray.length; i++)
       {
         if (hitsArray[i].username == username && hitsArray[i].emojiType == emojiType)
@@ -211,18 +212,18 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function addHit(username:String, emojiType:String, date:Date):void
     {
-      application.trace("<" + this + " BaseReact addHit> called.", 1);
-      application.trace("<" + this + " BaseReact addHit> username: " + username, 0);
-      application.trace("<" + this + " BaseReact addHit> emojiType: " + emojiType, 0);
-      application.trace("<" + this + " BaseReact addHit> date: " + date, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact addHit> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact addHit> username: " + username, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact addHit> emojiType: " + emojiType, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact addHit> date: " + date, 0);
       if (emojiType == null || emojiType == "")
       {
-        application.trace("<" + this + " BaseReact addHit> emojiType is empty!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseReact addHit> emojiType is empty!", 6);
         return;
       }
       if (hasHitOfUser(username, emojiType))
       {
-        application.trace("<" + this + " BaseReact addHit> this user has already hit this emoji.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseReact addHit> this user has already hit this emoji.", 0);
         return;
       }
       hitsArray.push({username: username, emojiType: emojiType, date: date});
@@ -237,9 +238,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function removeHit(username:String, emojiType:String):void
     {
-      application.trace("<" + this + " BaseReact removeHit> called.", 1);
-      application.trace("<" + this + " BaseReact removeHit> username: " + username, 0);
-      application.trace("<" + this + " BaseReact removeHit> emojiType: " + emojiType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact removeHit> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact removeHit> username: " + username, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact removeHit> emojiType: " + emojiType, 0);
       for (var i:int = hitsArray.length - 1; i >= 0; i--)
       {
         if (hitsArray[i].username == username && hitsArray[i].emojiType == emojiType)
@@ -256,7 +257,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function clearHits():void
     {
-      application.trace("<" + this + " BaseReact clearHits> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact clearHits> called.", 1);
       hitsArray.splice(0);
       updateReactionButtonLinks();
       reposResizeEverything();
@@ -266,9 +267,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function isPickerOpened():Boolean
     {
-      application.trace("<" + this + " BaseReact isPickerOpened> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact isPickerOpened> called.", 1);
       const opened:Boolean = pickerContentMultiple != null && pickerContentMultiple.visible;
-      application.trace("<" + this + " BaseReact isPickerOpened> opened: " + opened, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact isPickerOpened> opened: " + opened, 0);
       return opened;
     }
     /**
@@ -277,10 +278,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function openPicker():void
     {
-      application.trace("<" + this + " BaseReact openPicker> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact openPicker> called.", 1);
       if (!reactEnabled)
       {
-        application.trace("<" + this + " BaseReact openPicker> the react feature is switched off!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseReact openPicker> the react feature is switched off!", 6);
         return;
       }
       createPickerContentMultiple();
@@ -303,10 +304,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function closePicker():void
     {
-      application.trace("<" + this + " BaseReact closePicker> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact closePicker> called.", 1);
       if (!isPickerOpened())
       {
-        application.trace("<" + this + " BaseReact closePicker> the picker is not opened.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact closePicker> the picker is not opened.", 1);
         return;
       }
       removeStageListeners();
@@ -331,8 +332,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " BaseReact setEnabled> called.", 1);
-      application.trace("<" + this + " BaseReact setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact setEnabled> e: " + e, 0);
       super.setEnabled(e);
       if (addButtonLink != null)
       {
@@ -358,11 +359,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " BaseReact setDw> called.", 1);
-      application.trace("<" + this + " BaseReact setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact setDw> newdw: " + newdw, 0);
       if (contentDw != newdw)
       {
-        application.trace("<" + this + " BaseReact setDw> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact setDw> conditions OK.", 1);
         contentDw = newdw;
         reposResizeEverything();
       }
@@ -374,11 +375,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " BaseReact setDh> called.", 1);
-      application.trace("<" + this + " BaseReact setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact setDh> newdh: " + newdh, 0);
       if (contentDh != newdh)
       {
-        application.trace("<" + this + " BaseReact setDh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact setDh> conditions OK.", 1);
         contentDh = newdh;
         reposResizeEverything();
       }
@@ -390,12 +391,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BaseReact setDwh> called.", 1);
-      application.trace("<" + this + " BaseReact setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseReact setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact setDwh> newdh: " + newdh, 0);
       if (contentDw != newdw || contentDh != newdh)
       {
-        application.trace("<" + this + " BaseReact setDwh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact setDwh> conditions OK.", 1);
         contentDw = newdw;
         contentDh = newdh;
         reposResizeEverything();
@@ -424,8 +425,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " BaseReact addedToStage> called.", 1);
-      application.trace("<" + this + " BaseReact addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact addedToStage> e: " + e, 0);
       super.addedToStage(e);
       if (isPickerOpened() && stage != null)
       {
@@ -441,8 +442,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " BaseReact removedFromStage> called.", 1);
-      application.trace("<" + this + " BaseReact removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact removedFromStage> e: " + e, 0);
       closePicker();
       super.removedFromStage(e);
     }
@@ -453,7 +454,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function dispatchEventChanged():void
     {
-      application.trace("<" + this + " BaseReact dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact dispatchEventChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventChanged);
@@ -465,7 +466,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function createReactObjects():void
     {
-      application.trace("<" + this + " BaseReact createReactObjects> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact createReactObjects> called.", 1);
       if (reactSprite == null)
       {
         reactSprite = new BaseSprite(application);
@@ -479,6 +480,7 @@ package com.kisscodesystems.KissAs3Fw.base
         searchTextInput = new TextInput(application);
         reactSprite.addChild(searchTextInput);
         searchTextInput.setHint(EnumTextKeys.SEARCH());
+        searchTextInput.setIcon(EnumIcons.search());
         searchTextInput.setEnabled(getEnabled());
         searchTextInput.visible = false;
         // the changed event of an input comes on the enter key only, but a search has to
@@ -497,7 +499,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function destroyReactObjects():void
     {
-      application.trace("<" + this + " BaseReact destroyReactObjects> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact destroyReactObjects> called.", 1);
       closePicker();
       destroyPickerContentMultiple();
       if (reactSprite != null)
@@ -521,11 +523,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function updateReactionButtonLinks():void
     {
-      application.trace("<" + this + " BaseReact updateReactionButtonLinks> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact updateReactionButtonLinks> called.", 1);
       clearReactionButtonLinks();
       if (reactSprite == null)
       {
-        application.trace("<" + this + " BaseReact updateReactionButtonLinks> there is no react row.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact updateReactionButtonLinks> there is no react row.", 1);
         return;
       }
       const hitsPerEmojiTypeArray:Array = getHitsPerEmojiTypeArray();
@@ -548,7 +550,7 @@ package com.kisscodesystems.KissAs3Fw.base
       addButtonLink.setLabel(numOfHiddenEmojis > 0 ? "+" + numOfHiddenEmojis : "");
       if (numOfHiddenEmojis > 0)
       {
-        application.trace("<" + this + " BaseReact updateReactionButtonLinks> not displayed emojis: " + numOfHiddenEmojis, 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseReact updateReactionButtonLinks> not displayed emojis: " + numOfHiddenEmojis, 0);
       }
     }
     /**
@@ -556,7 +558,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function clearReactionButtonLinks():void
     {
-      application.trace("<" + this + " BaseReact clearReactionButtonLinks> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact clearReactionButtonLinks> called.", 1);
       for (var i:int = 0; i < reactionButtonLinksArray.length; i++)
       {
         const buttonLink:ButtonLink = ButtonLink(reactionButtonLinksArray[i]);
@@ -574,7 +576,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function getHitsPerEmojiTypeArray():Array
     {
-      application.trace("<" + this + " BaseReact getHitsPerEmojiTypeArray> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact getHitsPerEmojiTypeArray> called.", 1);
       const numOfHitsPerEmojiType:Array = new Array();
       const hitsPerEmojiTypeArray:Array = new Array();
       var emojiType:String = "";
@@ -600,8 +602,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function addButtonLinkClick(e:Event):void
     {
-      application.trace("<" + this + " BaseReact addButtonLinkClick> called.", 1);
-      application.trace("<" + this + " BaseReact addButtonLinkClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact addButtonLinkClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact addButtonLinkClick> e: " + e, 0);
       if (isPickerOpened())
       {
         closePicker();
@@ -618,8 +620,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function reactionButtonLinkClick(e:Event):void
     {
-      application.trace("<" + this + " BaseReact reactionButtonLinkClick> called.", 1);
-      application.trace("<" + this + " BaseReact reactionButtonLinkClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact reactionButtonLinkClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact reactionButtonLinkClick> e: " + e, 0);
       const buttonLink:ButtonLink = ButtonLink(BaseEventDispatcher(e.target).getParentObject());
       if (buttonLink != null)
       {
@@ -635,10 +637,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function createPickerContentMultiple():void
     {
-      application.trace("<" + this + " BaseReact createPickerContentMultiple> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact createPickerContentMultiple> called.", 1);
       if (pickerContentMultiple != null)
       {
-        application.trace("<" + this + " BaseReact createPickerContentMultiple> the picker is already there.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact createPickerContentMultiple> the picker is already there.", 1);
         return;
       }
       pickerContentMultiple = new ContentMultiple(application);
@@ -652,7 +654,7 @@ package com.kisscodesystems.KissAs3Fw.base
       // from the getCommonEmojisArray below.
       pickerContentNamesArray.unshift(EnumTextKeys.COMMON());
       pickerCommonIndex = 0;
-      application.trace("<" + this + " BaseReact createPickerContentMultiple> pickerCommonIndex: " + pickerCommonIndex, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact createPickerContentMultiple> pickerCommonIndex: " + pickerCommonIndex, 0);
       for (var i:int = 0; i < pickerContentNamesArray.length; i++)
       {
         // the emojis are positioned into a grid by the content itself, the number of the
@@ -661,7 +663,7 @@ package com.kisscodesystems.KissAs3Fw.base
           EnumOrientations.ORIENTATION_VERTICAL());
       }
       pickerSearchIndex = pickerContentMultiple.addContent(EnumTextKeys.SEARCH());
-      application.trace("<" + this + " BaseReact createPickerContentMultiple> pickerSearchIndex: " + pickerSearchIndex, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact createPickerContentMultiple> pickerSearchIndex: " + pickerSearchIndex, 0);
       if (pickerSearchIndex > -1)
       {
         pickerContentMultiple.setOrientation(pickerSearchIndex, EnumOrientations.ORIENTATION_VERTICAL());
@@ -689,7 +691,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function destroyPickerContentMultiple():void
     {
-      application.trace("<" + this + " BaseReact destroyPickerContentMultiple> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact destroyPickerContentMultiple> called.", 1);
       clearPickerIcons();
       destroyTooltip();
       if (pickerContentMultiple != null)
@@ -715,10 +717,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function resizePickerContentMultiple():void
     {
-      application.trace("<" + this + " BaseReact resizePickerContentMultiple> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact resizePickerContentMultiple> called.", 1);
       if (pickerContentMultiple == null)
       {
-        application.trace("<" + this + " BaseReact resizePickerContentMultiple> there is no picker.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact resizePickerContentMultiple> there is no picker.", 1);
         return;
       }
       const cellSize:int = getPickerCellSize();
@@ -727,7 +729,7 @@ package com.kisscodesystems.KissAs3Fw.base
       pickerContentMultiple.setDwh(dw, dh);
       pickerContentMultiple.setDwh(dw, dh + pickerContentMultiple.getButtonBarCyAndHeight());
       const elementsFix:int = int((dw - application.getDynamicsConfig().getAppMargin()) / cellSize);
-      application.trace("<" + this + " BaseReact resizePickerContentMultiple> elementsFix: " + elementsFix, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact resizePickerContentMultiple> elementsFix: " + elementsFix, 0);
       for (var i:int = 0; i < pickerContentMultiple.getNumOfContents(); i++)
       {
         pickerContentMultiple.setElementsFix(i, elementsFix);
@@ -740,8 +742,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function pickerContentChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseReact pickerContentChanged> called.", 1);
-      application.trace("<" + this + " BaseReact pickerContentChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact pickerContentChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact pickerContentChanged> e: " + e, 0);
       const index:int = pickerContentMultiple.getActiveIndex();
       if (index != pickerSearchIndex)
       {
@@ -757,7 +759,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function getCommonEmojisArray():Array
     {
-      application.trace("<" + this + " BaseReact getCommonEmojisArray> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact getCommonEmojisArray> called.", 1);
       return [EnumEmojis.hands_thumbsup(), EnumEmojis.labels_plus1(), EnumEmojis.symbols_white_check_mark()
           , EnumEmojis.labels_ok(), EnumEmojis.labels_yes(), EnumEmojis.labels_no(), EnumEmojis.labels_nice()
           , EnumEmojis.labels_cool(), EnumEmojis.labels_top(), EnumEmojis.labels_ty_thank_you()
@@ -777,14 +779,14 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function fillPickerContent(index:int):void
     {
-      application.trace("<" + this + " BaseReact fillPickerContent> called.", 1);
-      application.trace("<" + this + " BaseReact fillPickerContent> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact fillPickerContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact fillPickerContent> index: " + index, 0);
       clearPickerIcons();
       const searching:Boolean = index > -1 && index == pickerSearchIndex;
       const common:Boolean = index > -1 && index == pickerCommonIndex;
       if (!searching && (index < 0 || index >= pickerContentNamesArray.length))
       {
-        application.trace("<" + this + " BaseReact fillPickerContent> there is no such content!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseReact fillPickerContent> there is no such content!", 6);
         return;
       }
       const emojisArray:Array = searching ? getMatchingEmojisArray()
@@ -809,14 +811,14 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       pickerContentMultiple.setOrientation(index, EnumOrientations.ORIENTATION_VERTICAL());
       pickerFilledIndex = index;
-      application.trace("<" + this + " BaseReact fillPickerContent> number of the emojis: " + emojisArray.length, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact fillPickerContent> number of the emojis: " + emojisArray.length, 0);
     }
     /**
      * Frees up every emoji displayed by the picker so far.
      */
     private function clearPickerIcons():void
     {
-      application.trace("<" + this + " BaseReact clearPickerIcons> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact clearPickerIcons> called.", 1);
       // the emoji the tooltip belongs to is about to go
       hideTooltip();
       if (pickerContentMultiple != null && pickerFilledIndex > -1)
@@ -850,8 +852,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function searchTextInputChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseReact searchTextInputChanged> called.", 1);
-      application.trace("<" + this + " BaseReact searchTextInputChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact searchTextInputChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact searchTextInputChanged> e: " + e, 0);
       searchTheEmojis();
     }
     /**
@@ -861,8 +863,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function searchTextInputClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseReact searchTextInputClick> called.", 1);
-      application.trace("<" + this + " BaseReact searchTextInputClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact searchTextInputClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact searchTextInputClick> e: " + e, 0);
       searchTheEmojis();
     }
     /**
@@ -872,10 +874,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function searchTheEmojis():void
     {
-      application.trace("<" + this + " BaseReact searchTheEmojis> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact searchTheEmojis> called.", 1);
       if (pickerContentMultiple == null || pickerSearchIndex < 0)
       {
-        application.trace("<" + this + " BaseReact searchTheEmojis> there is no search content at all!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseReact searchTheEmojis> there is no search content at all!", 6);
         return;
       }
       if (searchTextInput.getText() != "")
@@ -906,10 +908,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function getMatchingEmojisArray():Array
     {
-      application.trace("<" + this + " BaseReact getMatchingEmojisArray> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact getMatchingEmojisArray> called.", 1);
       const matchingEmojisArray:Array = new Array();
       const searchText:String = searchTextInput == null ? "" : searchTextInput.getText().toLowerCase();
-      application.trace("<" + this + " BaseReact getMatchingEmojisArray> searchText: " + searchText, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact getMatchingEmojisArray> searchText: " + searchText, 0);
       if (searchText == "")
       {
         return matchingEmojisArray;
@@ -936,7 +938,7 @@ package com.kisscodesystems.KissAs3Fw.base
           }
         }
       }
-      application.trace("<" + this + " BaseReact getMatchingEmojisArray> numOfMatches: " + numOfMatches, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact getMatchingEmojisArray> numOfMatches: " + numOfMatches, 0);
       if (numOfMatches > matchingEmojisArray.length)
       {
         application.trace("<" + this + " BaseReact getMatchingEmojisArray> not displayed matches: "
@@ -950,9 +952,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function getPickerIndexAfterSearch():int
     {
-      application.trace("<" + this + " BaseReact getPickerIndexAfterSearch> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact getPickerIndexAfterSearch> called.", 1);
       const index:int = pickerIndexBeforeSearch > -1 ? pickerIndexBeforeSearch : 0;
-      application.trace("<" + this + " BaseReact getPickerIndexAfterSearch> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact getPickerIndexAfterSearch> index: " + index, 0);
       return index;
     }
     /**
@@ -961,7 +963,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function clearSearch():void
     {
-      application.trace("<" + this + " BaseReact clearSearch> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact clearSearch> called.", 1);
       if (searchTextInput != null && searchTextInput.getText() != "")
       {
         searchTextInput.setLabel("");
@@ -975,8 +977,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function pickerIconRollOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseReact pickerIconRollOver> called.", 1);
-      application.trace("<" + this + " BaseReact pickerIconRollOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact pickerIconRollOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact pickerIconRollOver> e: " + e, 0);
       const icon:Icon = Icon(e.currentTarget);
       icon.alpha = 1;
       showTooltip(String(icon.getValue()));
@@ -988,8 +990,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function pickerIconRollOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseReact pickerIconRollOut> called.", 1);
-      application.trace("<" + this + " BaseReact pickerIconRollOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact pickerIconRollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact pickerIconRollOut> e: " + e, 0);
       Icon(e.currentTarget).alpha = application.getComponentsConfig().getReactEmojiAlphaMouseOut();
       hideTooltip();
     }
@@ -1001,8 +1003,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function pickerIconMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseReact pickerIconMouseDown> called.", 1);
-      application.trace("<" + this + " BaseReact pickerIconMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact pickerIconMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact pickerIconMouseDown> e: " + e, 0);
       origMouseX = int(mouseX);
       origMouseY = int(mouseY);
       hideTooltip();
@@ -1013,8 +1015,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function pickerIconClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseReact pickerIconClick> called.", 1);
-      application.trace("<" + this + " BaseReact pickerIconClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact pickerIconClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact pickerIconClick> e: " + e, 0);
       if (getEnabled() && mouseHasNotTravelled())
       {
         hitEmojiByTheUser(String(Icon(e.currentTarget).getValue()));
@@ -1029,11 +1031,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function mouseHasNotTravelled():Boolean
     {
-      application.trace("<" + this + " BaseReact mouseHasNotTravelled> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact mouseHasNotTravelled> called.", 1);
       const clickGap:int = application.getComponentsConfig().getClickGap();
       const notTravelled:Boolean = Math.abs(origMouseX - int(mouseX)) < clickGap
         && Math.abs(origMouseY - int(mouseY)) < clickGap;
-      application.trace("<" + this + " BaseReact mouseHasNotTravelled> notTravelled: " + notTravelled, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact mouseHasNotTravelled> notTravelled: " + notTravelled, 0);
       return notTravelled;
     }
     /**
@@ -1043,10 +1045,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function createTooltip():void
     {
-      application.trace("<" + this + " BaseReact createTooltip> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact createTooltip> called.", 1);
       if (tooltipSprite != null)
       {
-        application.trace("<" + this + " BaseReact createTooltip> the tooltip is already there.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseReact createTooltip> the tooltip is already there.", 1);
         return;
       }
       tooltipSprite = new BaseSprite(application);
@@ -1069,8 +1071,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function showTooltip(emojiType:String):void
     {
-      application.trace("<" + this + " BaseReact showTooltip> called.", 1);
-      application.trace("<" + this + " BaseReact showTooltip> emojiType: " + emojiType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact showTooltip> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact showTooltip> emojiType: " + emojiType, 0);
       createTooltip();
       const padding:int = application.getDynamicsConfig().getAppPadding();
       tooltipBaseTextField.setLabel(emojiType);
@@ -1098,7 +1100,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function reposTooltip():void
     {
-      application.trace("<" + this + " BaseReact reposTooltip> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact reposTooltip> called.", 1);
       const margin:int = application.getDynamicsConfig().getAppMargin();
       var cx:int = int(mouseX) - tooltipSprite.getDw() / 2;
       var cy:int = int(mouseY) - tooltipSprite.getDh() - margin;
@@ -1118,7 +1120,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function hideTooltip():void
     {
-      application.trace("<" + this + " BaseReact hideTooltip> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact hideTooltip> called.", 1);
       if (tooltipSprite != null)
       {
         tooltipSprite.visible = false;
@@ -1129,7 +1131,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function destroyTooltip():void
     {
-      application.trace("<" + this + " BaseReact destroyTooltip> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact destroyTooltip> called.", 1);
       if (tooltipSprite != null)
       {
         // the base sprite destroy frees up the shape and the text field of the tooltip
@@ -1150,8 +1152,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function hitEmojiByTheUser(emojiType:String):void
     {
-      application.trace("<" + this + " BaseReact hitEmojiByTheUser> called.", 1);
-      application.trace("<" + this + " BaseReact hitEmojiByTheUser> emojiType: " + emojiType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact hitEmojiByTheUser> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact hitEmojiByTheUser> emojiType: " + emojiType, 0);
       const username:String = application.getUser().getUsername();
       if (hasHitOfUser(username, emojiType))
       {
@@ -1169,8 +1171,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function hasToClosePickerByMouse(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseReact hasToClosePickerByMouse> called.", 1);
-      application.trace("<" + this + " BaseReact hasToClosePickerByMouse> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact hasToClosePickerByMouse> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact hasToClosePickerByMouse> e: " + e, 0);
       if (!mouseIsOnThePickerOrOnTheRow())
       {
         closePicker();
@@ -1182,8 +1184,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function hasToClosePickerByKeyboard(e:KeyboardEvent):void
     {
-      application.trace("<" + this + " BaseReact hasToClosePickerByKeyboard> called.", 1);
-      application.trace("<" + this + " BaseReact hasToClosePickerByKeyboard> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact hasToClosePickerByKeyboard> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact hasToClosePickerByKeyboard> e: " + e, 0);
       if (e.keyCode == Keyboard.TAB || e.keyCode == Keyboard.ESCAPE)
       {
         closePicker();
@@ -1196,7 +1198,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function mouseIsOnThePickerOrOnTheRow():Boolean
     {
-      application.trace("<" + this + " BaseReact mouseIsOnThePickerOrOnTheRow> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact mouseIsOnThePickerOrOnTheRow> called.", 1);
       if (pickerContentMultiple != null
         && mouseX >= pickerContentMultiple.getCx() && mouseX <= pickerContentMultiple.getCx(true)
         && mouseY >= pickerContentMultiple.getCy() && mouseY <= pickerContentMultiple.getCy(true))
@@ -1212,7 +1214,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function removeApplicationListeners():void
     {
-      application.trace("<" + this + " BaseReact removeApplicationListeners> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact removeApplicationListeners> called.", 1);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_SIZE_CHANGED(), applicationAppearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), applicationAppearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), applicationAppearanceChanged);
@@ -1223,7 +1225,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function removeStageListeners():void
     {
-      application.trace("<" + this + " BaseReact removeStageListeners> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact removeStageListeners> called.", 1);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_DOWN, hasToClosePickerByMouse);
@@ -1236,10 +1238,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function getPickerEmojiSize():int
     {
-      application.trace("<" + this + " BaseReact getPickerEmojiSize> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact getPickerEmojiSize> called.", 1);
       const emojiSize:int = int(application.getComponentsConfig().getReactPickerEmojiSizeFactor()
           * application.getDynamicsConfig().getTextFieldHeight(EnumTextTypes.TEXT_TYPE_MID()));
-      application.trace("<" + this + " BaseReact getPickerEmojiSize> emojiSize: " + emojiSize, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact getPickerEmojiSize> emojiSize: " + emojiSize, 0);
       return emojiSize;
     }
     /**
@@ -1259,8 +1261,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function applicationAppearanceChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseReact applicationAppearanceChanged> called.", 1);
-      application.trace("<" + this + " BaseReact applicationAppearanceChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact applicationAppearanceChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact applicationAppearanceChanged> e: " + e, 0);
       if (pickerFilledIndex > -1)
       {
         // the emojis of the opened category have to be drawn in the new size
@@ -1275,8 +1277,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function buttonLinkResized(e:Event):void
     {
-      application.trace("<" + this + " BaseReact buttonLinkResized> called.", 1);
-      application.trace("<" + this + " BaseReact buttonLinkResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact buttonLinkResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact buttonLinkResized> e: " + e, 0);
       reposResizeEverything();
     }
     /**
@@ -1285,7 +1287,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function reposResizeEverything():void
     {
-      application.trace("<" + this + " BaseReact reposResizeEverything> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact reposResizeEverything> called.", 1);
       const margin:int = application.getDynamicsConfig().getAppMargin();
       const pickerOpened:Boolean = isPickerOpened();
       var pickerDw:int = 0;
@@ -1344,8 +1346,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " BaseReact destroy> called.", 1);
-      application.trace("<" + this + " BaseReact destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseReact destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       removeApplicationListeners();
       removeStageListeners();
       for (var i:int = 0; i < pickerIconsArray.length; i++)
@@ -1356,7 +1358,7 @@ package com.kisscodesystems.KissAs3Fw.base
         icon.removeEventListener(MouseEvent.MOUSE_DOWN, pickerIconMouseDown);
         icon.removeEventListener(MouseEvent.CLICK, pickerIconClick);
       }
-      application.trace("<" + this + " BaseReact destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       eventOpened.stopImmediatePropagation();
       eventClosed.stopImmediatePropagation();
@@ -1364,7 +1366,7 @@ package com.kisscodesystems.KissAs3Fw.base
       reactionButtonLinksArray.splice(0);
       pickerContentNamesArray.splice(0);
       pickerIconsArray.splice(0);
-      application.trace("<" + this + " BaseReact destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseReact destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       reactEnabled = false;
       contentDw = 0;

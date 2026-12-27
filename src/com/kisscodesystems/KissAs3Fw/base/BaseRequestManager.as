@@ -75,12 +75,12 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         System.exit(1);
       }
-      application.trace("<" + this + " BaseRequestManager> called.", 1);
-      application.trace("<" + this + " BaseRequestManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager> applicationRef: " + applicationRef, 0);
       connectionGroups = new Object();
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_SERVERS_CHANGED()
         , serversChangedHandler);
-      application.trace("<" + this + " BaseRequestManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager> constructed.", 1);
     }
     /**
      * Returns the key of the default connection of the given group, the empty string when
@@ -90,15 +90,15 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getDefaultConnectionKey(groupKey:String):String
     {
-      application.trace("<" + this + " BaseRequestManager getDefaultConnectionKey> called.", 1);
-      application.trace("<" + this + " BaseRequestManager getDefaultConnectionKey> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getDefaultConnectionKey> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getDefaultConnectionKey> groupKey: " + groupKey, 0);
       const connectionObject:Object = getDefaultConnection(groupKey);
       if (connectionObject == null)
       {
-        application.trace("<" + this + " BaseRequestManager getDefaultConnectionKey> there is no default connection in this group!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getDefaultConnectionKey> there is no default connection in this group!", 6);
         return "";
       }
-      application.trace("<" + this + " BaseRequestManager getDefaultConnectionKey> connectionKey: " + connectionObject["connectionKey"], 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getDefaultConnectionKey> connectionKey: " + connectionObject["connectionKey"], 0);
       return "" + connectionObject["connectionKey"];
     }
     /**
@@ -110,19 +110,19 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function prepareConnection(connectionObject:Object):void
     {
-      application.trace("<" + this + " BaseRequestManager prepareConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager prepareConnection> connectionObject: " + connectionObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager prepareConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager prepareConnection> connectionObject: " + connectionObject, 0);
       if (connectionObject == null)
       {
-        application.trace("<" + this + " BaseRequestManager prepareConnection> connectionObject is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager prepareConnection> connectionObject is null!", 6);
         return;
       }
       if (connectionObject["default"] == undefined)
       {
         connectionObject["default"] = false;
-        application.trace("<" + this + " BaseRequestManager prepareConnection> connectionObject [ \"default\" ] = " + connectionObject["default"], 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager prepareConnection> connectionObject [ \"default\" ] = " + connectionObject["default"], 0);
       }
-      application.trace("<" + this + " BaseRequestManager prepareConnection> connectionObject is initialized.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager prepareConnection> connectionObject is initialized.", 1);
     }
     /**
      * Adds a new empty connection group with the given key.
@@ -130,22 +130,22 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function addNewConnectionGroup(groupKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> called.", 1);
-      application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> groupKey: " + groupKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> connectionGroups is null!", 6);
         return null;
       }
       if (connectionGroups[groupKey] != undefined)
       {
-        application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> connectionGroup with key " + groupKey + " is existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> connectionGroup with key " + groupKey + " is existing!", 6);
         return null;
       }
       const groupObject:Object = new Object();
       connectionGroups[groupKey] = groupObject;
-      application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> connection group is added.", 1);
-      application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> connection group is added.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addNewConnectionGroup> groupKey: " + groupKey, 0);
       return groupObject;
     }
     /**
@@ -154,20 +154,20 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function getConnectionGroup(groupKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager getConnectionGroup> called.", 1);
-      application.trace("<" + this + " BaseRequestManager getConnectionGroup> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getConnectionGroup> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionGroup> groupKey: " + groupKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager getConnectionGroup> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnectionGroup> connectionGroups is null!", 6);
         return null;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getConnectionGroup> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnectionGroup> connectionGroup with key " + groupKey + " is not existing!", 6);
         return null;
       }
-      application.trace("<" + this + " BaseRequestManager getConnectionGroup> group is: " + connectionGroups[groupKey], 0);
-      application.trace("<" + this + " BaseRequestManager getConnectionGroup> group is from groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionGroup> group is: " + connectionGroups[groupKey], 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionGroup> group is from groupKey: " + groupKey, 0);
       return connectionGroups[groupKey];
     }
     /**
@@ -176,16 +176,16 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function removeConnectionGroup(groupKey:String):Boolean
     {
-      application.trace("<" + this + " BaseRequestManager removeConnectionGroup> called.", 1);
-      application.trace("<" + this + " BaseRequestManager removeConnectionGroup> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> groupKey: " + groupKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager removeConnectionGroup> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> connectionGroups is null!", 6);
         return false;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager removeConnectionGroup> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       var removedAllConnections:Boolean = true;
@@ -193,7 +193,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         if (!removeConnection(groupKey, connectionKey))
         {
-          application.trace("<" + this + " BaseRequestManager removeConnectionGroup> with keys: " + groupKey + " - " + connectionKey + " unsuccessful removal!", 6);
+          if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> with keys: " + groupKey + " - " + connectionKey + " unsuccessful removal!", 6);
           removedAllConnections = false;
           break;
         }
@@ -203,19 +203,19 @@ package com.kisscodesystems.KissAs3Fw.base
         connectionGroups[groupKey] = null;
         if (delete connectionGroups[groupKey])
         {
-          application.trace("<" + this + " BaseRequestManager removeConnectionGroup> connection group is removed.", 1);
-          application.trace("<" + this + " BaseRequestManager removeConnectionGroup> removed groupKey: " + groupKey, 0);
+          if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> connection group is removed.", 1);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> removed groupKey: " + groupKey, 0);
           return true;
         }
         else
         {
-          application.trace("<" + this + " BaseRequestManager removeConnectionGroup> unable to delete connection group!", 6);
+          if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> unable to delete connection group!", 6);
           return false;
         }
       }
       else
       {
-        application.trace("<" + this + " BaseRequestManager removeConnectionGroup> unable to remove connectionGroup with key " + groupKey + ": cannot remove all of its connections! ", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionGroup> unable to remove connectionGroup with key " + groupKey + ": cannot remove all of its connections! ", 6);
         return false;
       }
     }
@@ -229,31 +229,31 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function addNewConnection(groupKey:String, connectionKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager addNewConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager addNewConnection> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager addNewConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager addNewConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addNewConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addNewConnection> connectionKey: " + connectionKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager addNewConnection> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager addNewConnection> connectionGroups is null!", 6);
         return null;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager addNewConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager addNewConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return null;
       }
       if (connectionGroups[groupKey][connectionKey] != undefined)
       {
-        application.trace("<" + this + " BaseRequestManager addNewConnection> connection with keys " + groupKey + " - " + connectionKey + " is existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager addNewConnection> connection with keys " + groupKey + " - " + connectionKey + " is existing!", 6);
         return null;
       }
       const connectionObject:Object = new Object();
       connectionObject["groupKey"] = groupKey;
       connectionObject["connectionKey"] = connectionKey;
       connectionGroups[groupKey][connectionKey] = connectionObject;
-      application.trace("<" + this + " BaseRequestManager addNewConnection> new connection is set.", 1);
-      application.trace("<" + this + " BaseRequestManager addNewConnection> param from connectionObject groupKey: " + connectionObject["groupKey"], 0);
-      application.trace("<" + this + " BaseRequestManager addNewConnection> param from connectionObject connectionKey: " + connectionObject["connectionKey"], 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager addNewConnection> new connection is set.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addNewConnection> param from connectionObject groupKey: " + connectionObject["groupKey"], 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addNewConnection> param from connectionObject connectionKey: " + connectionObject["connectionKey"], 0);
       prepareConnection(connectionObject);
       return connectionObject;
     }
@@ -264,27 +264,27 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function getConnection(groupKey:String, connectionKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager getConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager getConnection> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager getConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnection> connectionKey: " + connectionKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager getConnection> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnection> connectionGroups is null!", 6);
         return null;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return null;
       }
       if (connectionGroups[groupKey][connectionKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
         return null;
       }
-      application.trace("<" + this + " BaseRequestManager getConnection> connection is: " + connectionGroups[groupKey][connectionKey], 1);
-      application.trace("<" + this + " BaseRequestManager getConnection> connection is from groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager getConnection> connection is from connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getConnection> connection is: " + connectionGroups[groupKey][connectionKey], 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnection> connection is from groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnection> connection is from connectionKey: " + connectionKey, 0);
       return connectionGroups[groupKey][connectionKey];
     }
     /**
@@ -294,16 +294,16 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function getConnectionCount(groupKey:String):int
     {
-      application.trace("<" + this + " BaseRequestManager getConnectionCount> called.", 1);
-      application.trace("<" + this + " BaseRequestManager getConnectionCount> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getConnectionCount> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionCount> groupKey: " + groupKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager getConnectionCount> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnectionCount> connectionGroups is null!", 6);
         return 0;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getConnectionCount> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnectionCount> connectionGroup with key " + groupKey + " is not existing!", 6);
         return 0;
       }
       var connectionCount:int = 0;
@@ -311,7 +311,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         connectionCount++;
       }
-      application.trace("<" + this + " BaseRequestManager getConnectionCount> connectionCount: " + connectionCount, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionCount> connectionCount: " + connectionCount, 0);
       return connectionCount;
     }
     /**
@@ -320,16 +320,16 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function getRandomConnection(groupKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager getRandomConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager getRandomConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getRandomConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getRandomConnection> groupKey: " + groupKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager getRandomConnection> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getRandomConnection> connectionGroups is null!", 6);
         return null;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getRandomConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getRandomConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return null;
       }
       const connectionKeysArray:Array = new Array();
@@ -339,18 +339,18 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       if (connectionKeysArray.length == 0)
       {
-        application.trace("<" + this + " BaseRequestManager getRandomConnection> connectionGroup with key " + groupKey + " is empty!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getRandomConnection> connectionGroup with key " + groupKey + " is empty!", 6);
         return null;
       }
       const randomConnectionKey:String = connectionKeysArray[application.getUtils().getRandomInt(0, connectionKeysArray.length - 1)];
       if (connectionGroups[groupKey][randomConnectionKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getRandomConnection> connection with groupKey " + groupKey + " and random connectionKey " + randomConnectionKey + " is empty!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getRandomConnection> connection with groupKey " + groupKey + " and random connectionKey " + randomConnectionKey + " is empty!", 6);
         return null;
       }
-      application.trace("<" + this + " BaseRequestManager getRandomConnection> random connection will be used: " + connectionGroups[groupKey][randomConnectionKey], 1);
-      application.trace("<" + this + " BaseRequestManager getRandomConnection> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager getRandomConnection> randomConnectionKey: " + randomConnectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getRandomConnection> random connection will be used: " + connectionGroups[groupKey][randomConnectionKey], 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getRandomConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getRandomConnection> randomConnectionKey: " + randomConnectionKey, 0);
       return connectionGroups[groupKey][randomConnectionKey];
     }
     /**
@@ -363,17 +363,17 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function getAnotherConnection(groupKey:String, connectionKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager getAnotherConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager getAnotherConnection> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager getAnotherConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> connectionKey: " + connectionKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager getAnotherConnection> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> connectionGroups is null!", 6);
         return null;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getAnotherConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return null;
       }
       const otherConnectionKeysArray:Array = new Array();
@@ -386,13 +386,13 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       if (otherConnectionKeysArray.length == 0)
       {
-        application.trace("<" + this + " BaseRequestManager getAnotherConnection> connectionGroup with key " + groupKey + " holds no other connection than " + connectionKey + "!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> connectionGroup with key " + groupKey + " holds no other connection than " + connectionKey + "!", 6);
         return null;
       }
       const anotherConnectionKey:String = otherConnectionKeysArray[application.getUtils().getRandomInt(0, otherConnectionKeysArray.length - 1)];
-      application.trace("<" + this + " BaseRequestManager getAnotherConnection> another connection will be used: " + connectionGroups[groupKey][anotherConnectionKey], 1);
-      application.trace("<" + this + " BaseRequestManager getAnotherConnection> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager getAnotherConnection> anotherConnectionKey: " + anotherConnectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> another connection will be used: " + connectionGroups[groupKey][anotherConnectionKey], 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getAnotherConnection> anotherConnectionKey: " + anotherConnectionKey, 0);
       return connectionGroups[groupKey][anotherConnectionKey];
     }
     /**
@@ -401,29 +401,29 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function getDefaultConnection(groupKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager getDefaultConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager getDefaultConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getDefaultConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getDefaultConnection> groupKey: " + groupKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager getDefaultConnection> cannot get default connection: connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getDefaultConnection> cannot get default connection: connectionGroups is null!", 6);
         return null;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getDefaultConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getDefaultConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return null;
       }
       for (var currentConnectionKey:String in connectionGroups[groupKey])
       {
         if (connectionGroups[groupKey][currentConnectionKey]["default"])
         {
-          application.trace("<" + this + " BaseRequestManager getDefaultConnection> default connection is found.", 1);
-          application.trace("<" + this + " BaseRequestManager getDefaultConnection> groupKey: " + groupKey, 0);
-          application.trace("<" + this + " BaseRequestManager getDefaultConnection> connectionKey: " + currentConnectionKey, 0);
+          if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getDefaultConnection> default connection is found.", 1);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getDefaultConnection> groupKey: " + groupKey, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getDefaultConnection> connectionKey: " + currentConnectionKey, 0);
           return connectionGroups[groupKey][currentConnectionKey];
         }
       }
-      application.trace("<" + this + " BaseRequestManager getDefaultConnection> default connection is not found!", 6);
+      if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getDefaultConnection> default connection is not found!", 6);
       return null;
     }
     /**
@@ -433,22 +433,22 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function setDefaultConnection(groupKey:String, connectionKey:String):Boolean
     {
-      application.trace("<" + this + " BaseRequestManager setDefaultConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager setDefaultConnection> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager setDefaultConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager setDefaultConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setDefaultConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setDefaultConnection> connectionKey: " + connectionKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager setDefaultConnection> cannot set default connection: connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager setDefaultConnection> cannot set default connection: connectionGroups is null!", 6);
         return false;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager setDefaultConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager setDefaultConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       if (connectionGroups[groupKey][connectionKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager setDefaultConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager setDefaultConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
         return false;
       }
       for (var currentConnectionKey:String in connectionGroups[groupKey])
@@ -456,8 +456,8 @@ package com.kisscodesystems.KissAs3Fw.base
         if (connectionKey == currentConnectionKey)
         {
           connectionGroups[groupKey][currentConnectionKey]["default"] = true;
-          application.trace("<" + this + " BaseRequestManager setDefaultConnection> default connection is set.", 1);
-          application.trace("<" + this + " BaseRequestManager setDefaultConnection> default connection is : " + groupKey + " - " + currentConnectionKey, 0);
+          if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager setDefaultConnection> default connection is set.", 1);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setDefaultConnection> default connection is : " + groupKey + " - " + currentConnectionKey, 0);
         }
         else
         {
@@ -474,30 +474,30 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function getConnectionParam(groupKey:String, connectionKey:String, paramKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager getConnectionParam> called.", 1);
-      application.trace("<" + this + " BaseRequestManager getConnectionParam> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager getConnectionParam> connectionKey: " + connectionKey, 0);
-      application.trace("<" + this + " BaseRequestManager getConnectionParam> paramKey: " + paramKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getConnectionParam> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionParam> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionParam> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionParam> paramKey: " + paramKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager getConnectionParam> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnectionParam> connectionGroups is null!", 6);
         return null;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getConnectionParam> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnectionParam> connectionGroup with key " + groupKey + " is not existing!", 6);
         return null;
       }
       if (connectionGroups[groupKey][connectionKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager getConnectionParam> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager getConnectionParam> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
         return null;
       }
       const connectionObject:Object = connectionGroups[groupKey][connectionKey];
-      application.trace("<" + this + " BaseRequestManager getConnectionParam> param is: " + connectionObject[paramKey], 1);
-      application.trace("<" + this + " BaseRequestManager getConnectionParam> param is from groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager getConnectionParam> param is from connectionKey: " + connectionKey, 0);
-      application.trace("<" + this + " BaseRequestManager getConnectionParam> param is from paramKey: " + paramKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager getConnectionParam> param is: " + connectionObject[paramKey], 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionParam> param is from groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionParam> param is from connectionKey: " + connectionKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager getConnectionParam> param is from paramKey: " + paramKey, 0);
       return connectionObject[paramKey];
     }
     /**
@@ -509,32 +509,32 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function setConnectionParam(groupKey:String, connectionKey:String, paramKey:String, paramObject:Object):Boolean
     {
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> called.", 1);
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> connectionKey: " + connectionKey, 0);
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> paramKey: " + paramKey, 0);
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> paramObject: " + paramObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager setConnectionParam> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setConnectionParam> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setConnectionParam> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setConnectionParam> paramKey: " + paramKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setConnectionParam> paramObject: " + paramObject, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager setConnectionParam> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager setConnectionParam> connectionGroups is null!", 6);
         return false;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager setConnectionParam> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager setConnectionParam> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       if (connectionGroups[groupKey][connectionKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager setConnectionParam> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager setConnectionParam> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
         return false;
       }
       const connectionObject:Object = connectionGroups[groupKey][connectionKey];
       connectionObject[paramKey] = paramObject;
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> connection param is set: " + paramObject, 1);
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> param is set to groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> param is set to connectionKey: " + connectionKey, 0);
-      application.trace("<" + this + " BaseRequestManager setConnectionParam> param is set to paramKey: " + paramKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager setConnectionParam> connection param is set: " + paramObject, 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setConnectionParam> param is set to groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setConnectionParam> param is set to connectionKey: " + connectionKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager setConnectionParam> param is set to paramKey: " + paramKey, 0);
       return true;
     }
     /**
@@ -545,37 +545,37 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function removeConnectionParam(groupKey:String, connectionKey:String, paramKey:String):Boolean
     {
-      application.trace("<" + this + " BaseRequestManager removeConnectionParam> called.", 1);
-      application.trace("<" + this + " BaseRequestManager removeConnectionParam> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager removeConnectionParam> connectionKey: " + connectionKey, 0);
-      application.trace("<" + this + " BaseRequestManager removeConnectionParam> paramKey: " + paramKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> paramKey: " + paramKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager removeConnectionParam> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> connectionGroups is null!", 6);
         return false;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager removeConnectionParam> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       if (connectionGroups[groupKey][connectionKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager removeConnectionParam> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
         return false;
       }
       connectionGroups[groupKey][connectionKey][paramKey] = null;
       if (delete connectionGroups[groupKey][connectionKey][paramKey])
       {
-        application.trace("<" + this + " BaseRequestManager removeConnectionParam> connection param is removed.", 1);
-        application.trace("<" + this + " BaseRequestManager removeConnectionParam> removed groupKey: " + groupKey, 0);
-        application.trace("<" + this + " BaseRequestManager removeConnectionParam> removed connectionKey: " + connectionKey, 0);
-        application.trace("<" + this + " BaseRequestManager removeConnectionParam> removed paramKey: " + paramKey, 0);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> connection param is removed.", 1);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> removed groupKey: " + groupKey, 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> removed connectionKey: " + connectionKey, 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> removed paramKey: " + paramKey, 0);
         return true;
       }
       else
       {
-        application.trace("<" + this + " BaseRequestManager removeConnectionParam> unable to delete connection param!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnectionParam> unable to delete connection param!", 6);
         return false;
       }
     }
@@ -586,49 +586,49 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function removeConnection(groupKey:String, connectionKey:String):Boolean
     {
-      application.trace("<" + this + " BaseRequestManager removeConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager removeConnection> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager removeConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager removeConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnection> connectionKey: " + connectionKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<" + this + " BaseRequestManager removeConnection> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnection> connectionGroups is null!", 6);
         return false;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager removeConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       if (connectionGroups[groupKey][connectionKey] == undefined)
       {
-        application.trace("<" + this + " BaseRequestManager removeConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
         return false;
       }
       var thisWasDefault:Boolean = false;
       if (connectionGroups[groupKey][connectionKey]["default"])
       {
         thisWasDefault = true;
-        application.trace("<" + this + " BaseRequestManager removeConnection> warning! this connection is the default connection! removing anyways.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager removeConnection> warning! this connection is the default connection! removing anyways.", 1);
       }
       connectionGroups[groupKey][connectionKey] = null;
       if (delete connectionGroups[groupKey][connectionKey])
       {
-        application.trace("<" + this + " BaseRequestManager removeConnection> connection is removed.", 1);
-        application.trace("<" + this + " BaseRequestManager removeConnection> removed groupKey: " + groupKey, 0);
-        application.trace("<" + this + " BaseRequestManager removeConnection> removed connectionKey: " + connectionKey, 0);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager removeConnection> connection is removed.", 1);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnection> removed groupKey: " + groupKey, 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager removeConnection> removed connectionKey: " + connectionKey, 0);
         if (thisWasDefault)
         {
           // the last connection of the group has just been removed: a group standing empty
           // carries no default connection either, and that is no failure of this removal
           if (getConnectionCount(groupKey) == 0)
           {
-            application.trace("<" + this + " BaseRequestManager removeConnection> the group holds no connection at all any more, so it has no default one either.", 1);
+            if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager removeConnection> the group holds no connection at all any more, so it has no default one either.", 1);
             return true;
           }
           const newDefaultConnection:Object = getRandomConnection(groupKey);
           if (newDefaultConnection == null)
           {
-            application.trace("<" + this + " BaseRequestManager removeConnection> unable to set another default connection!", 6);
+            if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnection> unable to set another default connection!", 6);
             return false;
           }
           else
@@ -643,7 +643,7 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       else
       {
-        application.trace("<" + this + " BaseRequestManager removeConnection> unable to delete connection!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager removeConnection> unable to delete connection!", 6);
         return false;
       }
     }
@@ -660,28 +660,28 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function synchronizeServers():Boolean
     {
-      application.trace("<" + this + " BaseRequestManager synchronizeServers> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager synchronizeServers> called.", 1);
       if (serverGroupKey == "")
       {
-        application.trace("<" + this + " BaseRequestManager synchronizeServers> this manager holds no group of the servers of the application.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager synchronizeServers> this manager holds no group of the servers of the application.", 1);
         return false;
       }
       const serverManager:ServerManager = application.getServerManager();
       if (serverManager == null)
       {
-        application.trace("<" + this + " BaseRequestManager synchronizeServers> there is no server manager to follow!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager synchronizeServers> there is no server manager to follow!", 6);
         return false;
       }
       const connectionGroup:Object = getConnectionGroup(serverGroupKey);
       if (connectionGroup == null)
       {
-        application.trace("<" + this + " BaseRequestManager synchronizeServers> the group of the servers is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the group of the servers is not existing!", 6);
         return false;
       }
       const serverKeys:Array = serverManager.getServerKeys();
       if (serverKeys.length == 0)
       {
-        application.trace("<" + this + " BaseRequestManager synchronizeServers> the server manager knows no server at all, so this group is left alone!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the server manager knows no server at all, so this group is left alone!", 6);
         return false;
       }
       // the servers that have just appeared are added first and the ones that have
@@ -694,16 +694,16 @@ package com.kisscodesystems.KissAs3Fw.base
         activeConnectionKeys[serverKey] = serverKey;
         if (getConnection(serverGroupKey, serverKey) != null)
         {
-          application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + serverKey + " stands in this group already.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + serverKey + " stands in this group already.", 0);
           continue;
         }
         if (addServerConnection(serverKey, serverManager.getServerAddress(serverKey)))
         {
-          application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + serverKey + " has just appeared and the connection of it is added.", 1);
+          if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + serverKey + " has just appeared and the connection of it is added.", 1);
         }
         else
         {
-          application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + serverKey + " has just appeared but the connection of it cannot be added!", 6);
+          if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + serverKey + " has just appeared but the connection of it cannot be added!", 6);
         }
       }
       const storedConnectionKeys:Array = new Array();
@@ -719,16 +719,16 @@ package com.kisscodesystems.KissAs3Fw.base
         }
         if (getConnectionCount(serverGroupKey) <= 1)
         {
-          application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + storedConnectionKeys[j] + " is the last one of this group, so it is kept instead of being removed!", 6);
+          if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + storedConnectionKeys[j] + " is the last one of this group, so it is kept instead of being removed!", 6);
           break;
         }
         if (removeConnection(serverGroupKey, storedConnectionKeys[j]))
         {
-          application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + storedConnectionKeys[j] + " has disappeared and the connection of it is removed.", 1);
+          if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + storedConnectionKeys[j] + " has disappeared and the connection of it is removed.", 1);
         }
         else
         {
-          application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + storedConnectionKeys[j] + " has disappeared but the connection of it cannot be removed!", 6);
+          if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the server " + storedConnectionKeys[j] + " has disappeared but the connection of it cannot be removed!", 6);
         }
       }
       // the machine this application talks to is the default connection of this group: the
@@ -736,7 +736,7 @@ package com.kisscodesystems.KissAs3Fw.base
       const serverInUse:String = serverManager.getServerInUse();
       if (getConnection(serverGroupKey, serverInUse) == null)
       {
-        application.trace("<" + this + " BaseRequestManager synchronizeServers> the server in use carries no connection of this group!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager synchronizeServers> the server in use carries no connection of this group!", 6);
         return false;
       }
       return setDefaultConnection(serverGroupKey, serverInUse);
@@ -751,10 +751,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function addServerConnection(serverKey:String, serverAddress:String):Boolean
     {
-      application.trace("<" + this + " BaseRequestManager addServerConnection> called.", 1);
-      application.trace("<" + this + " BaseRequestManager addServerConnection> serverKey: " + serverKey, 0);
-      application.trace("<" + this + " BaseRequestManager addServerConnection> serverAddress: " + serverAddress, 0);
-      application.trace("<" + this + " BaseRequestManager addServerConnection> the extenders of the framework build the connection of that server here.", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager addServerConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addServerConnection> serverKey: " + serverKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addServerConnection> serverAddress: " + serverAddress, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager addServerConnection> the extenders of the framework build the connection of that server here.", 0);
       return false;
     }
     /**
@@ -772,9 +772,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function anotherConnectionAfterFailure(groupKey:String, connectionKey:String):Object
     {
-      application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> called.", 1);
-      application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> groupKey: " + groupKey, 0);
-      application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> connectionKey: " + connectionKey, 0);
       if (groupKey != serverGroupKey)
       {
         return getAnotherConnection(groupKey, connectionKey);
@@ -782,12 +782,12 @@ package com.kisscodesystems.KissAs3Fw.base
       const serverManager:ServerManager = application.getServerManager();
       if (serverManager == null)
       {
-        application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> there is no server manager to report this failure to!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> there is no server manager to report this failure to!", 6);
         return getAnotherConnection(groupKey, connectionKey);
       }
       if (!serverManager.serverFailed(connectionKey))
       {
-        application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> the server manager keeps the server this application talks to.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager anotherConnectionAfterFailure> the server manager keeps the server this application talks to.", 1);
         return null;
       }
       return getDefaultConnection(groupKey);
@@ -799,8 +799,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function serversChangedHandler(e:Event):void
     {
-      application.trace("<" + this + " BaseRequestManager serversChangedHandler> called.", 1);
-      application.trace("<" + this + " BaseRequestManager serversChangedHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager serversChangedHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseRequestManager serversChangedHandler> e: " + e, 0);
       synchronizeServers();
     }
     /**
@@ -809,7 +809,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function destroy():void
     {
-      application.trace("<" + this + " BaseRequestManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseRequestManager destroy> called.", 1);
       // 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_SERVERS_CHANGED()
         , serversChangedHandler);

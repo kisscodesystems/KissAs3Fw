@@ -17,6 +17,10 @@
  * - the log follows its own end until the one reading it scrolls away from that end
  * - the logging can be paused and the collected messages can be dropped
  * - the level of the tracing is set on the buttons of this tracer, without a new build
+ * - the buttons of this tracer are left out of the tab order of the application: a sprite
+ *   in button mode would take the focus by the tab key (drawing the yellow focus rectangle
+ *   around itself) while the one using the application tabs through its own inputs, a
+ *   registration form for example. They are pressed by the mouse only
  *
  * WHY THIS CLASS IS BUILT OF FLASH PRIMITIVES ONLY:
  * This is the one class of the framework that may not be built of the components of that
@@ -275,6 +279,10 @@ package com.kisscodesystems.KissAs3Fw.app
       addChild(button);
       button.buttonMode = true;
       button.useHandCursor = true;
+      // out of the tab order of the application, and no focus rectangle (see the header)
+      button.tabEnabled = false;
+      button.tabChildren = false;
+      button.focusRect = false;
       const labelField:TextField = new TextField();
       button.addChild(labelField);
       labelField.defaultTextFormat = new TextFormat(FONTNAME, FONTSIZE, TEXTCOLOR);

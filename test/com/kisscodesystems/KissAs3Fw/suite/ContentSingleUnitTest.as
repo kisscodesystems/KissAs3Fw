@@ -17,6 +17,8 @@
  * - the aligns of an element inside its own cell and the fill of a whole cell
  * - the flowing and the docking layouts, and the gap factor of every layout
  * - the dimensions of the scrolled content and the scrolling to the edges
+ * - the drag of nested contents: only the closest content above a press is dragged, and
+ *   only the deepest object a press bubbles through claims it (claimPressForScrolling)
  */
 package com.kisscodesystems.KissAs3Fw.suite
 {
@@ -29,6 +31,7 @@ package com.kisscodesystems.KissAs3Fw.suite
   import com.kisscodesystems.KissAs3Fw.ui.TextLabel;
   import com.kisscodesystems.KissAs3Ut.BaseUnitTest;
   import com.kisscodesystems.KissAs3Ut.UnitTestReport;
+  import flash.events.MouseEvent;
   public class ContentSingleUnitTest extends BaseUnitTest
   {
     /**
@@ -116,17 +119,22 @@ package com.kisscodesystems.KissAs3Fw.suite
         , contentSingle.getBaseSprite().getDw() > 0);
       // scrolling to the edges of the content
       contentSingle.setDwhContent(1000, 800);
+      // the ends of the content are kept out from under the side strips by the edge insets,
+      // a strip wide on every side here: the content is bigger than the scroll both ways
+      const insetDw:int = contentSingle.getBaseScroll().getEdgeInsetDw();
+      const insetDh:int = contentSingle.getBaseScroll().getEdgeInsetDh();
+      assertTrue("the content scrolled both ways has edge insets", insetDw > 0 && insetDh > 0);
       contentSingle.toTop();
-      assertEquals("the content y after toTop", 0, contentSingle.getBaseScroll().getCyContent());
+      assertEquals("the content y after toTop", insetDh, contentSingle.getBaseScroll().getCyContent());
       contentSingle.toBottom();
       assertEquals("the content y after toBottom"
-        , contentSingle.getDh() - contentSingle.getDhContent()
+        , contentSingle.getDh() - contentSingle.getDhContent() - insetDh
         , contentSingle.getBaseScroll().getCyContent());
       contentSingle.toLeft();
-      assertEquals("the content x after toLeft", 0, contentSingle.getBaseScroll().getCxContent());
+      assertEquals("the content x after toLeft", insetDw, contentSingle.getBaseScroll().getCxContent());
       contentSingle.toRight();
       assertEquals("the content x after toRight"
-        , contentSingle.getDw() - contentSingle.getDwContent()
+        , contentSingle.getDw() - contentSingle.getDwContent() - insetDw
         , contentSingle.getBaseScroll().getCxContent());
       contentSingle.setContentPosition(0, 0, false);
       assertEquals("the content x after setContentPosition"
@@ -178,9 +186,15 @@ package com.kisscodesystems.KissAs3Fw.suite
       aligned.setElementAlignHorizontal(narrow, EnumAligns.ALIGN_TOP());
       assertEquals("a vertical align is refused by the horizontal setter"
         , EnumAligns.ALIGN_CENTER(), aligned.getElementAlignHorizontal(narrow));
-      // a label stands a padding under the top of its cell, but an explicit vertical
-      // align tells where that label has to stand, so it loses that padding then
-      assertEquals("the label of the first row stands a padding under the top of its cell"
+      // a label carrying its own padding stands at the top of its cell, its text is in one
+      // line with the text of the element next to it already
+      assertEquals("the label of padding of the first row stands at the top of its cell"
+        , margin, int(label.y));
+      // a label of no padding stands a padding under the top of its cell instead, but an
+      // explicit vertical align tells where that label has to stand, so it loses that
+      // padding then
+      label.setPaddingEnabled(false);
+      assertEquals("the label of no padding of the first row stands a padding under the top of its cell"
         , margin + padding, int(label.y));
       aligned.setElementAlignVertical(label, EnumAligns.ALIGN_BOTTOM());
       assertEquals("getElementAlignVertical after setElementAlignVertical"
@@ -392,15 +406,18 @@ package com.kisscodesystems.KissAs3Fw.suite
         , margin + roomDh - footer.getDh(), int(footer.y));
       removeTested(docked);
       runNestedScrollingTests();
+      runPressClaimingTests();
       runBaseSpriteTests(contentSingle);
       removeTested(contentSingle);
     }
     /**
-     * Runs the assertions of the scrolling an element hands its own press over to. Every
-     * parent of a pressed element hands that very same press over as well, and only one
-     * single object can be dragged by the mouse at a time, so the content that has taken
-     * the drag has to keep it: an outer content taking it away would stop the scrolling
-     * of the inner one right after it has started.
+     * Runs the assertions of the scrolling an element hands its own press over to. Only
+     * the closest content above the pressed element is ever dragged: a drag started inside
+     * an inner content never moves an outer one. Every parent of a pressed element hands
+     * that very same press over as well, and only one single object can be dragged by the
+     * mouse at a time, so the content that has taken the drag has to keep it. And a closest
+     * content that cannot be scrolled takes the drag and moves nothing: the drag is never
+     * passed on to an outer content.
      */
     private function runNestedScrollingTests():void
     {
@@ -440,8 +457,8 @@ package com.kisscodesystems.KissAs3Fw.suite
       application.findFirstParentContentSingleAndStartScrolling(inner);
       assertTrue("the outer content takes the next drag", outer.getBaseScroll().getScrolled());
       outer.getBaseScroll().setScrolled(false);
-      // a content that has nothing to be scrolled is walked past: the drag of an element
-      // of it belongs to the closest outer content that can be scrolled
+      // a content that has nothing to be scrolled is not walked past: the drag of an
+      // element of it moves nothing at all, the outer content neither
       const fitting:ContentSingle = new ContentSingle(application);
       outer.addToContent(fitting, 1);
       fitting.setDwh(300, 100);
@@ -454,16 +471,63 @@ package com.kisscodesystems.KissAs3Fw.suite
       application.findFirstParentContentSingleAndStartScrolling(fittingElement);
       assertFalse("the content that fits has not taken the drag"
         , fitting.getBaseScroll().getScrolled());
-      assertTrue("the outer content has taken the drag instead"
+      assertFalse("the outer content has not taken the drag instead"
         , outer.getBaseScroll().getScrolled());
-      outer.getBaseScroll().setScrolled(false);
-      // a content that hands no press over at all is walked past as well
+      // a content that hands no press over at all is not walked past either
       inner.enableScrollingFromOthers = false;
       application.findFirstParentContentSingleAndStartScrolling(innerElement);
       assertFalse("the content that hands no press over has not taken the drag"
         , inner.getBaseScroll().getScrolled());
-      assertTrue("the outer content has taken that drag", outer.getBaseScroll().getScrolled());
-      outer.getBaseScroll().setScrolled(false);
+      assertFalse("the outer content has not taken that drag", outer.getBaseScroll().getScrolled());
+      removeTested(outer);
+    }
+    /**
+     * Runs the assertions of the claiming of a press: a press bubbles up from the pressed
+     * object through every parent of it, the very same event object to each of them, and
+     * only the deepest one claims it (claimPressForScrolling of the Application), so only
+     * that one follows the mouse and hands the drag over to the closest content above it.
+     */
+    private function runPressClaimingTests():void
+    {
+      // the claiming itself: one event object is claimed once
+      assertFalse("no press is no claim", application.claimPressForScrolling(null));
+      const press:MouseEvent = new MouseEvent(MouseEvent.MOUSE_DOWN, true);
+      assertTrue("a new press is claimed", application.claimPressForScrolling(press));
+      assertFalse("the same press is not claimed twice", application.claimPressForScrolling(press));
+      assertTrue("another press is claimed again", application.claimPressForScrolling(new MouseEvent(MouseEvent.MOUSE_DOWN, true)));
+      // a press bubbling up through an element and its parents: the element standing on
+      // a holder in an inner content, that one in an outer content
+      const outer:ContentSingle = new ContentSingle(application);
+      addTested(outer);
+      outer.setDwh(400, 200);
+      outer.setElementsFix(0);
+      const inner:ContentSingle = new ContentSingle(application);
+      outer.addToContent(inner, 0);
+      inner.setDwh(300, 100);
+      inner.setElementsFix(0);
+      const holder:BaseSprite = new BaseSprite(application);
+      inner.addToContent(holder, 0);
+      const element:BaseSprite = new BaseSprite(application);
+      holder.addChild(element);
+      element.setDwh(500, 300);
+      assertTrue("the pressed element is displayed", element.stage != null);
+      assertFalse("the element follows no mouse before the press", element.hasEventListener(MouseEvent.MOUSE_MOVE));
+      const bubbled:MouseEvent = new MouseEvent(MouseEvent.MOUSE_DOWN, true);
+      element.dispatchEvent(bubbled);
+      assertTrue("the pressed element, the deepest one, follows the mouse", element.hasEventListener(MouseEvent.MOUSE_MOVE));
+      assertFalse("the parent of the element hears that press but leaves it alone", holder.hasEventListener(MouseEvent.MOUSE_MOVE));
+      assertFalse("the press has been claimed while it bubbled up", application.claimPressForScrolling(bubbled));
+      // the release of the mouse ends the following
+      application.stage.dispatchEvent(new MouseEvent(MouseEvent.MOUSE_UP, true));
+      assertFalse("the release ends the following of the mouse", element.hasEventListener(MouseEvent.MOUSE_MOVE));
+      // a pressed element that hands no press over: none of its parents claims it either
+      element.mouseDownForScrollingEnabled = false;
+      const notHandedOver:MouseEvent = new MouseEvent(MouseEvent.MOUSE_DOWN, true);
+      element.dispatchEvent(notHandedOver);
+      assertFalse("the element handing no press over follows no mouse", element.hasEventListener(MouseEvent.MOUSE_MOVE));
+      assertFalse("its parent does not follow the mouse instead", holder.hasEventListener(MouseEvent.MOUSE_MOVE));
+      assertTrue("that press has not been claimed by anybody", application.claimPressForScrolling(notHandedOver));
+      assertFalse("no content has taken a drag", inner.getBaseScroll().getScrolled() || outer.getBaseScroll().getScrolled());
       removeTested(outer);
     }
   }

@@ -1,3 +1,33 @@
+/**
+ * This class is a part of the KissAs3Fw ActionScript framework.
+ * See the header comment lines of the
+ * com.kisscodesystems.KissAs3Fw.Application
+ * The whole framework is available at:
+ * https://github.com/kisscodesystems/KissAs3Fw
+ * Demo applications:
+ * https://github.com/kisscodesystems/KissAs3Dm
+ *
+ * DESCRIPTION:
+ * BaseScroll.
+ * The scroller of a content: it tells where that content has to stand, the one holding
+ * the content moves it there.
+ *
+ * MAIN FEATURES:
+ * - a center area under the content to drag it, and four side strips over the edges of
+ *   it to scroll it: the top and the bottom ones horizontally, the left and the right
+ *   ones vertically, as wide as one bright text field is high
+ * - the content can be thrown and it glides on, slowing down
+ * - the scrolling can be switched off and quantized (paged) in both directions
+ * - a center only scroll gives its whole surface to the center area
+ * - a side strip takes the mouse and is displayed only while its direction has something
+ *   to be scrolled, so the content under it is reachable otherwise
+ * - the edge insets: the scrolling of the content is extended by the width of a strip
+ *   at every edge a strip takes the mouse at, so the content scrolled to an end stands
+ *   out from under that strip, and nothing of it is left unreachable. A change of those
+ *   insets is told by the edge insets changed event, so a content can be laid out to
+ *   the width left between the strips
+ * - the size of the scroll can be changed by a resizer in its corner
+ */
 package com.kisscodesystems.KissAs3Fw.base
 {
   import com.kisscodesystems.KissAs3Fw.Application;
@@ -17,6 +47,9 @@ package com.kisscodesystems.KissAs3Fw.base
     private var bottomNavigation:BottomNavigation = null;
     private var leftNavigation:LeftNavigation = null;
     private var rightNavigation:RightNavigation = null;
+    // whether a press on a navigation of this scroll is handed over to the scrolling of the
+    // contents standing around it, see setMoversHandPressesOver
+    private var moversHandPressesOver:Boolean = true;
     private var resizeSprite:BaseSprite = null;
     // True while the resizer of this scroll is being dragged by the one using it: the
     // position of that resizer comes from the mouse right then and not from the corner
@@ -38,6 +71,13 @@ package com.kisscodesystems.KissAs3Fw.base
     private var isQuantizedHorizontal:Boolean = false;
     private var isQuantizedVertical:Boolean = false;
     private var isCenterOnly:Boolean = false;
+    // whether the content is kept out from under the side strips taking the mouse, see
+    // setEdgeInsetsEnabled, and the room kept on the left and on the right of the
+    // content, and above and under it, for that
+    private var edgeInsetsEnabled:Boolean = true;
+    private var edgeInsetDw:int = 0;
+    private var edgeInsetDh:int = 0;
+    private var eventEdgeInsetsChanged:Event = null;
     private var eventEnabledVerticalChanged:Event = null;
     private var eventEnabledHorizontalChanged:Event = null;
     private var eventQuantizedVerticalChanged:Event = null;
@@ -80,9 +120,9 @@ package com.kisscodesystems.KissAs3Fw.base
     public function BaseScroll(applicationRef:Application, addDummyContent:Boolean = false):void
     {
       super(applicationRef);
-      application.trace("<" + this + " BaseScroll> called.", 1);
-      application.trace("<" + this + " BaseScroll> applicationRef: " + applicationRef, 0);
-      application.trace("<" + this + " BaseScroll> addDummyContent: " + addDummyContent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll> addDummyContent: " + addDummyContent, 0);
       if (addDummyContent)
       {
         dummyContent = new BaseShape(application);
@@ -106,6 +146,7 @@ package com.kisscodesystems.KissAs3Fw.base
       eventBottomReached = new Event(EnumEvents.EVENT_BOTTOM_REACHED());
       eventLeftReached = new Event(EnumEvents.EVENT_LEFT_REACHED());
       eventRightReached = new Event(EnumEvents.EVENT_RIGHT_REACHED());
+      eventEdgeInsetsChanged = new Event(EnumEvents.EVENT_EDGE_INSETS_CHANGED());
       shapeFrame = new BaseShape(application);
       addChild(shapeFrame);
       shapeFrame.x = 0;
@@ -152,7 +193,36 @@ package com.kisscodesystems.KissAs3Fw.base
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), backgroundColorsChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), backgroundColorsChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_BRIGHT_CHANGED(), textFormatBrightChanged);
-      application.trace("<" + this + " BaseScroll> constructed.", 1);
+      updateEdges();
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll> constructed.", 1);
+    }
+    /**
+     * Tells whether a press on the middle or on a side of this scroll is handed over to the
+     * scrolling of the contents standing around it.
+     */
+    public function getMoversHandPressesOver():Boolean
+    {
+      return moversHandPressesOver;
+    }
+    /**
+     * Sets whether a press on the middle or on a side of this scroll is handed over to the
+     * scrolling of the contents standing around it. An inner scroll that has to keep its own
+     * drag switches it off: otherwise a drag on it moves the outer content as soon as the
+     * mouse has gone farther than the click gap, the widgets layer for example. It sets the
+     * mouseDownForScrollingEnabled of every navigation of this scroll, the four sides as
+     * well, because the press lands on the very navigation it is made on.
+     * @param b false to keep every press on this scroll
+     */
+    public function setMoversHandPressesOver(b:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setMoversHandPressesOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setMoversHandPressesOver> b: " + b, 0);
+      moversHandPressesOver = b;
+      centerNavigation.setHandsPressesOver(b);
+      topNavigation.setHandsPressesOver(b);
+      bottomNavigation.setHandsPressesOver(b);
+      leftNavigation.setHandsPressesOver(b);
+      rightNavigation.setHandsPressesOver(b);
     }
     /**
      * Returns the sprite the scrolled content of this scroll is put into.
@@ -168,8 +238,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function mouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseScroll mouseDown> called.", 1);
-      application.trace("<" + this + " BaseScroll mouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll mouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll mouseDown> e: " + e, 0);
       centerNavigation.mouseDown(e);
     }
     /**
@@ -178,8 +248,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function hideNavigationTop(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll hideNavigationTop> called.", 1);
-      application.trace("<" + this + " BaseScroll hideNavigationTop> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll hideNavigationTop> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll hideNavigationTop> b: " + b, 0);
       topNavigation.hideNavigation(b);
     }
     /**
@@ -195,8 +265,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function hideNavigationBottom(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll hideNavigationBottom> called.", 1);
-      application.trace("<" + this + " BaseScroll hideNavigationBottom> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll hideNavigationBottom> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll hideNavigationBottom> b: " + b, 0);
       bottomNavigation.hideNavigation(b);
     }
     /**
@@ -212,8 +282,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function hideNavigationLeft(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll hideNavigationLeft> called.", 1);
-      application.trace("<" + this + " BaseScroll hideNavigationLeft> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll hideNavigationLeft> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll hideNavigationLeft> b: " + b, 0);
       leftNavigation.hideNavigation(b);
     }
     /**
@@ -229,8 +299,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function hideNavigationRight(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll hideNavigationRight> called.", 1);
-      application.trace("<" + this + " BaseScroll hideNavigationRight> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll hideNavigationRight> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll hideNavigationRight> b: " + b, 0);
       rightNavigation.hideNavigation(b);
     }
     /**
@@ -258,32 +328,109 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCenterOnly(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setCenterOnly> called.", 1);
-      application.trace("<" + this + " BaseScroll setCenterOnly> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setCenterOnly> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setCenterOnly> b: " + b, 0);
       if (isCenterOnly != b)
       {
-        application.trace("<" + this + " BaseScroll setCenterOnly> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setCenterOnly> conditions OK.", 1);
         isCenterOnly = b;
         topNavigation.coverByCenter(b);
         bottomNavigation.coverByCenter(b);
         leftNavigation.coverByCenter(b);
         rightNavigation.coverByCenter(b);
         centerNavigation.setFull(b);
+        updateEdges();
       }
+    }
+    /**
+     * Tells whether the content is kept out from under the side strips taking the mouse.
+     */
+    public function getEdgeInsetsEnabled():Boolean
+    {
+      return edgeInsetsEnabled;
+    }
+    /**
+     * Switches the edge insets of this scroll on and off. They are on by default: the
+     * scrolling of the content is extended by the width of a side strip at every edge a
+     * strip takes the mouse at, so the content scrolled to an end stands out from under
+     * that strip, and every element of it can be pressed. A scroll whose content is not
+     * a set of elements to be pressed, but a text or a list the position of the scroll is
+     * converted into lines or rows of, switches them off.
+     * @param b false to let the content go under the side strips at its ends as well
+     */
+    public function setEdgeInsetsEnabled(b:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setEdgeInsetsEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setEdgeInsetsEnabled> b: " + b, 0);
+      if (edgeInsetsEnabled != b)
+      {
+        edgeInsetsEnabled = b;
+        updateEdges();
+      }
+    }
+    /**
+     * Returns the room kept on the left and on the right of the content, each, by the
+     * edge insets of this scroll: zero or the width of a side strip.
+     */
+    public function getEdgeInsetDw():int
+    {
+      return edgeInsetDw;
+    }
+    /**
+     * Returns the room kept above and under the content, each, by the edge insets of this
+     * scroll: zero or the height of a side strip.
+     */
+    public function getEdgeInsetDh():int
+    {
+      return edgeInsetDh;
+    }
+    /**
+     * Returns the smallest x coordinate of the content: the one of its right end. It is
+     * never greater than the greatest one, a content that fits stands at its left end.
+     */
+    public function getMinCxContent():int
+    {
+      return Math.min(edgeInsetDw, getDw() - dwContent - edgeInsetDw);
+    }
+    /**
+     * Returns the greatest x coordinate of the content: the one of its left end.
+     */
+    public function getMaxCxContent():int
+    {
+      return edgeInsetDw;
+    }
+    /**
+     * Returns the smallest y coordinate of the content: the one of its bottom end. It is
+     * never greater than the greatest one, a content that fits stands at its top end.
+     */
+    public function getMinCyContent():int
+    {
+      return Math.min(edgeInsetDh, getDh() - dhContent - edgeInsetDh);
+    }
+    /**
+     * Returns the greatest y coordinate of the content: the one of its top end.
+     */
+    public function getMaxCyContent():int
+    {
+      return edgeInsetDh;
     }
     /**
      * Returns the horizontal position of the content as a factor of the scrollable width.
      */
     public function calcFactorToBeSetH():Number
     {
-      return cxContent / (getDw() - dwContent);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll calcFactorToBeSetH> called.", 1);
+      const range:int = getMaxCxContent() - getMinCxContent();
+      return range > 0 ? (getMaxCxContent() - cxContent) / range : 0;
     }
     /**
      * Returns the vertical position of the content as a factor of the scrollable height.
      */
     public function calcFactorToBeSetV():Number
     {
-      return cyContent / (getDh() - dhContent);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll calcFactorToBeSetV> called.", 1);
+      const range:int = getMaxCyContent() - getMinCyContent();
+      return range > 0 ? (getMaxCyContent() - cyContent) / range : 0;
     }
     /**
      * Sets the shape type of the frame of this scroll and redraws that frame.
@@ -291,8 +438,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setShapeFrameType(t:int):void
     {
-      application.trace("<" + this + " BaseScroll setShapeFrameType> called.", 1);
-      application.trace("<" + this + " BaseScroll setShapeFrameType> t: " + t, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setShapeFrameType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setShapeFrameType> t: " + t, 0);
       shapeFrame.setType(t);
       redrawFrameShape();
     }
@@ -310,7 +457,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setShapeFrameVisible(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setShapeFrameVisible> b: " + b, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setShapeFrameVisible> b: " + b, 0);
       shapeFrame.visible = b;
     }
     /**
@@ -319,8 +466,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setShapeFrameBackgroundAlpha(a:Number):void
     {
-      application.trace("<" + this + " BaseScroll setShapeFrameBackgroundAlpha> called.", 1);
-      application.trace("<" + this + " BaseScroll setShapeFrameBackgroundAlpha> a: " + a, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setShapeFrameBackgroundAlpha> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setShapeFrameBackgroundAlpha> a: " + a, 0);
       shapeFrameBackgroundAlpha = a;
       redrawFrameShape();
     }
@@ -330,8 +477,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setResizable(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setResizable> called.", 1);
-      application.trace("<" + this + " BaseScroll setResizable> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setResizable> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setResizable> b: " + b, 0);
       if (resizeSprite != null && !b)
       {
         removeResizer();
@@ -368,14 +515,15 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDwContent(newdw:int):void
     {
-      application.trace("<" + this + " BaseScroll setDwContent> called.", 1);
-      application.trace("<" + this + " BaseScroll setDwContent> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setDwContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setDwContent> newdw: " + newdw, 0);
       if (dwContent != newdw)
       {
         stopScrollToTarget();
         dwContent = newdw;
         getBaseEventDispatcher().dispatchEvent(eventContentDwChanged);
         repaintDummyContent();
+        updateEdges();
       }
     }
     /**
@@ -384,14 +532,15 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDhContent(newdh:int):void
     {
-      application.trace("<" + this + " BaseScroll setDhContent> called.", 1);
-      application.trace("<" + this + " BaseScroll setDhContent> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setDhContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setDhContent> newdh: " + newdh, 0);
       if (dhContent != newdh)
       {
         stopScrollToTarget();
         dhContent = newdh;
         getBaseEventDispatcher().dispatchEvent(eventContentDhChanged);
         repaintDummyContent();
+        updateEdges();
       }
     }
     /**
@@ -401,9 +550,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDwhContent(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BaseScroll setDwhContent> called.", 1);
-      application.trace("<" + this + " BaseScroll setDwhContent> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseScroll setDwhContent> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setDwhContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setDwhContent> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setDwhContent> newdh: " + newdh, 0);
       if (dwContent != newdw || dhContent != newdh)
       {
         stopScrollToTarget();
@@ -412,6 +561,7 @@ package com.kisscodesystems.KissAs3Fw.base
         getBaseEventDispatcher().dispatchEvent(eventContentDwChanged);
         getBaseEventDispatcher().dispatchEvent(eventContentDhChanged);
         repaintDummyContent();
+        updateEdges();
       }
     }
     /**
@@ -462,22 +612,23 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setEnabledHorizontal(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setEnabledHorizontal> called.", 1);
-      application.trace("<" + this + " BaseScroll setEnabledHorizontal> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setEnabledHorizontal> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setEnabledHorizontal> b: " + b, 0);
       if (isEnabledHorizontal && !b)
       {
         resetAll();
         isEnabledHorizontal = false;
-        application.trace("<" + this + " BaseScroll setEnabledHorizontal> enabledHorizontal set to false", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setEnabledHorizontal> enabledHorizontal set to false", 0);
         getBaseEventDispatcher().dispatchEvent(eventEnabledHorizontalChanged);
       }
       else if (!isEnabledHorizontal && b)
       {
         resetAll();
         isEnabledHorizontal = true;
-        application.trace("<" + this + " BaseScroll setEnabledHorizontal> enabledHorizontal set to true", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setEnabledHorizontal> enabledHorizontal set to true", 0);
         getBaseEventDispatcher().dispatchEvent(eventEnabledHorizontalChanged);
       }
+      updateEdges();
     }
     /**
      * Enables or disables vertical scrolling, resetting the scroll state and dispatching the change event.
@@ -485,22 +636,23 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setEnabledVertical(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setEnabledVertical> called.", 1);
-      application.trace("<" + this + " BaseScroll setEnabledVertical> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setEnabledVertical> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setEnabledVertical> b: " + b, 0);
       if (isEnabledVertical && !b)
       {
         resetAll();
         isEnabledVertical = false;
-        application.trace("<" + this + " BaseScroll setEnabledVertical> enabledVertical set to false", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setEnabledVertical> enabledVertical set to false", 0);
         getBaseEventDispatcher().dispatchEvent(eventEnabledVerticalChanged);
       }
       else if (!isEnabledVertical && b)
       {
         resetAll();
         isEnabledVertical = true;
-        application.trace("<" + this + " BaseScroll setEnabledVertical> enabledVertical set to true", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setEnabledVertical> enabledVertical set to true", 0);
         getBaseEventDispatcher().dispatchEvent(eventEnabledVerticalChanged);
       }
+      updateEdges();
     }
     /**
      * Sets the enabled state of the component, resets the scroll and adjusts the alpha accordingly.
@@ -508,8 +660,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setEnabled> called.", 1);
-      application.trace("<" + this + " BaseScroll setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setEnabled> e: " + e, 0);
       super.setEnabled(e);
       resetAll();
       alpha = e ? 1 : application.getComponentsConfig().getDisabledAlpha();
@@ -534,22 +686,23 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setQuantizedHorizontal(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setQuantizedHorizontal> called.", 1);
-      application.trace("<" + this + " BaseScroll setQuantizedHorizontal> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setQuantizedHorizontal> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setQuantizedHorizontal> b: " + b, 0);
       if (isQuantizedHorizontal && !b)
       {
         resetAll();
         isQuantizedHorizontal = false;
-        application.trace("<" + this + " BaseScroll setQuantizedHorizontal> quantizedHorizontal set to false", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setQuantizedHorizontal> quantizedHorizontal set to false", 0);
         getBaseEventDispatcher().dispatchEvent(eventQuantizedHorizontalChanged);
       }
       else if (!isQuantizedHorizontal && b)
       {
         resetAll();
         isQuantizedHorizontal = true;
-        application.trace("<" + this + " BaseScroll setQuantizedHorizontal> quantizedHorizontal set to true", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setQuantizedHorizontal> quantizedHorizontal set to true", 0);
         getBaseEventDispatcher().dispatchEvent(eventQuantizedHorizontalChanged);
       }
+      updateEdges();
     }
     /**
      * Turns vertical quantized (page snapped) scrolling on or off, resetting the scroll and dispatching the change event.
@@ -557,32 +710,35 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setQuantizedVertical(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setQuantizedVertical> called.", 1);
-      application.trace("<" + this + " BaseScroll setQuantizedVertical> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setQuantizedVertical> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setQuantizedVertical> b: " + b, 0);
       if (isQuantizedVertical && !b)
       {
         resetAll();
         isQuantizedVertical = false;
-        application.trace("<" + this + " BaseScroll setQuantizedVertical> quantizedVertical set to false", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setQuantizedVertical> quantizedVertical set to false", 0);
         getBaseEventDispatcher().dispatchEvent(eventQuantizedVerticalChanged);
       }
       else if (!isQuantizedVertical && b)
       {
         resetAll();
         isQuantizedVertical = true;
-        application.trace("<" + this + " BaseScroll setQuantizedVertical> quantizedVertical set to true", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setQuantizedVertical> quantizedVertical set to true", 0);
         getBaseEventDispatcher().dispatchEvent(eventQuantizedVerticalChanged);
       }
+      updateEdges();
     }
     /**
      * Tells whether this scroll has anything to be scrolled at all: a content that is
-     * bigger than this object in a direction that is enabled. A content that fits into
-     * this object stays where it is, so a drag on it belongs to the closest outer
-     * content that can be scrolled instead of to this one.
+     * bigger than this object, its edge insets included, in a direction that is enabled.
+     * A content that fits into this object stays where it is, so a drag on it belongs to
+     * the closest outer content that can be scrolled instead of to this one.
      */
     public function hasSomethingToScroll():Boolean
     {
-      return (isEnabledHorizontal && dwContent > getDw()) || (isEnabledVertical && dhContent > getDh());
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll hasSomethingToScroll> called.", 1);
+      return (isEnabledHorizontal && getMinCxContent() < getMaxCxContent())
+        || (isEnabledVertical && getMinCyContent() < getMaxCyContent());
     }
     /**
      * Returns whether a scrolling drag is currently in progress.
@@ -597,8 +753,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setScrolled(b:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll setScrolled> called.", 1);
-      application.trace("<" + this + " BaseScroll setScrolled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setScrolled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setScrolled> b: " + b, 0);
       isScrolled = b;
     }
     /**
@@ -607,8 +763,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll removedFromStage> called.", 1);
-      application.trace("<" + this + " BaseScroll removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll removedFromStage> e: " + e, 0);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
@@ -626,7 +782,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " BaseScroll doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll doDimensionsChanged> called.", 1);
       stopScrollToTarget();
       super.doDimensionsChanged();
       redrawFrameShape();
@@ -635,6 +791,7 @@ package com.kisscodesystems.KissAs3Fw.base
         reposResizer();
       }
       redrawReposScrollMaskSprite();
+      updateEdges();
     }
     /**
      * Handles a bright text format change by resizing, repositioning and repainting the resizer.
@@ -642,18 +799,20 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function textFormatBrightChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll textFormatBrightChanged> called.", 1);
-      application.trace("<" + this + " BaseScroll textFormatBrightChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll textFormatBrightChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll textFormatBrightChanged> e: " + e, 0);
       resizeResizer();
       reposResizer();
       repaintResizer();
+      // the side strips are as wide as one bright text field is high
+      updateEdges();
     }
     /**
      * Resizes the resizer sprite to the current bright text field height.
      */
     private function resizeResizer():void
     {
-      application.trace("<" + this + " BaseScroll resizeResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll resizeResizer> called.", 1);
       if (resizeSprite != null)
       {
         const textFieldHeight:int = application.getDynamicsConfig().getTextFieldHeight(EnumTextTypes.TEXT_TYPE_BRIGHT());
@@ -666,7 +825,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function reposResizer():void
     {
-      application.trace("<" + this + " BaseScroll reposResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll reposResizer> called.", 1);
       if (resizeSprite != null)
       {
         resizeSprite.setCx(getDw() - resizeSprite.getDw());
@@ -678,7 +837,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function repaintResizer():void
     {
-      application.trace("<" + this + " BaseScroll repaintResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll repaintResizer> called.", 1);
       if (resizeSprite != null)
       {
         const drawDelta:int = 3 * application.getDynamicsConfig().getAppLineThickness();
@@ -701,7 +860,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function createResizer():void
     {
-      application.trace("<" + this + " BaseScroll createResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll createResizer> called.", 1);
       if (resizeSprite == null)
       {
         resizeSprite = new BaseSprite(application);
@@ -718,7 +877,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function removeResizer():void
     {
-      application.trace("<" + this + " BaseScroll removeResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll removeResizer> called.", 1);
       if (resizeSprite != null)
       {
         resizeSprite.removeEventListener(MouseEvent.MOUSE_DOWN, resizeSpriteMouseDown);
@@ -737,8 +896,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function resizeSpriteMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseScroll resizeSpriteMouseDown> called.", 1);
-      application.trace("<" + this + " BaseScroll resizeSpriteMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll resizeSpriteMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll resizeSpriteMouseDown> e: " + e, 0);
       if (resizeSprite != null && stage != null)
       {
         resizerDragging = true;
@@ -761,16 +920,16 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function stageMouseMove(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseScroll stageMouseMove> called.", 0);
-      application.trace("<" + this + " BaseScroll stageMouseMove> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll stageMouseMove> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll stageMouseMove> e: " + e, 0);
       if (resizeSprite != null)
       {
         resizeSprite.updateCxy();
-        application.trace("<" + this + " BaseScroll stageMouseMove> resizeSprite.getCx(true): " + resizeSprite.getCx(true), 0);
-        application.trace("<" + this + " BaseScroll stageMouseMove> resizeSprite.getCy(true): " + resizeSprite.getCy(true), 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll stageMouseMove> resizeSprite.getCx(true): " + resizeSprite.getCx(true), 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll stageMouseMove> resizeSprite.getCy(true): " + resizeSprite.getCy(true), 0);
         super.setDwh(resizeSprite.getCx(true), resizeSprite.getCy(true));
-        application.trace("<" + this + " BaseScroll stageMouseMove> getDw(): " + getDw(), 0);
-        application.trace("<" + this + " BaseScroll stageMouseMove> getDh(): " + getDh(), 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll stageMouseMove> getDw(): " + getDw(), 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll stageMouseMove> getDh(): " + getDh(), 0);
       }
     }
     /**
@@ -779,8 +938,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function stageMouseUp(e:MouseEvent):void
     {
-      application.trace("<" + this + " BaseScroll stageMouseUp> called.", 1);
-      application.trace("<" + this + " BaseScroll stageMouseUp> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll stageMouseUp> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll stageMouseUp> e: " + e, 0);
       if (resizeSprite != null)
       {
         resizeSprite.stopDrag();
@@ -798,7 +957,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function dispatchEventCacheBegin():void
     {
-      application.trace("<" + this + " BaseScroll dispatchEventCacheBegin> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll dispatchEventCacheBegin> called.", 1);
       contentCached = true;
       getBaseEventDispatcher().dispatchEvent(eventContentCacheBegin);
     }
@@ -807,23 +966,36 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function dispatchEventCacheEnd():void
     {
-      application.trace("<" + this + " BaseScroll dispatchEventCacheEnd> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll dispatchEventCacheEnd> called.", 1);
       if (contentCached)
       {
-        application.trace("<" + this + " BaseScroll dispatchEventCacheEnd> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseScroll dispatchEventCacheEnd> conditions OK.", 1);
         contentCached = false;
         getBaseEventDispatcher().dispatchEvent(eventContentCacheEnd);
       }
     }
     /**
      * Takes the speed of the glide over from the speed the center navigation has been released
-     * with, in the enabled directions only.
+     * with, in the enabled directions only, and only towards where the content can move at all.
+     * A content that is not bigger than this object, or one standing at the edge it is thrown
+     * towards, gets no glide in that direction: such a glide would stop on its very first frame,
+     * and the bitmap caching of the content switched on and off again for that single frame
+     * leaves the runtime without a drawing of it, so the content disappears from the screen.
      */
     private function calcGlideVelocity():void
     {
-      application.trace("<" + this + " BaseScroll calcGlideVelocity> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll calcGlideVelocity> called.", 1);
       velocityXContent = isEnabledHorizontal ? centerNavigation.getVelocityX() : 0;
       velocityYContent = isEnabledVertical ? centerNavigation.getVelocityY() : 0;
+      // a positive speed moves the content towards zero, a negative one towards the far edge
+      if ((velocityXContent > 0 && cxContent >= 0) || (velocityXContent < 0 && cxContent <= getDw() - dwContent))
+      {
+        velocityXContent = 0;
+      }
+      if ((velocityYContent > 0 && cyContent >= 0) || (velocityYContent < 0 && cyContent <= getDh() - dhContent))
+      {
+        velocityYContent = 0;
+      }
     }
     /**
      * Raises the frame rate of the stage for the glide of this scroll, see GLIDE_FRAME_RATE.
@@ -831,10 +1003,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function raiseFrameRate():void
     {
-      application.trace("<" + this + " BaseScroll raiseFrameRate> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll raiseFrameRate> called.", 1);
       if (!frameRateRaised && application.stage != null)
       {
-        application.trace("<" + this + " BaseScroll raiseFrameRate> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseScroll raiseFrameRate> conditions OK.", 1);
         if (frameRateRaisers == 0)
         {
           frameRateOriginal = application.stage.frameRate;
@@ -853,10 +1025,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function restoreFrameRate():void
     {
-      application.trace("<" + this + " BaseScroll restoreFrameRate> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll restoreFrameRate> called.", 1);
       if (frameRateRaised)
       {
-        application.trace("<" + this + " BaseScroll restoreFrameRate> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseScroll restoreFrameRate> conditions OK.", 1);
         frameRateRaised = false;
         frameRateRaisers--;
         if (frameRateRaisers == 0 && application.stage != null)
@@ -871,8 +1043,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function centerScrollingStart(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll centerScrollingStart> called.", 1);
-      application.trace("<" + this + " BaseScroll centerScrollingStart> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll centerScrollingStart> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll centerScrollingStart> e: " + e, 0);
       cxContentSaved = cxContent;
       cyContentSaved = cyContent;
     }
@@ -881,7 +1053,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function throwEdgeEventsIfNecessary():void
     {
-      application.trace("<" + this + " BaseScroll throwEdgeEventsIfNecessary> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll throwEdgeEventsIfNecessary> called.", 1);
       throwVerticalEdgeEventsIfNecessary();
       throwHorizontalEdgeEventsIfNecessary();
     }
@@ -890,12 +1062,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function throwHorizontalEdgeEventsIfNecessary():void
     {
-      application.trace("<" + this + " BaseScroll throwHorizontalEdgeEventsIfNecessary> called.", 1);
-      if (cxContent == getDw() - dwContent)
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll throwHorizontalEdgeEventsIfNecessary> called.", 1);
+      if (cxContent == getMinCxContent())
       {
         getBaseEventDispatcher().dispatchEvent(eventRightReached);
       }
-      else if (cxContent == 0)
+      else if (cxContent == getMaxCxContent())
       {
         getBaseEventDispatcher().dispatchEvent(eventLeftReached);
       }
@@ -905,12 +1077,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function throwVerticalEdgeEventsIfNecessary():void
     {
-      application.trace("<" + this + " BaseScroll throwVerticalEdgeEventsIfNecessary> called.", 1);
-      if (cyContent == getDh() - dhContent)
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll throwVerticalEdgeEventsIfNecessary> called.", 1);
+      if (cyContent == getMinCyContent())
       {
         getBaseEventDispatcher().dispatchEvent(eventBottomReached);
       }
-      else if (cyContent == 0)
+      else if (cyContent == getMaxCyContent())
       {
         getBaseEventDispatcher().dispatchEvent(eventTopReached);
       }
@@ -924,25 +1096,26 @@ package com.kisscodesystems.KissAs3Fw.base
       setContentPosition(cxContentSaved + centerNavigation.getCenterScrollingDeltaX(), cyContentSaved + centerNavigation.getCenterScrollingDeltaY(), true);
     }
     /**
-     * Sets the x and y coordinates of the scrolled content
+     * Sets the x and y coordinates of the scrolled content. They are kept between the
+     * ends of the content, see getMinCxContent and the others.
      * @param newCxContent the new x coordinate of the content
      * @param newCyContent the new y coordinate of the content
      * @param toDispatchEvents is it necessary to dispatch events to the outside
      */
     public function setContentPosition(newCxContent:int, newCyContent:int, toDispatchEvents:Boolean):void
     {
-      application.trace("<" + this + " BaseScroll centerScrollingInProgress> called.", 1);
-      application.trace("<" + this + " BaseScroll centerScrollingInProgress> newCxContent: " + newCxContent, 0);
-      application.trace("<" + this + " BaseScroll centerScrollingInProgress> newCyContent: " + newCyContent, 0);
-      application.trace("<" + this + " BaseScroll centerScrollingInProgress> toDispatchEvents: " + toDispatchEvents, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll setContentPosition> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setContentPosition> newCxContent: " + newCxContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setContentPosition> newCyContent: " + newCyContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll setContentPosition> toDispatchEvents: " + toDispatchEvents, 0);
       const cxContentPrev:Number = cxContent;
-      // the content can be scrolled between the right edge and zero, but a content that is
-      // not wider than this object has nothing to be scrolled, so it stays at zero: without
-      // the lower zero the positive difference would push it away from the left edge
-      cxContent = isEnabledHorizontal ? Math.max(Math.min(newCxContent, 0), Math.min(0, getDw() - dwContent)) : 0;
+      // the content can be scrolled between its right end and its left end, but a content
+      // that is not wider than this object has nothing to be scrolled, so it stays at its
+      // left end: the minimum is never greater than the maximum, see getMinCxContent
+      cxContent = isEnabledHorizontal ? Math.max(Math.min(newCxContent, getMaxCxContent()), getMinCxContent()) : 0;
       if (isEnabledHorizontal && isQuantizedHorizontal)
       {
-        if (cxContent != getDw() - dwContent)
+        if (cxContent != getMinCxContent())
         {
           cxContent = Math.round(cxContent / getDw()) * getDw();
         }
@@ -953,11 +1126,11 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       const cyContentPrev:Number = cyContent;
       // the same the other way round: a content that is not taller than this object stays
-      // at the top edge instead of being pushed down by the positive difference
-      cyContent = isEnabledVertical ? Math.max(Math.min(newCyContent, 0), Math.min(0, getDh() - dhContent)) : 0;
+      // at its top end
+      cyContent = isEnabledVertical ? Math.max(Math.min(newCyContent, getMaxCyContent()), getMinCyContent()) : 0;
       if (isEnabledVertical && isQuantizedVertical)
       {
-        if (cyContent != getDh() - dhContent)
+        if (cyContent != getMinCyContent())
         {
           cyContent = Math.round(cyContent / getDh()) * getDh();
         }
@@ -981,8 +1154,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function centerScrollingEnd(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll centerScrollingEnd> called.", 1);
-      application.trace("<" + this + " BaseScroll centerScrollingEnd> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll centerScrollingEnd> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll centerScrollingEnd> e: " + e, 0);
     }
     /**
      * Starts the glide of the thrown content by attaching the enter frame handler.
@@ -990,12 +1163,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function centerStartScrollToTarget(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll centerStartScrollToTarget> called.", 1);
-      application.trace("<" + this + " BaseScroll centerStartScrollToTarget> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll centerStartScrollToTarget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll centerStartScrollToTarget> e: " + e, 0);
       calcGlideVelocity();
       if (velocityXContent != 0 || velocityYContent != 0)
       {
-        application.trace("<" + this + " BaseScroll centerStartScrollToTarget> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseScroll centerStartScrollToTarget> conditions OK.", 1);
         dispatchEventCacheBegin();
         glideFrameTime = getTimer();
         raiseFrameRate();
@@ -1008,8 +1181,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function stopScrollToTarget(e:Event = null):void
     {
-      application.trace("<" + this + " BaseScroll stopScrollToTarget> called.", 1);
-      application.trace("<" + this + " BaseScroll stopScrollToTarget> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll stopScrollToTarget> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll stopScrollToTarget> e: " + e, 0);
       removeEventListener(Event.ENTER_FRAME, enterFrameMoveContent);
       velocityXContent = 0;
       velocityYContent = 0;
@@ -1026,8 +1199,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function enterFrameMoveContent(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll enterFrameMoveContent> called.", 0);
-      application.trace("<" + this + " BaseScroll enterFrameMoveContent> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll enterFrameMoveContent> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll enterFrameMoveContent> e: " + e, 0);
       const cxContentPrev:Number = cxContent;
       const cyContentPrev:Number = cyContent;
       const now:int = getTimer();
@@ -1045,24 +1218,24 @@ package com.kisscodesystems.KissAs3Fw.base
         cxContent = Math.round(cxContent);
         cyContent = Math.round(cyContent);
       }
-      if (cxContent < getDw() - dwContent)
+      if (cxContent < getMinCxContent())
       {
-        cxContent = getDw() - dwContent;
+        cxContent = getMinCxContent();
         velocityXContent = 0;
       }
-      if (cxContent > 0)
+      if (cxContent > getMaxCxContent())
       {
-        cxContent = 0;
+        cxContent = getMaxCxContent();
         velocityXContent = 0;
       }
-      if (cyContent < getDh() - dhContent)
+      if (cyContent < getMinCyContent())
       {
-        cyContent = getDh() - dhContent;
+        cyContent = getMinCyContent();
         velocityYContent = 0;
       }
-      if (cyContent > 0)
+      if (cyContent > getMaxCyContent())
       {
-        cyContent = 0;
+        cyContent = getMaxCyContent();
         velocityYContent = 0;
       }
       const shouldStop:Boolean = velocityXContent == 0 && velocityYContent == 0;
@@ -1097,10 +1270,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function resetAll():void
     {
-      application.trace("<" + this + " BaseScroll resetAll> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll resetAll> called.", 1);
       stopScrollToTarget();
-      cxContent = 0;
-      cyContent = 0;
+      // the content goes back to its left and top ends: updateEdges keeps it there when the
+      // edge insets change afterwards
+      cxContent = getMaxCxContent();
+      cyContent = getMaxCyContent();
       bottomNavigation.refreshOuterFactorFromOutside(0);
       topNavigation.refreshOuterFactorFromOutside(0);
       rightNavigation.refreshOuterFactorFromOutside(0);
@@ -1113,8 +1288,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function topScrolling(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll topScrolling> called.", 1);
-      application.trace("<" + this + " BaseScroll topScrolling> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll topScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll topScrolling> e: " + e, 0);
       horizontalScrolling(topNavigation.getOuterFactor());
       bottomNavigation.refreshOuterFactorFromOutside(calcFactorToBeSetH());
     }
@@ -1124,8 +1299,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function bottomScrolling(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll bottomScrolling> called.", 1);
-      application.trace("<" + this + " BaseScroll bottomScrolling> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll bottomScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll bottomScrolling> e: " + e, 0);
       horizontalScrolling(bottomNavigation.getOuterFactor());
       topNavigation.refreshOuterFactorFromOutside(calcFactorToBeSetH());
     }
@@ -1135,8 +1310,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function leftScrolling(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll leftScrolling> called.", 1);
-      application.trace("<" + this + " BaseScroll leftScrolling> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll leftScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll leftScrolling> e: " + e, 0);
       verticalScrolling(leftNavigation.getOuterFactor());
       rightNavigation.refreshOuterFactorFromOutside(calcFactorToBeSetV());
     }
@@ -1146,10 +1321,67 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function rightScrolling(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll rightScrolling> called.", 1);
-      application.trace("<" + this + " BaseScroll rightScrolling> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll rightScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll rightScrolling> e: " + e, 0);
       verticalScrolling(rightNavigation.getOuterFactor());
       leftNavigation.refreshOuterFactorFromOutside(calcFactorToBeSetV());
+    }
+    /**
+     * Tells the side strips whether they take the mouse, and takes the edge insets of the
+     * content. A strip takes the mouse only while its direction has something to be
+     * scrolled: the top and the bottom strips scroll horizontally, the left and the right
+     * ones vertically. Every strip taking the mouse keeps the content out from under
+     * itself at the end of the scrolling, by its own width, but only in a direction that
+     * can be scrolled and is not quantized: a left and a right strip widen the horizontal
+     * scrolling, a top and a bottom strip lengthen the vertical one. Those insets make the
+     * content bigger, so a direction having nothing to be scrolled without them may have
+     * something with them. That only ever switches more strips on, so this settles after
+     * at most two more rounds. The content keeps its place between its ends when the
+     * insets change, and the change is told by the edge insets changed event.
+     */
+    private function updateEdges():void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll updateEdges> called.", 1);
+      if (topNavigation == null)
+      {
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll updateEdges> the strips are not built yet.", 0);
+        return;
+      }
+      const stripSize:int = application.getDynamicsConfig().getTextFieldHeight(EnumTextTypes.TEXT_TYPE_BRIGHT());
+      var liveHorizontal:Boolean = false;
+      var liveVertical:Boolean = false;
+      var newInsetDw:int = 0;
+      var newInsetDh:int = 0;
+      var settled:Boolean = false;
+      var nextLiveHorizontal:Boolean = false;
+      var nextLiveVertical:Boolean = false;
+      for (var round:int = 0; round < 4 && !settled; round++)
+      {
+        newInsetDw = edgeInsetsEnabled && isEnabledHorizontal && !isQuantizedHorizontal && liveVertical ? stripSize : 0;
+        newInsetDh = edgeInsetsEnabled && isEnabledVertical && !isQuantizedVertical && liveHorizontal ? stripSize : 0;
+        nextLiveHorizontal = !isCenterOnly && isEnabledHorizontal && dwContent + 2 * newInsetDw > getDw();
+        nextLiveVertical = !isCenterOnly && isEnabledVertical && dhContent + 2 * newInsetDh > getDh();
+        settled = nextLiveHorizontal == liveHorizontal && nextLiveVertical == liveVertical;
+        liveHorizontal = nextLiveHorizontal;
+        liveVertical = nextLiveVertical;
+      }
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll updateEdges> liveHorizontal: " + liveHorizontal + ", liveVertical: " + liveVertical, 0);
+      topNavigation.setLive(liveHorizontal);
+      bottomNavigation.setLive(liveHorizontal);
+      leftNavigation.setLive(liveVertical);
+      rightNavigation.setLive(liveVertical);
+      if (newInsetDw != edgeInsetDw || newInsetDh != edgeInsetDh)
+      {
+        if (application.isTraced(0)) application.trace("<" + this + " BaseScroll updateEdges> the insets change to " + newInsetDw + ", " + newInsetDh, 0);
+        // the content keeps its place between its ends: one standing at an end stays there
+        const factorH:Number = calcFactorToBeSetH();
+        const factorV:Number = calcFactorToBeSetV();
+        edgeInsetDw = newInsetDw;
+        edgeInsetDh = newInsetDh;
+        setContentPosition(Math.round(getMaxCxContent() - factorH * (getMaxCxContent() - getMinCxContent()))
+          , Math.round(getMaxCyContent() - factorV * (getMaxCyContent() - getMinCyContent())), true);
+        getBaseEventDispatcher().dispatchEvent(eventEdgeInsetsChanged);
+      }
     }
     /**
      * Snaps a scroll factor to the nearest page boundary.
@@ -1159,10 +1391,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function quantizeFactor(originalFactor:Number, size:int, contentSize:int):Number
     {
-      application.trace("<" + this + " BaseScroll quantizeFactor> called.", 1);
-      application.trace("<" + this + " BaseScroll quantizeFactor> originalFactor: " + originalFactor, 0);
-      application.trace("<" + this + " BaseScroll quantizeFactor> size: " + size, 0);
-      application.trace("<" + this + " BaseScroll quantizeFactor> contentSize: " + contentSize, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll quantizeFactor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll quantizeFactor> originalFactor: " + originalFactor, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll quantizeFactor> size: " + size, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll quantizeFactor> contentSize: " + contentSize, 0);
       const factorPerPage:Number = size / (contentSize - size);
       return Math.round(originalFactor / factorPerPage) * factorPerPage;
     }
@@ -1172,14 +1404,16 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function horizontalScrolling(factor:Number):void
     {
-      application.trace("<" + this + " BaseScroll horizontalScrolling> called.", 1);
-      application.trace("<" + this + " BaseScroll horizontalScrolling> factor: " + factor, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll horizontalScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll horizontalScrolling> factor: " + factor, 0);
       // a content that is not wider than this object has nothing to be scrolled, so it
-      // stays at the left edge: the factor of the side bar means nothing there, and the
-      // positive difference would push that content away from that edge
-      if (dwContent <= getDw())
+      // stays at its left end: the factor of the side bar means nothing there. A quantized
+      // direction has no edge insets, see updateEdges, so its pages are the pages of the
+      // content itself
+      const range:int = getMaxCxContent() - getMinCxContent();
+      if (range <= 0)
       {
-        cxContent = 0;
+        cxContent = getMaxCxContent();
       }
       else if (isQuantizedHorizontal)
       {
@@ -1187,7 +1421,7 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       else
       {
-        cxContent = Math.max(Math.min(-factor * (dwContent - getDw()), 0), getDw() - dwContent);
+        cxContent = getMaxCxContent() - Math.max(0, Math.min(1, factor)) * range;
       }
       getBaseEventDispatcher().dispatchEvent(eventContentCxChanged);
       throwHorizontalEdgeEventsIfNecessary();
@@ -1199,13 +1433,14 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function verticalScrolling(factor:Number):void
     {
-      application.trace("<" + this + " BaseScroll verticalScrolling> called.", 1);
-      application.trace("<" + this + " BaseScroll verticalScrolling> factor: " + factor, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll verticalScrolling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll verticalScrolling> factor: " + factor, 0);
       // the same the other way round: a content that is not taller than this object stays
-      // at the top edge instead of being pushed down by the positive difference
-      if (dhContent <= getDh())
+      // at its top end
+      const range:int = getMaxCyContent() - getMinCyContent();
+      if (range <= 0)
       {
-        cyContent = 0;
+        cyContent = getMaxCyContent();
       }
       else if (isQuantizedVertical)
       {
@@ -1213,7 +1448,7 @@ package com.kisscodesystems.KissAs3Fw.base
       }
       else
       {
-        cyContent = Math.max(Math.min(-factor * (dhContent - getDh()), 0), getDh() - dhContent);
+        cyContent = getMaxCyContent() - Math.max(0, Math.min(1, factor)) * range;
       }
       getBaseEventDispatcher().dispatchEvent(eventContentCyChanged);
       throwVerticalEdgeEventsIfNecessary();
@@ -1225,8 +1460,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function lineThicknessChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll lineThicknessChanged> called.", 1);
-      application.trace("<" + this + " BaseScroll lineThicknessChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll lineThicknessChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll lineThicknessChanged> e: " + e, 0);
       redrawFrameShape();
       redrawReposScrollMaskSprite();
       repaintResizer();
@@ -1237,8 +1472,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function boxChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll boxChanged> called.", 1);
-      application.trace("<" + this + " BaseScroll boxChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll boxChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll boxChanged> e: " + e, 0);
       redrawFrameShape();
     }
     /**
@@ -1247,8 +1482,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function radiusChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll radiusChanged> called.", 1);
-      application.trace("<" + this + " BaseScroll radiusChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll radiusChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll radiusChanged> e: " + e, 0);
       redrawFrameShape();
       redrawReposScrollMaskSprite();
     }
@@ -1258,8 +1493,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function backgroundColorsChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseScroll backgroundColorsChanged> called.", 1);
-      application.trace("<" + this + " BaseScroll backgroundColorsChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll backgroundColorsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll backgroundColorsChanged> e: " + e, 0);
       redrawFrameShape();
       repaintResizer();
     }
@@ -1268,7 +1503,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function redrawFrameShape():void
     {
-      application.trace("<" + this + " BaseScroll redrawFrameShape> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll redrawFrameShape> called.", 1);
       shapeFrame.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorMid()
@@ -1285,7 +1520,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function redrawReposScrollMaskSprite():void
     {
-      application.trace("<" + this + " BaseScroll redrawReposScrollMaskSprite> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll redrawReposScrollMaskSprite> called.", 1);
       const lineThickness:int = application.getDynamicsConfig().getAppLineThickness();
       scrollMaskSprite.setCxy(lineThickness, lineThickness);
       scrollMaskSprite.setDwh(getDw() - 2 * lineThickness, getDh() - 2 * lineThickness);
@@ -1299,7 +1534,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function repaintDummyContent():void
     {
-      application.trace("<" + this + " BaseScroll repaintDummyContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll repaintDummyContent> called.", 1);
       if (dummyContent != null)
       {
         dummyContent.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorDark()
@@ -1318,7 +1553,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function reposDummyXContent():void
     {
-      application.trace("<" + this + " BaseScroll reposDummyXContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll reposDummyXContent> called.", 1);
       if (dummyContent != null)
       {
         dummyContent.x = cxContent;
@@ -1329,7 +1564,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function reposDummyYContent():void
     {
-      application.trace("<" + this + " BaseScroll reposDummyYContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll reposDummyYContent> called.", 1);
       if (dummyContent != null)
       {
         dummyContent.y = cyContent;
@@ -1340,7 +1575,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function reposDummyContent():void
     {
-      application.trace("<" + this + " BaseScroll reposDummyContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll reposDummyContent> called.", 1);
       reposDummyXContent();
       reposDummyYContent();
     }
@@ -1349,8 +1584,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " BaseScroll destroy> called.", 1);
-      application.trace("<" + this + " BaseScroll destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseScroll destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), radiusChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BOX_CORNER_CHANGED(), boxChanged);
@@ -1369,8 +1604,8 @@ package com.kisscodesystems.KissAs3Fw.base
         stage.removeEventListener(MouseEvent.MOUSE_MOVE, stageMouseMove);
       }
       stopScrollToTarget();
-      application.trace("<" + this + " BaseScroll destroy> remove every child object if there are any (necessary only in BaseScroll).", 0);
-      application.trace("<" + this + " BaseScroll destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll destroy> remove every child object if there are any (necessary only in BaseScroll).", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventContentDwChanged.stopImmediatePropagation();
       eventContentDhChanged.stopImmediatePropagation();
       eventContentCxChanged.stopImmediatePropagation();
@@ -1385,9 +1620,11 @@ package com.kisscodesystems.KissAs3Fw.base
       eventBottomReached.stopImmediatePropagation();
       eventLeftReached.stopImmediatePropagation();
       eventRightReached.stopImmediatePropagation();
-      application.trace("<" + this + " BaseScroll destroy> calling the super destroy (necessary only not in BaseScroll) and clearing everything.", 0);
+      eventEdgeInsetsChanged.stopImmediatePropagation();
+      if (application.isTraced(0)) application.trace("<" + this + " BaseScroll destroy> calling the super destroy (necessary only not in BaseScroll) and clearing everything.", 0);
       super.destroy();
       shapeFrame = null;
+      moversHandPressesOver = false;
       centerNavigation = null;
       topNavigation = null;
       bottomNavigation = null;
@@ -1411,6 +1648,10 @@ package com.kisscodesystems.KissAs3Fw.base
       isQuantizedHorizontal = false;
       isQuantizedVertical = false;
       isCenterOnly = false;
+      edgeInsetsEnabled = false;
+      edgeInsetDw = 0;
+      edgeInsetDh = 0;
+      eventEdgeInsetsChanged = null;
       eventEnabledVerticalChanged = null;
       eventEnabledHorizontalChanged = null;
       eventQuantizedVerticalChanged = null;
@@ -1478,8 +1719,8 @@ internal class Navigation extends BaseSprite
   public function Navigation(applicationRef:Application):void
   {
     super(applicationRef);
-    application.trace("<" + this + " Navigation> called.", 1);
-    application.trace("<" + this + " Navigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation> applicationRef: " + applicationRef, 0);
     updateTextFieldHeight();
     eventStartScrollToTarget = new Event(EnumEvents.EVENT_START_SCROLL_TO_TARGET());
     eventStopScrollToTarget = new Event(EnumEvents.EVENT_STOP_SCROLL_TO_TARGET());
@@ -1487,7 +1728,26 @@ internal class Navigation extends BaseSprite
     spriteMover = new BaseSprite(application);
     addChild(spriteMover);
     spriteMover.addEventListener(MouseEvent.MOUSE_OVER, spriteMoverMouseOver);
-    application.trace("<" + this + " Navigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation> constructed.", 1);
+  }
+  /**
+   * Sets whether a press on this navigation is handed over to the scrolling of the contents
+   * standing around it: the flag is set on this navigation and on every sprite of it, because
+   * the press is read off the very sprite it has landed on, the mover or a sprite drawn under it.
+   * @param b false to keep every press on this navigation
+   */
+  public function setHandsPressesOver(b:Boolean):void
+  {
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation setHandsPressesOver> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation setHandsPressesOver> b: " + b, 0);
+    mouseDownForScrollingEnabled = b;
+    for (var i:int = 0; i < numChildren; i++)
+    {
+      if (getChildAt(i) is BaseSprite)
+      {
+        BaseSprite(getChildAt(i)).mouseDownForScrollingEnabled = b;
+      }
+    }
   }
   /**
    * Returns the horizontal speed (pixels per millisecond) the mover has been released with.
@@ -1509,8 +1769,8 @@ internal class Navigation extends BaseSprite
    */
   public function setScrollRef(scrollRef:BaseScroll):void
   {
-    application.trace("<" + this + " Navigation setScrollRef> called.", 1);
-    application.trace("<" + this + " Navigation setScrollRef> scrollRef: " + scrollRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation setScrollRef> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation setScrollRef> scrollRef: " + scrollRef, 0);
     scroll = scrollRef;
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), scrollDimensionsChanged);
     scrollDimensionsChanged(null);
@@ -1522,8 +1782,8 @@ internal class Navigation extends BaseSprite
    */
   protected function enterFrameSampleSpriteMoverPos(e:Event):void
   {
-    application.trace("<" + this + " Navigation enterFrameSampleSpriteMoverPos> called.", 0);
-    application.trace("<" + this + " Navigation enterFrameSampleSpriteMoverPos> e: " + e, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation enterFrameSampleSpriteMoverPos> called.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation enterFrameSampleSpriteMoverPos> e: " + e, 0);
     sampleSpriteMoverPos(false);
   }
   /**
@@ -1534,8 +1794,8 @@ internal class Navigation extends BaseSprite
    */
   protected function sampleSpriteMoverPos(isFirst:Boolean):void
   {
-    application.trace("<" + this + " Navigation sampleSpriteMoverPos> called.", 0);
-    application.trace("<" + this + " Navigation sampleSpriteMoverPos> isFirst: " + isFirst, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation sampleSpriteMoverPos> called.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation sampleSpriteMoverPos> isFirst: " + isFirst, 0);
     const last:int = sampleTimes.length - 1;
     if (isFirst)
     {
@@ -1573,7 +1833,7 @@ internal class Navigation extends BaseSprite
    */
   protected function calcVelocity():void
   {
-    application.trace("<" + this + " Navigation calcVelocity> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation calcVelocity> called.", 1);
     velocityX = 0;
     velocityY = 0;
     const last:int = sampleTimes.length - 1;
@@ -1602,14 +1862,14 @@ internal class Navigation extends BaseSprite
         velocityY = 0;
       }
     }
-    application.trace("<" + this + " Navigation calcVelocity> velocityX: " + velocityX + ", velocityY: " + velocityY, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation calcVelocity> velocityX: " + velocityX + ", velocityY: " + velocityY, 0);
   }
   /**
    * Moves the draggable mover to the top of the child display list.
    */
   protected function moverToTheHighestDepth():void
   {
-    application.trace("<" + this + " Navigation moverToTheHighestDepth> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation moverToTheHighestDepth> called.", 1);
     setChildIndex(spriteMover, numChildren - 1);
   }
   /**
@@ -1618,8 +1878,8 @@ internal class Navigation extends BaseSprite
    */
   protected function setNewDimensions(e:Event):void
   {
-    application.trace("<" + this + " Navigation setNewDimensions> called.", 1);
-    application.trace("<" + this + " Navigation setNewDimensions> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation setNewDimensions> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation setNewDimensions> e: " + e, 0);
   }
   /**
    * Recalculates the coordinates of the navigation; overridden by subclasses.
@@ -1627,8 +1887,8 @@ internal class Navigation extends BaseSprite
    */
   protected function setNewCoordinates(e:Event):void
   {
-    application.trace("<" + this + " Navigation setNewCoordinates> called.", 1);
-    application.trace("<" + this + " Navigation setNewCoordinates> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation setNewCoordinates> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation setNewCoordinates> e: " + e, 0);
   }
   /**
    * Recomputes the text field height and refreshes dimensions and coordinates when the font size changes.
@@ -1636,8 +1896,8 @@ internal class Navigation extends BaseSprite
    */
   protected function fontSizeChanged(e:Event):void
   {
-    application.trace("<" + this + " Navigation fontSizeChanged> called.", 1);
-    application.trace("<" + this + " Navigation fontSizeChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation fontSizeChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation fontSizeChanged> e: " + e, 0);
     updateTextFieldHeight();
     setNewDimensions(e);
     setNewCoordinates(e);
@@ -1647,7 +1907,7 @@ internal class Navigation extends BaseSprite
    */
   protected function updateTextFieldHeight():void
   {
-    application.trace("<" + this + " Navigation updateTextFieldHeight> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation updateTextFieldHeight> called.", 1);
     textFieldHeight = application.getDynamicsConfig().getTextFieldHeight(EnumTextTypes.TEXT_TYPE_BRIGHT());
   }
   /**
@@ -1656,8 +1916,8 @@ internal class Navigation extends BaseSprite
    */
   protected function spriteMoverMouseOver(e:MouseEvent):void
   {
-    application.trace("<" + this + " Navigation spriteMoverMouseOver> called.", 1);
-    application.trace("<" + this + " Navigation spriteMoverMouseOver> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation spriteMoverMouseOver> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation spriteMoverMouseOver> e: " + e, 0);
     if (e == null)
     {
       return;
@@ -1681,8 +1941,8 @@ internal class Navigation extends BaseSprite
    */
   protected function spriteMoverMouseOut(e:MouseEvent):void
   {
-    application.trace("<" + this + " Navigation spriteMoverMouseOut> called.", 1);
-    application.trace("<" + this + " Navigation spriteMoverMouseOut> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation spriteMoverMouseOut> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation spriteMoverMouseOut> e: " + e, 0);
     if (e == null)
     {
       return;
@@ -1712,8 +1972,8 @@ internal class Navigation extends BaseSprite
    */
   override protected function removedFromStage(e:Event):void
   {
-    application.trace("<" + this + " Navigation removedFromStage> called.", 1);
-    application.trace("<" + this + " Navigation removedFromStage> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation removedFromStage> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation removedFromStage> e: " + e, 0);
     if (stage != null)
     {
       stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUpSpriteMover);
@@ -1721,7 +1981,7 @@ internal class Navigation extends BaseSprite
     }
     if (moverDragging)
     {
-      application.trace("<" + this + " Navigation removedFromStage> the drag running on this navigation is ended.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Navigation removedFromStage> the drag running on this navigation is ended.", 0);
       scroll.setScrolled(false);
       moverDragging = false;
       removeEventListener(Event.ENTER_FRAME, enterFrameSampleSpriteMoverPos);
@@ -1735,8 +1995,8 @@ internal class Navigation extends BaseSprite
    */
   protected function spriteMoverMouseDown(e:MouseEvent):void
   {
-    application.trace("<" + this + " Navigation spriteMoverMouseDown> called.", 1);
-    application.trace("<" + this + " Navigation spriteMoverMouseDown> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation spriteMoverMouseDown> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation spriteMoverMouseDown> e: " + e, 0);
     getBaseEventDispatcher().dispatchEvent(eventStopScrollToTarget);
     resetScrollToTarget();
     if (!scroll.getScrolled())
@@ -1762,8 +2022,8 @@ internal class Navigation extends BaseSprite
    */
   protected function stageMouseUpSpriteMover(e:MouseEvent):void
   {
-    application.trace("<" + this + " Navigation stageMouseUpSpriteMover> called.", 1);
-    application.trace("<" + this + " Navigation stageMouseUpSpriteMover> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation stageMouseUpSpriteMover> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation stageMouseUpSpriteMover> e: " + e, 0);
     scroll.setScrolled(false);
     moverDragging = false;
     if (stage != null)
@@ -1792,8 +2052,8 @@ internal class Navigation extends BaseSprite
    */
   protected function stageMouseMoveSpriteMover(e:MouseEvent):void
   {
-    application.trace("<" + this + " Navigation stageMouseMoveSpriteMover> called.", 0);
-    application.trace("<" + this + " Navigation stageMouseMoveSpriteMover> e: " + e, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation stageMouseMoveSpriteMover> called.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation stageMouseMoveSpriteMover> e: " + e, 0);
     sampleSpriteMoverPos(false);
     if (e != null)
     {
@@ -1805,7 +2065,7 @@ internal class Navigation extends BaseSprite
    */
   protected function spriteMoverRepos():void
   {
-    application.trace("<" + this + " Navigation spriteMoverRepos> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation spriteMoverRepos> called.", 1);
     spriteMover.stopDrag();
     spriteMover.updateCxy();
     spriteMover.setCxy(0, 0);
@@ -1816,15 +2076,15 @@ internal class Navigation extends BaseSprite
    */
   protected function spriteMoverMouseWheel(e:MouseEvent):void
   {
-    application.trace("<" + this + " Navigation spriteMoverMouseWheel> called.", 1);
-    application.trace("<" + this + " Navigation spriteMoverMouseWheel> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation spriteMoverMouseWheel> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation spriteMoverMouseWheel> e: " + e, 0);
   }
   /**
    * Clears the captured release speed used for the scroll-to-target animation.
    */
   private function resetScrollToTarget():void
   {
-    application.trace("<" + this + " Navigation resetScrollToTarget> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation resetScrollToTarget> called.", 1);
     velocityX = 0;
     velocityY = 0;
   }
@@ -1834,8 +2094,8 @@ internal class Navigation extends BaseSprite
    */
   private function scrollDimensionsChanged(e:Event):void
   {
-    application.trace("<" + this + " Navigation scrollDimensionsChanged> called.", 1);
-    application.trace("<" + this + " Navigation scrollDimensionsChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation scrollDimensionsChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation scrollDimensionsChanged> e: " + e, 0);
     setNewDimensions(e);
     setNewCoordinates(e);
   }
@@ -1844,8 +2104,8 @@ internal class Navigation extends BaseSprite
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " Navigation destroy> called.", 1);
-    application.trace("<" + this + " Navigation destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " Navigation destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_SIZE_CHANGED(), fontSizeChanged);
     spriteMover.removeEventListener(MouseEvent.MOUSE_OVER, spriteMoverMouseOver);
     spriteMover.removeEventListener(MouseEvent.MOUSE_OUT, spriteMoverMouseOut);
@@ -1858,15 +2118,15 @@ internal class Navigation extends BaseSprite
       stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUpSpriteMover);
       stage.removeEventListener(MouseEvent.MOUSE_MOVE, stageMouseMoveSpriteMover);
     }
-    application.trace("<" + this + " Navigation destroy> remove every child object if there are any (necessary only in Navigation).", 0);
-    application.trace("<" + this + " Navigation destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation destroy> remove every child object if there are any (necessary only in Navigation).", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
     spriteMover.stopDrag();
     sampleTimes.splice(0);
     sampleXs.splice(0);
     sampleYs.splice(0);
     eventStartScrollToTarget.stopImmediatePropagation();
     eventStopScrollToTarget.stopImmediatePropagation();
-    application.trace("<" + this + " Navigation destroy> calling the super destroy (necessary only not in Navigation) and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " Navigation destroy> calling the super destroy (necessary only not in Navigation) and clearing everything.", 0);
     super.destroy();
     scroll = null;
     textFieldHeight = 0;
@@ -1897,6 +2157,11 @@ internal class SideNavigation extends Navigation
   protected var circleR:int = 1;
   protected var circleX:int = 1;
   protected var circleY:int = 1;
+  // whether this bar has something to scroll, see setLive, and whether it is covered by
+  // the center area of the scroll, see coverByCenter: it takes the mouse only when it is
+  // a live one and it is not covered
+  protected var live:Boolean = true;
+  protected var covered:Boolean = false;
   /**
    * Constructs the side bar: builds the fill, mask and cover sprites, wires the color listeners and resets the outer factor.
    * @param applicationRef the application reference passed to the base sprite
@@ -1905,9 +2170,9 @@ internal class SideNavigation extends Navigation
   public function SideNavigation(applicationRef:Application, isNaturalScrolling:Boolean):void
   {
     super(applicationRef);
-    application.trace("<" + this + " SideNavigation> called.", 1);
-    application.trace("<" + this + " SideNavigation> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " SideNavigation> isNaturalScrolling: " + isNaturalScrolling, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation> isNaturalScrolling: " + isNaturalScrolling, 0);
     this.isNaturalScrolling = isNaturalScrolling;
     eventOuterFactorChanged = new Event(EnumEvents.EVENT_OUTER_FACTOR_CHANGED());
     spriteFill = new BaseSprite(application);
@@ -1922,7 +2187,7 @@ internal class SideNavigation extends Navigation
     application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), backgroundColorDarkChanged);
     application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), backgroundColorBrightChanged);
     refreshOuterFactorFromOutside(0);
-    application.trace("<" + this + " SideNavigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation> constructed.", 1);
   }
   /**
    * Shows or hides this bar by the alpha of its fill and cover sprites, so that it keeps
@@ -1931,8 +2196,8 @@ internal class SideNavigation extends Navigation
    */
   public function hideNavigation(b:Boolean):void
   {
-    application.trace("<" + this + " SideNavigation hideNavigation> called.", 1);
-    application.trace("<" + this + " SideNavigation hideNavigation> b: " + b, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation hideNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation hideNavigation> b: " + b, 0);
     spriteFill.alpha = b ? 0 : 1;
     spriteCover.alpha = b ? 0 : 1;
   }
@@ -1954,11 +2219,40 @@ internal class SideNavigation extends Navigation
    */
   public function coverByCenter(b:Boolean):void
   {
-    application.trace("<" + this + " SideNavigation coverByCenter> called.", 1);
-    application.trace("<" + this + " SideNavigation coverByCenter> b: " + b, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation coverByCenter> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation coverByCenter> b: " + b, 0);
     hideNavigation(b);
-    mouseEnabled = !b;
-    mouseChildren = !b;
+    covered = b;
+    updateMouse();
+  }
+  /**
+   * Tells this bar whether its direction has something to be scrolled. A bar having
+   * nothing to scroll lets the mouse through to the content standing under it, the
+   * very same way a covered one does, see coverByCenter: an element at the edge of a
+   * content that fits into the scroll is pressed then, not this bar. It is not displayed
+   * either then: its page circles would be drawn over that content for nothing.
+   * @param b true when the direction of this bar has something to be scrolled
+   */
+  public function setLive(b:Boolean):void
+  {
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation setLive> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation setLive> b: " + b, 0);
+    if (live != b)
+    {
+      live = b;
+      visible = b;
+      updateMouse();
+    }
+  }
+  /**
+   * Gives the mouse to this bar when it is a live one and it is not covered, and takes
+   * the mouse from it otherwise.
+   */
+  private function updateMouse():void
+  {
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation updateMouse> called.", 1);
+    mouseEnabled = live && !covered;
+    mouseChildren = live && !covered;
   }
   /**
    * Sets the outer factor from an external source, unless the mover of this bar is being
@@ -1970,11 +2264,11 @@ internal class SideNavigation extends Navigation
    */
   public function refreshOuterFactorFromOutside(newOuterFactor:Number):void
   {
-    application.trace("<" + this + " SideNavigation refreshOuterFactorFromOutside> called.", 1);
-    application.trace("<" + this + " SideNavigation refreshOuterFactorFromOutside> newOuterFactor: " + newOuterFactor, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation refreshOuterFactorFromOutside> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation refreshOuterFactorFromOutside> newOuterFactor: " + newOuterFactor, 0);
     if (moverDragging)
     {
-      application.trace("<" + this + " SideNavigation refreshOuterFactorFromOutside> the mover is being dragged, not touching the origin of it.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SideNavigation refreshOuterFactorFromOutside> the mover is being dragged, not touching the origin of it.", 1);
       return;
     }
     outerFactor = Math.max(0, Math.min(1, newOuterFactor));
@@ -1993,8 +2287,8 @@ internal class SideNavigation extends Navigation
    */
   protected function isEnabledChanged(e:Event):void
   {
-    application.trace("<" + this + " SideNavigation isEnabledChanged> called.", 1);
-    application.trace("<" + this + " SideNavigation isEnabledChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation isEnabledChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation isEnabledChanged> e: " + e, 0);
     recreateIcons();
   }
   /**
@@ -2003,8 +2297,8 @@ internal class SideNavigation extends Navigation
    */
   protected function isQuantizedChanged(e:Event):void
   {
-    application.trace("<" + this + " SideNavigation isQuantizedChanged> called.", 1);
-    application.trace("<" + this + " SideNavigation isQuantizedChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation isQuantizedChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation isQuantizedChanged> e: " + e, 0);
     recreateIcons();
   }
   /**
@@ -2012,14 +2306,14 @@ internal class SideNavigation extends Navigation
    */
   protected function recalcFactorPerRowOrCol():void
   {
-    application.trace("<" + this + " SideNavigation recalcFactorPerRowOrCol> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation recalcFactorPerRowOrCol> called.", 1);
   }
   /**
    * Updates the text field height and refreshes the outer factor and the per row or column factor.
    */
   override protected function updateTextFieldHeight():void
   {
-    application.trace("<" + this + " SideNavigation updateTextFieldHeight> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation updateTextFieldHeight> called.", 1);
     super.updateTextFieldHeight();
     refreshOuterFactorFromOutside(outerFactor);
     recalcFactorPerRowOrCol();
@@ -2030,8 +2324,8 @@ internal class SideNavigation extends Navigation
    */
   protected function refreshOuterFactor(newOuterFactor:Number):void
   {
-    application.trace("<" + this + " SideNavigation refreshOuterFactor> called.", 1);
-    application.trace("<" + this + " SideNavigation refreshOuterFactor> newOuterFactor: " + newOuterFactor, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation refreshOuterFactor> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation refreshOuterFactor> newOuterFactor: " + newOuterFactor, 0);
     outerFactor = Math.max(0, Math.min(1, newOuterFactor));
     getBaseEventDispatcher().dispatchEvent(eventOuterFactorChanged);
   }
@@ -2040,14 +2334,14 @@ internal class SideNavigation extends Navigation
    */
   protected function resaveFillPos():void
   {
-    application.trace("<" + this + " SideNavigation resaveFillPos> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation resaveFillPos> called.", 1);
   }
   /**
    * Recalculates the inner factor; overridden by subclasses.
    */
   protected function recalcInnerFactor():void
   {
-    application.trace("<" + this + " SideNavigation recalcInnerFactor> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation recalcInnerFactor> called.", 1);
   }
   /**
    * Redraws the gradient fill; overridden by subclasses.
@@ -2055,8 +2349,8 @@ internal class SideNavigation extends Navigation
    */
   protected function redrawFill(e:Event):void
   {
-    application.trace("<" + this + " SideNavigation redrawFill> called.", 1);
-    application.trace("<" + this + " SideNavigation redrawFill> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation redrawFill> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation redrawFill> e: " + e, 0);
   }
   /**
    * Redraws the fill and refreshes the outer factor when the dimensions change.
@@ -2064,8 +2358,8 @@ internal class SideNavigation extends Navigation
    */
   override protected function setNewDimensions(e:Event):void
   {
-    application.trace("<" + this + " SideNavigation setNewDimensions> called.", 1);
-    application.trace("<" + this + " SideNavigation setNewDimensions> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation setNewDimensions> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation setNewDimensions> e: " + e, 0);
     super.setNewDimensions(e);
     redrawFill(e);
     refreshOuterFactorFromOutside(outerFactor);
@@ -2076,8 +2370,8 @@ internal class SideNavigation extends Navigation
    */
   override protected function fontSizeChanged(e:Event):void
   {
-    application.trace("<" + this + " SideNavigation fontSizeChanged> called.", 1);
-    application.trace("<" + this + " SideNavigation fontSizeChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation fontSizeChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation fontSizeChanged> e: " + e, 0);
     super.fontSizeChanged(e);
     redrawFill(e);
     recalcInnerFactor();
@@ -2087,7 +2381,7 @@ internal class SideNavigation extends Navigation
    */
   protected function recreateIcons():void
   {
-    application.trace("<" + this + " SideNavigation recreateIcons> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation recreateIcons> called.", 1);
     circleR = textFieldHeight * 0.225;
     circleX = textFieldHeight / 2;
     circleY = textFieldHeight / 2;
@@ -2103,9 +2397,9 @@ internal class SideNavigation extends Navigation
    */
   protected function calcPagesCount(size:int, contentSize:int):int
   {
-    application.trace("<" + this + " SideNavigation calcPagesCount> called.", 1);
-    application.trace("<" + this + " SideNavigation calcPagesCount> size: " + size, 0);
-    application.trace("<" + this + " SideNavigation calcPagesCount> contentSize: " + contentSize, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation calcPagesCount> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcPagesCount> size: " + size, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcPagesCount> contentSize: " + contentSize, 0);
     return Math.max(contentSize % size == 0 ? contentSize / size : Math.floor(contentSize / size) + 1, 0);
   }
   /**
@@ -2117,11 +2411,11 @@ internal class SideNavigation extends Navigation
    */
   protected function calcNumOfIcons(size:int, contentSize:int, isEnabled:Boolean, isQuantized:Boolean):void
   {
-    application.trace("<" + this + " SideNavigation calcNumOfIcons> called.", 1);
-    application.trace("<" + this + " SideNavigation calcNumOfIcons> size: " + size, 0);
-    application.trace("<" + this + " SideNavigation calcNumOfIcons> contentSize: " + contentSize, 0);
-    application.trace("<" + this + " SideNavigation calcNumOfIcons> isEnabled: " + isEnabled, 0);
-    application.trace("<" + this + " SideNavigation calcNumOfIcons> isQuantized: " + isQuantized, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation calcNumOfIcons> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcNumOfIcons> size: " + size, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcNumOfIcons> contentSize: " + contentSize, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcNumOfIcons> isEnabled: " + isEnabled, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcNumOfIcons> isQuantized: " + isQuantized, 0);
     var num:int = 0;
     if (isEnabled)
     {
@@ -2140,7 +2434,7 @@ internal class SideNavigation extends Navigation
       num = 0;
     }
     numOfIcons = num;
-    application.trace("<" + this + " SideNavigation calcNumOfIcons> numOfIcons: " + numOfIcons, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcNumOfIcons> numOfIcons: " + numOfIcons, 0);
   }
   /**
    * Returns the position of the icon at the given index within the navigation area.
@@ -2149,12 +2443,12 @@ internal class SideNavigation extends Navigation
    */
   protected function calcIconPosByIndexToNavigationArea(i:int, size:int):int
   {
-    application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> called.", 1);
-    application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> i: " + i, 0);
-    application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> size: " + size, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> i: " + i, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> size: " + size, 0);
     if (i < 0 || i > numOfIcons)
     {
-      application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> invalid index!", 6);
+      if (application.isTraced(6)) application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> invalid index!", 6);
       return 0;
     }
     var delta:Number = textFieldHeight;
@@ -2168,7 +2462,7 @@ internal class SideNavigation extends Navigation
       }
     }
     const pos:int = firstCoordinate + delta * i - textFieldHeight;
-    application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> pos: " + pos, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation calcIconPosByIndexToNavigationArea> pos: " + pos, 0);
     return pos;
   }
   /**
@@ -2177,8 +2471,8 @@ internal class SideNavigation extends Navigation
    */
   override protected function spriteMoverMouseWheel(e:MouseEvent):void
   {
-    application.trace("<" + this + " SideNavigation spriteMoverMouseWheel> called.", 1);
-    application.trace("<" + this + " SideNavigation spriteMoverMouseWheel> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation spriteMoverMouseWheel> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation spriteMoverMouseWheel> e: " + e, 0);
     super.spriteMoverMouseWheel(e);
     if (scroll.alpha == 1)
     {
@@ -2194,8 +2488,8 @@ internal class SideNavigation extends Navigation
    */
   private function backgroundColorBrightChanged(e:Event):void
   {
-    application.trace("<" + this + " SideNavigation backgroundColorBrightChanged> called.", 1);
-    application.trace("<" + this + " SideNavigation backgroundColorBrightChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation backgroundColorBrightChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation backgroundColorBrightChanged> e: " + e, 0);
     redrawFill(e);
   }
   /**
@@ -2204,8 +2498,8 @@ internal class SideNavigation extends Navigation
    */
   private function lineThicknessChanged(e:Event):void
   {
-    application.trace("<" + this + " SideNavigation lineThicknessChanged> called.", 1);
-    application.trace("<" + this + " SideNavigation lineThicknessChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation lineThicknessChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation lineThicknessChanged> e: " + e, 0);
     recreateIcons();
   }
   /**
@@ -2214,8 +2508,8 @@ internal class SideNavigation extends Navigation
    */
   private function backgroundColorDarkChanged(e:Event):void
   {
-    application.trace("<" + this + " SideNavigation backgroundColorDarkChanged> called.", 1);
-    application.trace("<" + this + " SideNavigation backgroundColorDarkChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation backgroundColorDarkChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation backgroundColorDarkChanged> e: " + e, 0);
     recreateIcons();
   }
   /**
@@ -2223,15 +2517,15 @@ internal class SideNavigation extends Navigation
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " SideNavigation destroy> called.", 1);
-    application.trace("<" + this + " SideNavigation destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " SideNavigation destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), lineThicknessChanged);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), backgroundColorDarkChanged);
     application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), backgroundColorBrightChanged);
-    application.trace("<" + this + " SideNavigation destroy> remove every child object if there are any (necessary only in SideNavigation).", 0);
-    application.trace("<" + this + " SideNavigation destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation destroy> remove every child object if there are any (necessary only in SideNavigation).", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
     eventOuterFactorChanged.stopImmediatePropagation();
-    application.trace("<" + this + " SideNavigation destroy> calling the super destroy (necessary only not in SideNavigation) and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " SideNavigation destroy> calling the super destroy (necessary only not in SideNavigation) and clearing everything.", 0);
     super.destroy();
     isNaturalScrolling = false;
     numOfIcons = 0;
@@ -2260,10 +2554,10 @@ internal class HorizontalNavigation extends SideNavigation
   public function HorizontalNavigation(applicationRef:Application, isNaturalScrolling:Boolean):void
   {
     super(applicationRef, isNaturalScrolling);
-    application.trace("<" + this + " HorizontalNavigation> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " HorizontalNavigation> isNaturalScrolling: " + isNaturalScrolling, 0);
-    application.trace("<" + this + " HorizontalNavigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation> isNaturalScrolling: " + isNaturalScrolling, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation> constructed.", 1);
   }
   /**
    * Binds to the scroll and listens for its horizontal content, quantized and enabled changes.
@@ -2271,10 +2565,12 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override public function setScrollRef(scrollRef:BaseScroll):void
   {
-    application.trace("<" + this + " HorizontalNavigation setScrollRef> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation setScrollRef> scrollRef: " + scrollRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation setScrollRef> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation setScrollRef> scrollRef: " + scrollRef, 0);
     super.setScrollRef(scrollRef);
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_DW_CHANGED(), contentDwChanged);
+    // the insets make the scrolled width another one, just like the content does
+    scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_EDGE_INSETS_CHANGED(), contentDwChanged);
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_CX_CHANGED(), contentCxChanged);
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_QUANTIZED_HORIZONTAL_CHANGED(), isQuantizedChanged);
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_ENABLED_HORIZONTAL_CHANGED(), isEnabledChanged);
@@ -2284,10 +2580,10 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function recalcFactorPerRowOrCol():void
   {
-    application.trace("<" + this + " HorizontalNavigation recalcFactorPerRowOrCol> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation recalcFactorPerRowOrCol> called.", 1);
     if (scroll != null)
     {
-      factorPerRowOrCol = textFieldHeight / scroll.getDwContent();
+      factorPerRowOrCol = textFieldHeight / (scroll.getDwContent() + 2 * scroll.getEdgeInsetDw());
     }
   }
   /**
@@ -2295,7 +2591,7 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function resaveFillPos():void
   {
-    application.trace("<" + this + " HorizontalNavigation resaveFillPos> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation resaveFillPos> called.", 1);
     if (spriteFill != null)
     {
       const A:int = getDw() - innerFillGradientSize;
@@ -2304,13 +2600,14 @@ internal class HorizontalNavigation extends SideNavigation
     }
   }
   /**
-   * Recreates the icons and recalculates the per column factor when the content width changes.
-   * @param e the content width changed event
+   * Recreates the icons and recalculates the per column factor when the content width or
+   * the edge insets of the scroll change.
+   * @param e the content width changed or the edge insets changed event
    */
   protected function contentDwChanged(e:Event):void
   {
-    application.trace("<" + this + " HorizontalNavigation contentDwChanged> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation contentDwChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation contentDwChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation contentDwChanged> e: " + e, 0);
     recreateIcons();
     recalcFactorPerRowOrCol();
   }
@@ -2320,8 +2617,8 @@ internal class HorizontalNavigation extends SideNavigation
    */
   protected function contentCxChanged(e:Event):void
   {
-    application.trace("<" + this + " HorizontalNavigation contentCxChanged> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation contentCxChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation contentCxChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation contentCxChanged> e: " + e, 0);
   }
   /**
    * Toggles the visibility of the bar sprites with the horizontal enabled state.
@@ -2329,8 +2626,8 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function isEnabledChanged(e:Event):void
   {
-    application.trace("<" + this + " HorizontalNavigation isEnabledChanged> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation isEnabledChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation isEnabledChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation isEnabledChanged> e: " + e, 0);
     super.isEnabledChanged(e);
     spriteFill.visible = scroll.getEnabledHorizontal();
     spriteCover.visible = scroll.getEnabledHorizontal();
@@ -2343,8 +2640,8 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function isQuantizedChanged(e:Event):void
   {
-    application.trace("<" + this + " HorizontalNavigation isQuantizedChanged> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation isQuantizedChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation isQuantizedChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation isQuantizedChanged> e: " + e, 0);
     super.isQuantizedChanged(e);
   }
   /**
@@ -2353,8 +2650,8 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function setNewDimensions(e:Event):void
   {
-    application.trace("<" + this + " HorizontalNavigation setNewDimensions> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation setNewDimensions> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation setNewDimensions> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation setNewDimensions> e: " + e, 0);
     setDwh(scroll.getDw() - 2 * textFieldHeight, textFieldHeight);
     innerFillGradientSize = getDw() / 2;
     super.setNewDimensions(e);
@@ -2370,9 +2667,9 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function recreateIcons():void
   {
-    application.trace("<" + this + " HorizontalNavigation recreateIcons> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation recreateIcons> called.", 1);
     super.recreateIcons();
-    calcNumOfIcons(scroll.getDw(), scroll.getDwContent(), scroll.getEnabledHorizontal(), scroll.getQuantizedHorizontal());
+    calcNumOfIcons(scroll.getDw(), scroll.getDwContent() + 2 * scroll.getEdgeInsetDw(), scroll.getEnabledHorizontal(), scroll.getQuantizedHorizontal());
     for (var j:int = 0; j < numOfIcons; j++)
     {
       const posHorizontal:int = calcIconPosByIndexToNavigationArea(j, scroll.getDw());
@@ -2388,8 +2685,8 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function redrawFill(e:Event):void
   {
-    application.trace("<" + this + " HorizontalNavigation redrawFill> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation redrawFill> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation redrawFill> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation redrawFill> e: " + e, 0);
     super.redrawFill(e);
     const colorArray:Array = [application.getDynamicsConfig().getAppBackgroundColorBright(), application.getDynamicsConfig().getAppBackgroundColorBright()];
     const alphaArray:Array = [1, 0];
@@ -2406,7 +2703,7 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function recalcInnerFactor():void
   {
-    application.trace("<" + this + " HorizontalNavigation recalcInnerFactor> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation recalcInnerFactor> called.", 1);
     innerFactor = (getDw() - innerFillGradientSize) / getDw();
   }
   /**
@@ -2415,8 +2712,8 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function stageMouseMoveSpriteMover(e:MouseEvent):void
   {
-    application.trace("<" + this + " HorizontalNavigation stageMouseMoveSpriteMover> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation stageMouseMoveSpriteMover> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation stageMouseMoveSpriteMover> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation stageMouseMoveSpriteMover> e: " + e, 0);
     super.stageMouseMoveSpriteMover(e);
     const A:int = getDw() - innerFillGradientSize;
     const modifiedX:Number = savedFillPos + innerFactor * spriteMover.x;
@@ -2429,8 +2726,8 @@ internal class HorizontalNavigation extends SideNavigation
    */
   override protected function stageMouseUpSpriteMover(e:MouseEvent):void
   {
-    application.trace("<" + this + " HorizontalNavigation stageMouseUpSpriteMover> called.", 1);
-    application.trace("<" + this + " HorizontalNavigation stageMouseUpSpriteMover> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " HorizontalNavigation stageMouseUpSpriteMover> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " HorizontalNavigation stageMouseUpSpriteMover> e: " + e, 0);
     resaveFillPos();
     super.stageMouseUpSpriteMover(e);
   }
@@ -2445,9 +2742,9 @@ internal class TopNavigation extends HorizontalNavigation
   public function TopNavigation(applicationRef:Application):void
   {
     super(applicationRef, true);
-    application.trace("<" + this + " TopNavigation> called.", 1);
-    application.trace("<" + this + " TopNavigation> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " TopNavigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " TopNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " TopNavigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " TopNavigation> constructed.", 1);
   }
   /**
    * Positions the top bar at the top edge of the scroll.
@@ -2455,8 +2752,8 @@ internal class TopNavigation extends HorizontalNavigation
    */
   override protected function setNewCoordinates(e:Event):void
   {
-    application.trace("<" + this + " TopNavigation setNewCoordinates> called.", 1);
-    application.trace("<" + this + " TopNavigation setNewCoordinates> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " TopNavigation setNewCoordinates> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " TopNavigation setNewCoordinates> e: " + e, 0);
     super.setNewCoordinates(e);
     setCxy(textFieldHeight, 0);
   }
@@ -2471,9 +2768,9 @@ internal class BottomNavigation extends HorizontalNavigation
   public function BottomNavigation(applicationRef:Application):void
   {
     super(applicationRef, false);
-    application.trace("<" + this + " BottomNavigation> called.", 1);
-    application.trace("<" + this + " BottomNavigation> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " BottomNavigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " BottomNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " BottomNavigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " BottomNavigation> constructed.", 1);
   }
   /**
    * Positions the bottom bar at the bottom edge of the scroll.
@@ -2481,8 +2778,8 @@ internal class BottomNavigation extends HorizontalNavigation
    */
   override protected function setNewCoordinates(e:Event):void
   {
-    application.trace("<" + this + " BottomNavigation setNewCoordinates> called.", 1);
-    application.trace("<" + this + " BottomNavigation setNewCoordinates> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " BottomNavigation setNewCoordinates> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " BottomNavigation setNewCoordinates> e: " + e, 0);
     super.setNewCoordinates(e);
     setCxy(textFieldHeight, scroll.getDh() - textFieldHeight);
   }
@@ -2498,10 +2795,10 @@ internal class VerticalNavigation extends SideNavigation
   public function VerticalNavigation(applicationRef:Application, isNaturalScrolling:Boolean):void
   {
     super(applicationRef, isNaturalScrolling);
-    application.trace("<" + this + " VerticalNavigation> called.", 1);
-    application.trace("<" + this + " VerticalNavigation> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " VerticalNavigation> isNaturalScrolling: " + isNaturalScrolling, 0);
-    application.trace("<" + this + " VerticalNavigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation> isNaturalScrolling: " + isNaturalScrolling, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation> constructed.", 1);
   }
   /**
    * Binds to the scroll and listens for its vertical content, quantized and enabled changes.
@@ -2509,10 +2806,12 @@ internal class VerticalNavigation extends SideNavigation
    */
   override public function setScrollRef(scrollRef:BaseScroll):void
   {
-    application.trace("<" + this + " VerticalNavigation setScrollRef> called.", 1);
-    application.trace("<" + this + " VerticalNavigation setScrollRef> scrollRef: " + scrollRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation setScrollRef> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation setScrollRef> scrollRef: " + scrollRef, 0);
     super.setScrollRef(scrollRef);
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_DH_CHANGED(), contentDhChanged);
+    // the insets make the scrolled height another one, just like the content does
+    scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_EDGE_INSETS_CHANGED(), contentDhChanged);
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_CY_CHANGED(), contentCyChanged);
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_QUANTIZED_VERTICAL_CHANGED(), isQuantizedChanged);
     scroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_ENABLED_VERTICAL_CHANGED(), isEnabledChanged);
@@ -2522,10 +2821,10 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function recalcFactorPerRowOrCol():void
   {
-    application.trace("<" + this + " VerticalNavigation recalcFactorPerRowOrCol> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation recalcFactorPerRowOrCol> called.", 1);
     if (scroll != null)
     {
-      factorPerRowOrCol = textFieldHeight / scroll.getDhContent();
+      factorPerRowOrCol = textFieldHeight / (scroll.getDhContent() + 2 * scroll.getEdgeInsetDh());
     }
   }
   /**
@@ -2533,7 +2832,7 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function resaveFillPos():void
   {
-    application.trace("<" + this + " VerticalNavigation resaveFillPos> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation resaveFillPos> called.", 1);
     if (spriteFill != null)
     {
       const A:int = getDh() - innerFillGradientSize;
@@ -2542,13 +2841,14 @@ internal class VerticalNavigation extends SideNavigation
     }
   }
   /**
-   * Recreates the icons and recalculates the per row factor when the content height changes.
-   * @param e the content height changed event
+   * Recreates the icons and recalculates the per row factor when the content height or
+   * the edge insets of the scroll change.
+   * @param e the content height changed or the edge insets changed event
    */
   protected function contentDhChanged(e:Event):void
   {
-    application.trace("<" + this + " VerticalNavigation contentDhChanged> called.", 1);
-    application.trace("<" + this + " VerticalNavigation contentDhChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation contentDhChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation contentDhChanged> e: " + e, 0);
     recreateIcons();
     recalcFactorPerRowOrCol();
   }
@@ -2558,8 +2858,8 @@ internal class VerticalNavigation extends SideNavigation
    */
   protected function contentCyChanged(e:Event):void
   {
-    application.trace("<" + this + " VerticalNavigation contentCyChanged> called.", 1);
-    application.trace("<" + this + " VerticalNavigation contentCyChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation contentCyChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation contentCyChanged> e: " + e, 0);
   }
   /**
    * Toggles the visibility of the bar sprites with the vertical enabled state.
@@ -2567,8 +2867,8 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function isEnabledChanged(e:Event):void
   {
-    application.trace("<" + this + " VerticalNavigation isEnabledChanged> called.", 1);
-    application.trace("<" + this + " VerticalNavigation isEnabledChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation isEnabledChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation isEnabledChanged> e: " + e, 0);
     super.isEnabledChanged(e);
     spriteFill.visible = scroll.getEnabledVertical();
     spriteCover.visible = scroll.getEnabledVertical();
@@ -2581,8 +2881,8 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function isQuantizedChanged(e:Event):void
   {
-    application.trace("<" + this + " VerticalNavigation isQuantizedChanged> called.", 1);
-    application.trace("<" + this + " VerticalNavigation isQuantizedChanged> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation isQuantizedChanged> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation isQuantizedChanged> e: " + e, 0);
     super.isQuantizedChanged(e);
   }
   /**
@@ -2591,8 +2891,8 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function setNewDimensions(e:Event):void
   {
-    application.trace("<" + this + " VerticalNavigation setNewDimensions> called.", 1);
-    application.trace("<" + this + " VerticalNavigation setNewDimensions> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation setNewDimensions> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation setNewDimensions> e: " + e, 0);
     setDwh(textFieldHeight, scroll.getDh() - 2 * textFieldHeight);
     innerFillGradientSize = getDh() / 2;
     super.setNewDimensions(e);
@@ -2608,9 +2908,9 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function recreateIcons():void
   {
-    application.trace("<" + this + " VerticalNavigation recreateIcons> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation recreateIcons> called.", 1);
     super.recreateIcons();
-    calcNumOfIcons(scroll.getDh(), scroll.getDhContent(), scroll.getEnabledVertical(), scroll.getQuantizedVertical());
+    calcNumOfIcons(scroll.getDh(), scroll.getDhContent() + 2 * scroll.getEdgeInsetDh(), scroll.getEnabledVertical(), scroll.getQuantizedVertical());
     for (var i:int = 0; i < numOfIcons; i++)
     {
       const posVertical:int = calcIconPosByIndexToNavigationArea(i, scroll.getDh());
@@ -2626,8 +2926,8 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function redrawFill(e:Event):void
   {
-    application.trace("<" + this + " VerticalNavigation redrawFill> called.", 1);
-    application.trace("<" + this + " VerticalNavigation redrawFill> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation redrawFill> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation redrawFill> e: " + e, 0);
     super.redrawFill(e);
     const colorArray:Array = [application.getDynamicsConfig().getAppBackgroundColorBright(), application.getDynamicsConfig().getAppBackgroundColorBright()];
     const alphaArray:Array = [1, 0];
@@ -2644,7 +2944,7 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function recalcInnerFactor():void
   {
-    application.trace("<" + this + " VerticalNavigation recalcInnerFactor> called.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation recalcInnerFactor> called.", 1);
     innerFactor = (getDh() - innerFillGradientSize) / getDh();
   }
   /**
@@ -2653,8 +2953,8 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function stageMouseMoveSpriteMover(e:MouseEvent):void
   {
-    application.trace("<" + this + " VerticalNavigation stageMouseMoveSpriteMover> called.", 1);
-    application.trace("<" + this + " VerticalNavigation stageMouseMoveSpriteMover> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation stageMouseMoveSpriteMover> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation stageMouseMoveSpriteMover> e: " + e, 0);
     super.stageMouseMoveSpriteMover(e);
     const A:int = getDh() - innerFillGradientSize;
     const modifiedY:Number = savedFillPos + innerFactor * spriteMover.y;
@@ -2667,8 +2967,8 @@ internal class VerticalNavigation extends SideNavigation
    */
   override protected function stageMouseUpSpriteMover(e:MouseEvent):void
   {
-    application.trace("<" + this + " VerticalNavigation stageMouseUpSpriteMover> called.", 1);
-    application.trace("<" + this + " VerticalNavigation stageMouseUpSpriteMover> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " VerticalNavigation stageMouseUpSpriteMover> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " VerticalNavigation stageMouseUpSpriteMover> e: " + e, 0);
     resaveFillPos();
     super.stageMouseUpSpriteMover(e);
   }
@@ -2683,9 +2983,9 @@ internal class LeftNavigation extends VerticalNavigation
   public function LeftNavigation(applicationRef:Application):void
   {
     super(applicationRef, true);
-    application.trace("<" + this + " LeftNavigation> called.", 1);
-    application.trace("<" + this + " LeftNavigation> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " LeftNavigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " LeftNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " LeftNavigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " LeftNavigation> constructed.", 1);
   }
   /**
    * Positions the left bar at the left edge of the scroll.
@@ -2693,8 +2993,8 @@ internal class LeftNavigation extends VerticalNavigation
    */
   override protected function setNewCoordinates(e:Event):void
   {
-    application.trace("<" + this + " LeftNavigation setNewCoordinates> called.", 1);
-    application.trace("<" + this + " LeftNavigation setNewCoordinates> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " LeftNavigation setNewCoordinates> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " LeftNavigation setNewCoordinates> e: " + e, 0);
     super.setNewCoordinates(e);
     setCxy(0, textFieldHeight);
   }
@@ -2709,9 +3009,9 @@ internal class RightNavigation extends VerticalNavigation
   public function RightNavigation(applicationRef:Application):void
   {
     super(applicationRef, false);
-    application.trace("<" + this + " RightNavigation> called.", 1);
-    application.trace("<" + this + " RightNavigation> applicationRef: " + applicationRef, 0);
-    application.trace("<" + this + " RightNavigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " RightNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " RightNavigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " RightNavigation> constructed.", 1);
   }
   /**
    * Positions the right bar at the right edge of the scroll.
@@ -2719,8 +3019,8 @@ internal class RightNavigation extends VerticalNavigation
    */
   override protected function setNewCoordinates(e:Event):void
   {
-    application.trace("<" + this + " RightNavigation setNewCoordinates> called.", 1);
-    application.trace("<" + this + " RightNavigation setNewCoordinates> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " RightNavigation setNewCoordinates> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " RightNavigation setNewCoordinates> e: " + e, 0);
     super.setNewCoordinates(e);
     setCxy(scroll.getDw() - textFieldHeight, textFieldHeight);
   }
@@ -2739,13 +3039,13 @@ internal class CenterNavigation extends Navigation
   public function CenterNavigation(applicationRef:Application):void
   {
     super(applicationRef);
-    application.trace("<" + this + " CenterNavigation> called.", 1);
-    application.trace("<" + this + " CenterNavigation> applicationRef: " + applicationRef, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation> applicationRef: " + applicationRef, 0);
     moverToTheHighestDepth();
     eventCenterScrollingStart = new Event(EnumEvents.EVENT_CENTER_SCROLLING_START());
     eventCenterScrollingInProgress = new Event(EnumEvents.EVENT_CENTER_SCROLLING_IN_PROGRESS());
     eventCenterScrollingEnd = new Event(EnumEvents.EVENT_CENTER_SCROLLING_END());
-    application.trace("<" + this + " CenterNavigation> constructed.", 1);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation> constructed.", 1);
   }
   /**
    * Returns the mover object.
@@ -2775,11 +3075,11 @@ internal class CenterNavigation extends Navigation
    */
   public function setFull(b:Boolean):void
   {
-    application.trace("<" + this + " CenterNavigation setFull> called.", 1);
-    application.trace("<" + this + " CenterNavigation setFull> b: " + b, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation setFull> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation setFull> b: " + b, 0);
     if (isFull != b)
     {
-      application.trace("<" + this + " CenterNavigation setFull> conditions OK.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation setFull> conditions OK.", 1);
       isFull = b;
       setNewDimensions(null);
       setNewCoordinates(null);
@@ -2791,8 +3091,8 @@ internal class CenterNavigation extends Navigation
    */
   override protected function setNewCoordinates(e:Event):void
   {
-    application.trace("<" + this + " CenterNavigation setNewCoordinates> called.", 1);
-    application.trace("<" + this + " CenterNavigation setNewCoordinates> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation setNewCoordinates> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation setNewCoordinates> e: " + e, 0);
     super.setNewCoordinates(e);
     setCxy(getMargin(), getMargin());
   }
@@ -2802,9 +3102,9 @@ internal class CenterNavigation extends Navigation
    */
   override protected function setNewDimensions(e:Event):void
   {
-    application.trace("<" + this + " CenterNavigation setNewDimensions> called.", 1);
-    application.trace("<" + this + " CenterNavigation setNewDimensions> e: " + e, 0);
-    application.trace("<" + this + " CenterNavigation setNewDimensions> with textFieldHeight: " + textFieldHeight, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation setNewDimensions> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation setNewDimensions> e: " + e, 0);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation setNewDimensions> with textFieldHeight: " + textFieldHeight, 0);
     const margin:int = getMargin();
     setDwh(scroll.getDw() - 2 * margin, scroll.getDh() - 2 * margin);
     super.setNewDimensions(e);
@@ -2819,8 +3119,8 @@ internal class CenterNavigation extends Navigation
    */
   public function mouseDown(e:MouseEvent):void
   {
-    application.trace("<" + this + " CenterNavigation mouseDown> called.", 1);
-    application.trace("<" + this + " CenterNavigation mouseDown> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation mouseDown> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation mouseDown> e: " + e, 0);
     spriteMoverMouseDown(e);
   }
   /**
@@ -2829,19 +3129,27 @@ internal class CenterNavigation extends Navigation
    */
   override protected function spriteMoverMouseDown(e:MouseEvent):void
   {
-    application.trace("<" + this + " CenterNavigation spriteMoverMouseDown> called.", 1);
-    application.trace("<" + this + " CenterNavigation spriteMoverMouseDown> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation spriteMoverMouseDown> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation spriteMoverMouseDown> e: " + e, 0);
     // a scroll that is enabled in no direction at all has nothing to be dragged. This is
     // not only the press of this area: every element standing on a scrolled surface hands
     // its own presses over to that surface, and the widgets of a container in mobile mode
     // are moved by the widget layer itself instead of by the scroll of that container
     if (!scroll.getEnabledHorizontal() && !scroll.getEnabledVertical())
     {
-      application.trace("<" + this + " CenterNavigation spriteMoverMouseDown> this scroll is scrolled in no direction.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation spriteMoverMouseDown> this scroll is scrolled in no direction.", 1);
       return;
     }
+    // the start is told only when this very press has started the drag: a press arriving
+    // while this scroll is being dragged already (its own mover handing the press over as
+    // well) would save the content position again while the mover stands away from its
+    // origin, and the content would jump by that distance
+    const wasScrolled:Boolean = scroll.getScrolled();
     super.spriteMoverMouseDown(e);
-    getBaseEventDispatcher().dispatchEvent(eventCenterScrollingStart);
+    if (!wasScrolled && scroll.getScrolled())
+    {
+      getBaseEventDispatcher().dispatchEvent(eventCenterScrollingStart);
+    }
   }
   /**
    * Dispatches the center scrolling in progress event while dragging.
@@ -2849,8 +3157,8 @@ internal class CenterNavigation extends Navigation
    */
   override protected function stageMouseMoveSpriteMover(e:MouseEvent):void
   {
-    application.trace("<" + this + " CenterNavigation stageMouseMoveSpriteMover> called.", 1);
-    application.trace("<" + this + " CenterNavigation stageMouseMoveSpriteMover> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation stageMouseMoveSpriteMover> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation stageMouseMoveSpriteMover> e: " + e, 0);
     super.stageMouseMoveSpriteMover(e);
     getBaseEventDispatcher().dispatchEvent(eventCenterScrollingInProgress);
   }
@@ -2860,26 +3168,27 @@ internal class CenterNavigation extends Navigation
    */
   override protected function stageMouseUpSpriteMover(e:MouseEvent):void
   {
-    application.trace("<" + this + " CenterNavigation stageMouseUpSpriteMover> called.", 1);
-    application.trace("<" + this + " CenterNavigation stageMouseUpSpriteMover> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation stageMouseUpSpriteMover> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation stageMouseUpSpriteMover> e: " + e, 0);
     super.stageMouseUpSpriteMover(e);
     getBaseEventDispatcher().dispatchEvent(eventCenterScrollingEnd);
   }
   /**
-   * Scrolls the content of a center only scroll by the wheel. Such a scroll has no navigation
-   * bar the wheel could be turned over, so this area takes that duty over as well: it scrolls
+   * Scrolls the content by the wheel turned over this area, the very way the wheel turned
+   * over a navigation bar does: the content of a scroll is mostly looked at in its middle,
+   * and a center only scroll has no bar the wheel could be turned over at all. It scrolls
    * the vertical direction whenever that one is enabled, and the horizontal one when it is
-   * the only direction left. A scroll that has its bars keeps the wheel of them.
+   * the only direction left.
    * @param e the mouse wheel event
    */
   override protected function spriteMoverMouseWheel(e:MouseEvent):void
   {
-    application.trace("<" + this + " CenterNavigation spriteMoverMouseWheel> called.", 1);
-    application.trace("<" + this + " CenterNavigation spriteMoverMouseWheel> e: " + e, 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation spriteMoverMouseWheel> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation spriteMoverMouseWheel> e: " + e, 0);
     super.spriteMoverMouseWheel(e);
-    if (isFull && e != null && scroll.alpha == 1)
+    if (e != null && scroll.alpha == 1)
     {
-      application.trace("<" + this + " CenterNavigation spriteMoverMouseWheel> conditions OK.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation spriteMoverMouseWheel> conditions OK.", 1);
       // a wheel turned upwards carries the content towards its beginning, exactly as the top
       // and the left bar do, and one single turn of it covers one row of that content
       const delta:int = textFieldHeight * e.delta;
@@ -2908,14 +3217,14 @@ internal class CenterNavigation extends Navigation
    */
   override public function destroy():void
   {
-    application.trace("<" + this + " CenterNavigation destroy> called.", 1);
-    application.trace("<" + this + " CenterNavigation destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
-    application.trace("<" + this + " CenterNavigation destroy> remove every child object if there are any (necessary only in CenterNavigation).", 0);
-    application.trace("<" + this + " CenterNavigation destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+    if (application.isTraced(1)) application.trace("<" + this + " CenterNavigation destroy> called.", 1);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation destroy> remove every child object if there are any (necessary only in CenterNavigation).", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
     eventCenterScrollingStart.stopImmediatePropagation();
     eventCenterScrollingInProgress.stopImmediatePropagation();
     eventCenterScrollingEnd.stopImmediatePropagation();
-    application.trace("<" + this + " CenterNavigation destroy> calling the super destroy (necessary only not in CenterNavigation) and clearing everything.", 0);
+    if (application.isTraced(0)) application.trace("<" + this + " CenterNavigation destroy> calling the super destroy (necessary only not in CenterNavigation) and clearing everything.", 0);
     super.destroy();
     eventCenterScrollingStart = null;
     eventCenterScrollingInProgress = null;

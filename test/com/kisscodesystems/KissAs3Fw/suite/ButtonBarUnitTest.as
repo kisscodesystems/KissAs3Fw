@@ -15,10 +15,12 @@
  * - adding, finding and removing the buttons of the bar
  * - the active index and the maximum width of the bar
  * - the buttons hidden from the bar
+ * - the disabled buttons of the bar
  */
 package com.kisscodesystems.KissAs3Fw.suite
 {
   import com.kisscodesystems.KissAs3Fw.Application;
+  import com.kisscodesystems.KissAs3Fw.base.BaseScroll;
   import com.kisscodesystems.KissAs3Fw.enum.EnumEmojis;
   import com.kisscodesystems.KissAs3Fw.enum.EnumEvents;
   import com.kisscodesystems.KissAs3Fw.enum.EnumIcons;
@@ -143,12 +145,69 @@ package com.kisscodesystems.KissAs3Fw.suite
         , buttonBar.getButtonVisible(1));
       assertEquals("getDw after every button has been shown again"
         , dwWithEveryButton, buttonBar.getDw());
+      // a disabled button keeps its place, its index and its label
+      assertTrue("a fresh button is enabled", buttonBar.getButtonEnabled(1));
+      assertFalse("getButtonEnabled of an index that is not on the bar"
+        , buttonBar.getButtonEnabled(99));
+      assertFalse("getButtonEnabled of a negative index", buttonBar.getButtonEnabled(-1));
+      buttonBar.setButtonEnabled(1, false);
+      assertFalse("getButtonEnabled after setButtonEnabled", buttonBar.getButtonEnabled(1));
+      assertTrue("the disabled button is still shown on the bar", buttonBar.getButtonVisible(1));
+      assertEquals("the bar keeps its width with the disabled button"
+        , dwWithEveryButton, buttonBar.getDw());
+      assertEquals("the disabled button keeps its index", 1, buttonBar.getIndexByLabel("second"));
+      assertTrue("the other buttons stay enabled", buttonBar.getButtonEnabled(0));
+      // a disabled button can still be activated from the inside of the application
+      buttonBar.setActiveIndex(0);
+      const changedBeforeDisabling:int = changedCount;
+      buttonBar.setActiveIndex(1);
+      assertEquals("the disabled button can be activated", 1, buttonBar.getActiveIndex());
+      assertEquals("one changed event of the disabled button"
+        , changedBeforeDisabling + 1, changedCount);
+      buttonBar.setButtonEnabled(99, false);
+      buttonBar.setButtonEnabled(-1, false);
+      assertTrue("an index that is not on the bar disables nothing", buttonBar.getButtonEnabled(2));
+      buttonBar.setButtonEnabled(1, true);
+      assertTrue("getButtonEnabled after the button has been enabled again"
+        , buttonBar.getButtonEnabled(1));
       // the maximum width caps the width of the bar
       const dwWithoutMaxWidth:int = buttonBar.getDw();
       buttonBar.setMaxWidth(dwWithoutMaxWidth - 10);
       assertEquals("getMaxWidth after setMaxWidth", dwWithoutMaxWidth - 10, buttonBar.getMaxWidth());
       assertEquals("the width is capped by the maximum width"
         , dwWithoutMaxWidth - 10, buttonBar.getDw());
+      // a bar filling its maximum width is as wide as that width even when its buttons
+      // need less: they stand at its beginning and nothing is scrolled, a drag on it goes
+      // to the surface it stands on; a narrower maximum width scrolls them as before
+      const barScroll:BaseScroll = scrollOf(buttonBar);
+      assertNotNull("the bar has a scroll", barScroll);
+      assertFalse("getFillMaxWidth of a fresh bar", buttonBar.getFillMaxWidth());
+      buttonBar.setMaxWidth(dwWithoutMaxWidth + 100);
+      assertEquals("without filling a wider maximum width leaves the width of the buttons"
+        , dwWithoutMaxWidth, buttonBar.getDw());
+      buttonBar.setFillMaxWidth(true);
+      assertTrue("getFillMaxWidth after setFillMaxWidth", buttonBar.getFillMaxWidth());
+      assertEquals("a filling bar is as wide as its maximum width"
+        , dwWithoutMaxWidth + 100, buttonBar.getDw());
+      assertEquals("the buttons of a filling bar start at its beginning", 0, barScroll.getCxContent());
+      assertTrue("the buttons of a filling bar that fit are not dragged"
+        , barScroll.getMover().mouseDownForScrollingEnabled);
+      buttonBar.setMaxWidth(dwWithoutMaxWidth - 10);
+      assertEquals("a filling bar narrower than its buttons is capped"
+        , dwWithoutMaxWidth - 10, buttonBar.getDw());
+      assertFalse("the buttons of a capped filling bar are dragged"
+        , barScroll.getMover().mouseDownForScrollingEnabled);
+      barScroll.setContentPosition(-10, 0, true);
+      assertEquals("the buttons of a capped filling bar are scrolled", -10, barScroll.getCxContent());
+      buttonBar.setMaxWidth(dwWithoutMaxWidth + 100);
+      assertEquals("a filling bar widened again fills its maximum width"
+        , dwWithoutMaxWidth + 100, buttonBar.getDw());
+      assertEquals("a bar widened again starts at its first button", 0, barScroll.getCxContent());
+      assertTrue("the buttons of a bar widened again are not dragged"
+        , barScroll.getMover().mouseDownForScrollingEnabled);
+      buttonBar.setFillMaxWidth(false);
+      assertEquals("a bar not filling any more takes the width of its buttons"
+        , dwWithoutMaxWidth, buttonBar.getDw());
       buttonBar.setMaxWidth(0);
       assertEquals("the width is free again without a maximum width"
         , dwWithoutMaxWidth, buttonBar.getDw());
@@ -217,6 +276,21 @@ package com.kisscodesystems.KissAs3Fw.suite
       runBaseSpriteTests(buttonBar);
       buttonBar.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_CHANGED(), buttonBarChanged);
       removeTested(buttonBar);
+    }
+    /**
+     * Returns the scroll of the given bar, found among its children.
+     * @param buttonBar the bar the scroll is searched in
+     */
+    private function scrollOf(buttonBar:ButtonBar):BaseScroll
+    {
+      for (var i:int = 0; i < buttonBar.numChildren; i++)
+      {
+        if (buttonBar.getChildAt(i) is BaseScroll)
+        {
+          return BaseScroll(buttonBar.getChildAt(i));
+        }
+      }
+      return null;
     }
     /**
      * Counts the changed events of the tested bar.

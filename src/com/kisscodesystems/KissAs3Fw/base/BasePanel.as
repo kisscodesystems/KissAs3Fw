@@ -40,8 +40,8 @@ package com.kisscodesystems.KissAs3Fw.base
     public function BasePanel(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " BasePanel> called.", 1);
-      application.trace("<" + this + " BasePanel> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel> applicationRef: " + applicationRef, 0);
       eventClosed = new Event(EnumEvents.EVENT_CLOSED());
       baseShape = new BaseShape(application);
       addChild(baseShape);
@@ -58,14 +58,14 @@ package com.kisscodesystems.KissAs3Fw.base
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), stuffsChanged);
       // a panel is closed until the one using the application opens it
       visible = false;
-      application.trace("<" + this + " BasePanel> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel> constructed.", 1);
     }
     /**
      * Fills the content of this panel up with the default single content.
      */
     public function setDefaultContent():void
     {
-      application.trace("<" + this + " BasePanel setDefaultContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel setDefaultContent> called.", 1);
       if (contentMultiple != null)
       {
         contentMultiple.setDefaultContent();
@@ -76,7 +76,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function open():void
     {
-      application.trace("<" + this + " BasePanel open> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel open> called.", 1);
       visible = true;
       addCloseByMouseListener();
     }
@@ -85,7 +85,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function close():void
     {
-      application.trace("<" + this + " BasePanel close> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel close> called.", 1);
       visible = false;
       removeCloseByMouseListener();
       getBaseEventDispatcher().dispatchEvent(eventClosed);
@@ -98,8 +98,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " BasePanel setEnabled> called.", 1);
-      application.trace("<" + this + " BasePanel setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel setEnabled> e: " + e, 0);
       super.setEnabled(e);
       if (contentMultiple != null)
       {
@@ -112,8 +112,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " BasePanel setDw> called.", 1);
-      application.trace("<" + this + " BasePanel setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         super.setDw(newdw);
@@ -126,8 +126,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " BasePanel setDh> called.", 1);
-      application.trace("<" + this + " BasePanel setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel setDh> newdh: " + newdh, 0);
       if (getDh() != newdh)
       {
         super.setDh(newdh);
@@ -141,9 +141,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " BasePanel setDwh> called.", 1);
-      application.trace("<" + this + " BasePanel setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " BasePanel setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel setDwh> newdh: " + newdh, 0);
       if (getDw() != newdw || getDh() != newdh)
       {
         super.setDwh(newdw, newdh);
@@ -157,8 +157,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " BasePanel addedToStage> called.", 1);
-      application.trace("<" + this + " BasePanel addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel addedToStage> e: " + e, 0);
       super.addedToStage(e);
       stuffsResize();
       if (visible)
@@ -172,8 +172,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " BasePanel removedFromStage> called.", 1);
-      application.trace("<" + this + " BasePanel removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel removedFromStage> e: " + e, 0);
       removeCloseByMouseListener();
       super.removedFromStage(e);
     }
@@ -183,8 +183,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function hasToCloseByMouse(e:MouseEvent):void
     {
-      application.trace("<" + this + " BasePanel hasToCloseByMouse> called.", 1);
-      application.trace("<" + this + " BasePanel hasToCloseByMouse> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel hasToCloseByMouse> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel hasToCloseByMouse> e: " + e, 0);
       if (!mouseIsOnTheContent())
       {
         close();
@@ -195,9 +195,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function mouseIsOnTheContent():Boolean
     {
-      application.trace("<" + this + " BasePanel mouseIsOnTheContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel mouseIsOnTheContent> called.", 1);
       const isOnTheContent:Boolean = mouseX >= 0 && mouseX <= getDw() && mouseY >= 0 && mouseY <= getDh();
-      application.trace("<" + this + " BasePanel mouseIsOnTheContent> isOnTheContent: " + isOnTheContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel mouseIsOnTheContent> isOnTheContent: " + isOnTheContent, 0);
       return isOnTheContent;
     }
     /**
@@ -205,7 +205,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function addCloseByMouseListener():void
     {
-      application.trace("<" + this + " BasePanel addCloseByMouseListener> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel addCloseByMouseListener> called.", 1);
       if (stage != null)
       {
         stage.addEventListener(MouseEvent.MOUSE_DOWN, hasToCloseByMouse, false, 0, true);
@@ -216,7 +216,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function removeCloseByMouseListener():void
     {
-      application.trace("<" + this + " BasePanel removeCloseByMouseListener> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel removeCloseByMouseListener> called.", 1);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_DOWN, hasToCloseByMouse);
@@ -229,8 +229,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function stuffsChanged(e:Event):void
     {
-      application.trace("<" + this + " BasePanel stuffsChanged> called.", 1);
-      application.trace("<" + this + " BasePanel stuffsChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel stuffsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel stuffsChanged> e: " + e, 0);
       stuffsResize();
     }
     /**
@@ -238,7 +238,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function stuffsResize():void
     {
-      application.trace("<" + this + " BasePanel stuffsResize> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel stuffsResize> called.", 1);
       if (application == null)
       {
         return;
@@ -263,8 +263,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " BasePanel destroy> called.", 1);
-      application.trace("<" + this + " BasePanel destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BasePanel destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher().", 0);
       removeCloseByMouseListener();
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), stuffsChanged);
@@ -273,12 +273,12 @@ package com.kisscodesystems.KissAs3Fw.base
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), stuffsChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), stuffsChanged);
-      application.trace("<" + this + " BasePanel destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventClosed.stopImmediatePropagation();
-      application.trace("<" + this + " BasePanel destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " BasePanel destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BasePanel destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       eventClosed = null;
       baseShape = null;

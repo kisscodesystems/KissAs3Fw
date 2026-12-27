@@ -52,8 +52,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function TextArea(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " TextArea> called.", 1);
-      application.trace("<" + this + " TextArea> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       baseTextField.setType(EnumTextTypes.TEXT_TYPE_MID());
       baseScroll.setShapeFrameType(EnumBaseShapeTypes.BASE_SHAPE_TYPE_PRESSED());
@@ -64,7 +64,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       backgroundColorAlphaChanged();
       setWordWrap(true);
       setModeScroller();
-      application.trace("<" + this + " TextArea> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea> constructed.", 1);
     }
     /**
      * Tells whether the text of this area is at least as long as the minimal length.
@@ -79,8 +79,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setRestrict(r:String):void
     {
-      application.trace("<" + this + " TextArea setRestrict> called.", 1);
-      application.trace("<" + this + " TextArea setRestrict> r: " + r, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea setRestrict> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea setRestrict> r: " + r, 0);
       baseTextField.restrict = r;
     }
     /**
@@ -89,8 +89,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMinChars(m:int):void
     {
-      application.trace("<" + this + " TextArea setMinChars> called.", 1);
-      application.trace("<" + this + " TextArea setMinChars> m: " + m, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea setMinChars> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea setMinChars> m: " + m, 0);
       baseTextField.setMinChars(m);
     }
     /**
@@ -99,8 +99,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMaxChars(m:int):void
     {
-      application.trace("<" + this + " TextArea setMaxChars> called.", 1);
-      application.trace("<" + this + " TextArea setMaxChars> m: " + m, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea setMaxChars> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea setMaxChars> m: " + m, 0);
       baseTextField.maxChars = m;
     }
     /**
@@ -108,7 +108,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function toFocus():void
     {
-      application.trace("<" + this + " TextArea toFocus> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea toFocus> called.", 1);
       moverMouseClick(null);
     }
     /**
@@ -117,8 +117,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function baseTextFieldChanged(e:Event):void
     {
-      application.trace("<" + this + " TextArea baseTextFieldChanged> called.", 1);
-      application.trace("<" + this + " TextArea baseTextFieldChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea baseTextFieldChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea baseTextFieldChanged> e: " + e, 0);
       getBaseEventDispatcher().dispatchEvent(e);
     }
     /**
@@ -129,8 +129,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function backgroundColorAlphaChanged(e:Event = null):void
     {
-      application.trace("<" + this + " TextArea backgroundColorAlphaChanged> called.", 1);
-      application.trace("<" + this + " TextArea backgroundColorAlphaChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea backgroundColorAlphaChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea backgroundColorAlphaChanged> e: " + e, 0);
       baseScroll.setShapeFrameBackgroundAlpha(Math.max(application.getDynamicsConfig().getAppBackgroundColorAlpha()
           , application.getComponentsConfig().getMinTextInputAlpha()));
     }
@@ -139,7 +139,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " TextArea dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea dispatchEventChanged> called.", 1);
       if (getEnabled())
       {
         getBaseEventDispatcher().dispatchEvent(eventChanged);
@@ -152,8 +152,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moverMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " TextArea moverMouseDown> called.", 1);
-      application.trace("<" + this + " TextArea moverMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea moverMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea moverMouseDown> e: " + e, 0);
       origMouseX = int(mouseX);
       origMouseY = int(mouseY);
     }
@@ -165,8 +165,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moverMouseClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " TextArea moverMouseClick> called.", 1);
-      application.trace("<" + this + " TextArea moverMouseClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea moverMouseClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea moverMouseClick> e: " + e, 0);
       if (getEnabled() && (e == null || (int(mouseX) == origMouseX && int(mouseY) == origMouseY)))
       {
         setModeEditor();
@@ -190,7 +190,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setModeScroller():void
     {
-      application.trace("<" + this + " TextArea setModeScroller> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea setModeScroller> called.", 1);
       setChildIndex(baseTextField, 0);
       setChildIndex(baseScroll, 1);
     }
@@ -199,7 +199,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setModeEditor():void
     {
-      application.trace("<" + this + " TextArea setModeEditor> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea setModeEditor> called.", 1);
       setChildIndex(baseTextField, 1);
       setChildIndex(baseScroll, 0);
     }
@@ -210,8 +210,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function focusIn(e:FocusEvent):void
     {
-      application.trace("<" + this + " TextArea focusIn> called.", 1);
-      application.trace("<" + this + " TextArea focusIn> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea focusIn> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea focusIn> e: " + e, 0);
       if (application.getDynamicsConfig().weAreInDesktopMode())
       {
         return;
@@ -257,8 +257,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textInput(e:TextEvent):void
     {
-      application.trace("<" + this + " TextArea textInput> called.", 1);
-      application.trace("<" + this + " TextArea textInput> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea textInput> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea textInput> e: " + e, 0);
       doDimensionsOrTextChanged();
       if (!iniTextChanged)
       {
@@ -279,8 +279,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textChanged(e:Event):void
     {
-      application.trace("<" + this + " TextArea textChanged> called.", 1);
-      application.trace("<" + this + " TextArea textChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea textChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea textChanged> e: " + e, 0);
       doDimensionsOrTextChanged();
       if (!iniTextChanged)
       {
@@ -295,8 +295,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function focusOut(e:FocusEvent):void
     {
-      application.trace("<" + this + " TextArea focusOut> called.", 1);
-      application.trace("<" + this + " TextArea focusOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea focusOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea focusOut> e: " + e, 0);
       setModeScroller();
       baseTextField.type = TextFieldType.DYNAMIC;
       baseTextField.removeEventListener(FocusEvent.FOCUS_OUT, focusOut);
@@ -314,8 +314,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " TextArea destroy> called.", 1);
-      application.trace("<" + this + " TextArea destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextArea destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       baseScroll.getMover().removeEventListener(MouseEvent.MOUSE_DOWN, moverMouseDown);
       baseScroll.getMover().removeEventListener(MouseEvent.CLICK, moverMouseClick);
       baseTextField.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_CHANGED(), baseTextFieldChanged);
@@ -324,12 +324,12 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseTextField.removeEventListener(FocusEvent.FOCUS_IN, focusIn);
       baseTextField.removeEventListener(TextEvent.TEXT_INPUT, textInput);
       baseTextField.removeEventListener(Event.CHANGE, textChanged);
-      application.trace("<" + this + " TextArea destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
-      application.trace("<" + this + " TextArea destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " TextArea destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextArea destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       eventChanged = null;
       origMouseX = 0;

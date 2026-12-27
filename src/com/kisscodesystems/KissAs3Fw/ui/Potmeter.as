@@ -73,8 +73,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Potmeter(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Potmeter> called.", 1);
-      application.trace("<" + this + " Potmeter> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       background = new BaseShape(application);
       addChild(background);
@@ -83,6 +83,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       icon = new Icon(application);
       sprite.addChild(icon);
       textLabel = new TextLabel(application);
+      textLabel.setPaddingEnabled(false);
       addChild(textLabel);
       textLabel.setType(EnumTextTypes.TEXT_TYPE_MID());
       textLabel.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), resize);
@@ -101,7 +102,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), redrawBackground);
       resize();
       moverReset();
-      application.trace("<" + this + " Potmeter> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter> constructed.", 1);
     }
     /**
      * Returns the decimal precision the value of this object is displayed with.
@@ -117,8 +118,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDecimalPrecision(i:int):void
     {
-      application.trace("<" + this + " Potmeter setDecimalPrecision> called.", 1);
-      application.trace("<" + this + " Potmeter setDecimalPrecision> i: " + i, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setDecimalPrecision> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setDecimalPrecision> i: " + i, 0);
       if (decimalPrecision != i && i >= 0 && i <= 10)
       {
         decimalPrecision = i;
@@ -143,9 +144,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setCurValue(n:Number, fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " Potmeter setCurValue> called.", 1);
-      application.trace("<" + this + " Potmeter setCurValue> n: " + n, 0);
-      application.trace("<" + this + " Potmeter setCurValue> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setCurValue> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setCurValue> n: " + n, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setCurValue> fireChangedEvent: " + fireChangedEvent, 0);
       const roundedValue:Number = roundToPrecision(n);
       if (n >= minValue && n <= maxValue && curValue != roundedValue)
       {
@@ -190,10 +191,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMinMaxIncValues(min:Number, max:Number, inc:Number):void
     {
-      application.trace("<" + this + " Potmeter setMinMaxIncValues> called.", 1);
-      application.trace("<" + this + " Potmeter setMinMaxIncValues> min: " + min, 0);
-      application.trace("<" + this + " Potmeter setMinMaxIncValues> max: " + max, 0);
-      application.trace("<" + this + " Potmeter setMinMaxIncValues> inc: " + inc, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setMinMaxIncValues> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setMinMaxIncValues> min: " + min, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setMinMaxIncValues> max: " + max, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setMinMaxIncValues> inc: " + inc, 0);
       if (min < max && inc > 0 && Math.floor((max - min) / inc) == (max - min) / inc)
       {
         minValue = min;
@@ -228,11 +229,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFrame(b:Boolean):void
     {
-      application.trace("<" + this + " Potmeter setFrame> called.", 1);
-      application.trace("<" + this + " Potmeter setFrame> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setFrame> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setFrame> b: " + b, 0);
       if (frame != b)
       {
-        application.trace("<" + this + " Potmeter setFrame> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Potmeter setFrame> conditions OK.", 1);
         frame = b;
         redrawBackground();
       }
@@ -244,9 +245,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Potmeter setDw> called.", 1);
-      application.trace("<" + this + " Potmeter setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " Potmeter setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from its label and from the padding, so this
@@ -255,9 +256,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Potmeter setDh> called.", 1);
-      application.trace("<" + this + " Potmeter setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Potmeter setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this object come from its label and from the padding, so this
@@ -267,10 +268,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Potmeter setDwh> called.", 1);
-      application.trace("<" + this + " Potmeter setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Potmeter setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " Potmeter setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter setDwh> do nothing.", 1);
     }
     /**
      * Renders this object in its initialized state and starts to listen to the mouse
@@ -279,8 +280,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Potmeter addedToStage> called.", 1);
-      application.trace("<" + this + " Potmeter addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter addedToStage> e: " + e, 0);
       super.addedToStage(e);
       if (stage != null)
       {
@@ -294,8 +295,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " Potmeter removedFromStage> called.", 1);
-      application.trace("<" + this + " Potmeter removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter removedFromStage> e: " + e, 0);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
@@ -308,8 +309,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function spriteMoverMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " Potmeter spriteMoverMouseDown> called.", 1);
-      application.trace("<" + this + " Potmeter spriteMoverMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter spriteMoverMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter spriteMoverMouseDown> e: " + e, 0);
       if (getEnabled())
       {
         addEventListener(Event.ENTER_FRAME, updatePotmeter, false, 0, true);
@@ -324,8 +325,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageMouseUp(e:MouseEvent):void
     {
-      application.trace("<" + this + " Potmeter stageMouseUp> called.", 1);
-      application.trace("<" + this + " Potmeter stageMouseUp> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter stageMouseUp> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter stageMouseUp> e: " + e, 0);
       updateSizesByTextLabel();
       moverReset();
     }
@@ -336,7 +337,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updatePotmeter(e:Event):void
     {
-      application.trace("<" + this + " Potmeter updatePotmeter> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter updatePotmeter> called.", 0);
       tmpValue = roundToPrecision(curValue
           - Math.round(spriteMover.y / pxsPerInc) * incValue
           + Math.round(spriteMover.x / pxsPerInc) * incValue);
@@ -348,7 +349,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         tmpValue = maxValue;
       }
-      application.trace("<" + this + " Potmeter updatePotmeter> tmpValue: " + tmpValue, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter updatePotmeter> tmpValue: " + tmpValue, 0);
       updateDisplaying(tmpValue);
     }
     /**
@@ -359,7 +360,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moverReset():void
     {
-      application.trace("<" + this + " Potmeter moverReset> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter moverReset> called.", 1);
       spriteMover.stopDrag();
       removeEventListener(Event.ENTER_FRAME, updatePotmeter);
       restoreDepth();
@@ -378,9 +379,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function keepDepth():void
     {
-      application.trace("<" + this + " Potmeter keepDepth> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter keepDepth> called.", 1);
       depthBeforeDragging = parent != null ? parent.getChildIndex(this) : -1;
-      application.trace("<" + this + " Potmeter keepDepth> depthBeforeDragging: " + depthBeforeDragging, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter keepDepth> depthBeforeDragging: " + depthBeforeDragging, 0);
     }
     /**
      * Puts this object back onto the depth it has stood on before the dragging. An object
@@ -389,7 +390,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function restoreDepth():void
     {
-      application.trace("<" + this + " Potmeter restoreDepth> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter restoreDepth> called.", 1);
       if (depthBeforeDragging > -1 && parent != null
           && depthBeforeDragging < parent.numChildren)
       {
@@ -403,7 +404,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function roundToPrecision(value:Number):Number
     {
-      application.trace("<" + this + " Potmeter roundToPrecision> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter roundToPrecision> called.", 0);
       const multiplier:Number = Math.pow(10, decimalPrecision);
       return Math.round(value * multiplier) / multiplier;
     }
@@ -415,8 +416,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resize(e:Event = null):void
     {
-      application.trace("<" + this + " Potmeter resize> called.", 1);
-      application.trace("<" + this + " Potmeter resize> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter resize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter resize> e: " + e, 0);
       const tfh:int = application.getDynamicsConfig().getTextFieldHeight(textLabel.getType());
       icon.drawBitmapData(EnumIcons.potmeter(), textLabel.getType(), tfh);
       icon.setCxy(-tfh / 2, -tfh / 2);
@@ -431,8 +432,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updateDisplaying(val:Number):void
     {
-      application.trace("<" + this + " Potmeter updateDisplaying> called.", 1);
-      application.trace("<" + this + " Potmeter updateDisplaying> val: " + val, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter updateDisplaying> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter updateDisplaying> val: " + val, 0);
       if (maxValue > minValue)
       {
         const factor:Number = (val - minValue) / (maxValue - minValue);
@@ -446,7 +447,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposTextLabel():void
     {
-      application.trace("<" + this + " Potmeter reposTextLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter reposTextLabel> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       const tfh:int = application.getDynamicsConfig().getTextFieldHeight(textLabel.getType());
       textLabel.setCxy(tfh + padding, (tfh + 2 * padding - textLabel.getDh()) / 2);
@@ -457,7 +458,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updateSizesByTextLabel():void
     {
-      application.trace("<" + this + " Potmeter updateSizesByTextLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter updateSizesByTextLabel> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       const tfh:int = application.getDynamicsConfig().getTextFieldHeight(textLabel.getType());
       super.setDwh(textLabel.getCx(true) + padding, tfh + 2 * padding);
@@ -468,7 +469,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updateShapes():void
     {
-      application.trace("<" + this + " Potmeter updateShapes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter updateShapes> called.", 1);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       const tfh:int = application.getDynamicsConfig().getTextFieldHeight(textLabel.getType());
       spriteMover.graphics.clear();
@@ -485,7 +486,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function calcPxsPerInc():void
     {
-      application.trace("<" + this + " Potmeter calcPxsPerInc> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter calcPxsPerInc> called.", 1);
       if (incValue > 0 && maxValue > minValue)
       {
         pxsPerInc = Math.max(1, Math.round(3 * getDh() / ((maxValue - minValue) / incValue)));
@@ -494,7 +495,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         pxsPerInc = 1;
       }
-      application.trace("<" + this + " Potmeter calcPxsPerInc> pxsPerInc: " + pxsPerInc, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter calcPxsPerInc> pxsPerInc: " + pxsPerInc, 0);
     }
     /**
      * Redraws the background of this object in the current colors, radius, box and
@@ -505,12 +506,12 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawBackground(e:Event = null):void
     {
-      application.trace("<" + this + " Potmeter redrawBackground> called.", 1);
-      application.trace("<" + this + " Potmeter redrawBackground> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter redrawBackground> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter redrawBackground> e: " + e, 0);
       background.visible = frame;
       if (!frame)
       {
-        application.trace("<" + this + " Potmeter redrawBackground> there is no frame to be drawn.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Potmeter redrawBackground> there is no frame to be drawn.", 1);
         return;
       }
       const padding:int = application.getDynamicsConfig().getAppPadding();
@@ -530,8 +531,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Potmeter destroy> called.", 1);
-      application.trace("<" + this + " Potmeter destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Potmeter destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), resize);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), resize);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), redrawBackground);
@@ -547,9 +548,9 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
       }
-      application.trace("<" + this + " Potmeter destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
-      application.trace("<" + this + " Potmeter destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Potmeter destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       eventChanged = null;
       background = null;

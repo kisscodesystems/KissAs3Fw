@@ -97,11 +97,11 @@ package com.kisscodesystems.KissAs3Fw.manager
     public function NetConnectionManager(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<NetConnectionManager> called.", 1);
-      application.trace("<NetConnectionManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager> applicationRef: " + applicationRef, 0);
       defaultClient = createDefaultClient();
       initializeConnections();
-      application.trace("<NetConnectionManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager> constructed.", 1);
     }
     /**
      * Creates a new net connection, wires its listeners and starts connecting.
@@ -113,12 +113,12 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function connect(url:String, client:Object = null, onNetStatus:Function = null, onNetError:Function = null, ...connectParams):NetConnection
     {
-      application.trace("<NetConnectionManager connect> called.", 1);
-      application.trace("<NetConnectionManager connect> url: " + url, 0);
-      application.trace("<NetConnectionManager connect> client: " + client, 0);
-      application.trace("<NetConnectionManager connect> onNetStatus: " + onNetStatus, 0);
-      application.trace("<NetConnectionManager connect> onNetError: " + onNetError, 0);
-      application.trace("<NetConnectionManager connect> connectParams: " + connectParams, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager connect> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connect> url: " + url, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connect> client: " + client, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connect> onNetStatus: " + onNetStatus, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connect> onNetError: " + onNetError, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connect> connectParams: " + connectParams, 0);
       var netConnection:NetConnection = new NetConnection();
       try
       {
@@ -146,14 +146,14 @@ package com.kisscodesystems.KissAs3Fw.manager
         // handing the array of them over as it stands would send one single parameter
         // holding all of them, and the server would see an array instead of the values
         netConnection.connect.apply(netConnection, [ url ].concat(connectParams));
-        application.trace("<NetConnectionManager connect> started to connect.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager connect> started to connect.", 1);
       }
       catch (e:*)
       {
-        application.trace("<NetConnectionManager connect> exception: " + e, 7);
+        if (application.isTraced(7)) application.trace("<NetConnectionManager connect> exception: " + e, 7);
         close(netConnection, onNetStatus, onNetError);
         netConnection = null;
-        application.trace("<NetConnectionManager connect> unable to connect, closed.", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager connect> unable to connect, closed.", 6);
       }
       return netConnection;
     }
@@ -166,19 +166,19 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function call(netConnection:NetConnection, callName:String, callBack:Function, ...callParams):Boolean
     {
-      application.trace("<NetConnectionManager call> called.", 1);
-      application.trace("<NetConnectionManager call> netConnection: " + netConnection, 0);
-      application.trace("<NetConnectionManager call> callName: " + callName, 0);
-      application.trace("<NetConnectionManager call> callBack: " + callBack, 0);
-      application.trace("<NetConnectionManager call> callParams: " + callParams, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager call> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager call> netConnection: " + netConnection, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager call> callName: " + callName, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager call> callBack: " + callBack, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager call> callParams: " + callParams, 0);
       if (netConnection == null)
       {
-        application.trace("<NetConnectionManager call> netConnection is null!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager call> netConnection is null!", 6);
         return false;
       }
       if (!netConnection.connected)
       {
-        application.trace("<NetConnectionManager call> netConnection is not connected!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager call> netConnection is not connected!", 6);
         return false;
       }
       try
@@ -189,14 +189,14 @@ package com.kisscodesystems.KissAs3Fw.manager
         // converting it, so the call dies with an argument type mismatch
         netConnection.call.apply(netConnection
           , [ callName, new Responder(callBack == null ? callBack0 : callBack) ].concat(callParams));
-        application.trace("<NetConnectionManager call> calling is started.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager call> calling is started.", 1);
         return true;
       }
       catch (e:*)
       {
-        application.trace("<NetConnectionManager call> exception: " + e, 7);
+        if (application.isTraced(7)) application.trace("<NetConnectionManager call> exception: " + e, 7);
       }
-      application.trace("<NetConnectionManager call> unable to call!", 6);
+      if (application.isTraced(6)) application.trace("<NetConnectionManager call> unable to call!", 6);
       return false;
     }
     /**
@@ -207,13 +207,13 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function close(netConnection:NetConnection, onNetStatus:Function = null, onNetError:Function = null):Boolean
     {
-      application.trace("<NetConnectionManager close> called.", 1);
-      application.trace("<NetConnectionManager close> netConnection: " + netConnection, 0);
-      application.trace("<NetConnectionManager close> onNetStatus: " + onNetStatus, 0);
-      application.trace("<NetConnectionManager close> onNetError: " + onNetError, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager close> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager close> netConnection: " + netConnection, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager close> onNetStatus: " + onNetStatus, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager close> onNetError: " + onNetError, 0);
       if (netConnection == null)
       {
-        application.trace("<NetConnectionManager close> netConnection is null!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager close> netConnection is null!", 6);
         return false;
       }
       try
@@ -235,14 +235,14 @@ package com.kisscodesystems.KissAs3Fw.manager
         netConnection.client = new Object();
         netConnection.close();
         netConnection = null;
-        application.trace("<NetConnectionManager close> netConnection is now closed.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager close> netConnection is now closed.", 1);
         return true;
       }
       catch (e:*)
       {
-        application.trace("<NetConnectionManager close> exception: " + e, 7);
+        if (application.isTraced(7)) application.trace("<NetConnectionManager close> exception: " + e, 7);
       }
-      application.trace("<NetConnectionManager close> unable to close!", 6);
+      if (application.isTraced(6)) application.trace("<NetConnectionManager close> unable to close!", 6);
       return false;
     }
     /**
@@ -256,14 +256,14 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function setConnectionGroupHandlers(groupKey:String, onNetStatus:Function, onNetError:Function):Boolean
     {
-      application.trace("<NetConnectionManager setConnectionGroupHandlers> called.", 1);
-      application.trace("<NetConnectionManager setConnectionGroupHandlers> groupKey: " + groupKey, 0);
-      application.trace("<NetConnectionManager setConnectionGroupHandlers> onNetStatus: " + onNetStatus, 0);
-      application.trace("<NetConnectionManager setConnectionGroupHandlers> onNetError: " + onNetError, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager setConnectionGroupHandlers> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager setConnectionGroupHandlers> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager setConnectionGroupHandlers> onNetStatus: " + onNetStatus, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager setConnectionGroupHandlers> onNetError: " + onNetError, 0);
       const connectionGroup:Object = getConnectionGroup(groupKey);
       if (connectionGroup == null)
       {
-        application.trace("<NetConnectionManager setConnectionGroupHandlers> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager setConnectionGroupHandlers> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       for (var connectionKey:String in connectionGroup)
@@ -271,7 +271,7 @@ package com.kisscodesystems.KissAs3Fw.manager
         setConnectionParam(groupKey, connectionKey, "onNetStatus", onNetStatus);
         setConnectionParam(groupKey, connectionKey, "onNetError", onNetError);
       }
-      application.trace("<NetConnectionManager setConnectionGroupHandlers> the handlers of every connection of this group are set.", 1);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager setConnectionGroupHandlers> the handlers of every connection of this group are set.", 1);
       return true;
     }
     /**
@@ -281,21 +281,21 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function isConnectionGroupConnected(groupKey:String):Boolean
     {
-      application.trace("<NetConnectionManager isConnectionGroupConnected> called.", 1);
-      application.trace("<NetConnectionManager isConnectionGroupConnected> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager isConnectionGroupConnected> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager isConnectionGroupConnected> groupKey: " + groupKey, 0);
       const connectionObject:Object = getDefaultConnection(groupKey);
       if (connectionObject == null)
       {
-        application.trace("<NetConnectionManager isConnectionGroupConnected> there is no default connection in this group!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager isConnectionGroupConnected> there is no default connection in this group!", 6);
         return false;
       }
       if (!(connectionObject["netConnection"] is NetConnection))
       {
-        application.trace("<NetConnectionManager isConnectionGroupConnected> netConnection of the default connection is not a NetConnection.", 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager isConnectionGroupConnected> netConnection of the default connection is not a NetConnection.", 0);
         return false;
       }
       const connected:Boolean = NetConnection(connectionObject["netConnection"]).connected;
-      application.trace("<NetConnectionManager isConnectionGroupConnected> connected: " + connected, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager isConnectionGroupConnected> connected: " + connected, 0);
       return connected;
     }
     /**
@@ -308,8 +308,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function connectByConnectionGroup(groupKey:String):Boolean
     {
-      application.trace("<NetConnectionManager connectByConnectionGroup> called.", 1);
-      application.trace("<NetConnectionManager connectByConnectionGroup> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager connectByConnectionGroup> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connectByConnectionGroup> groupKey: " + groupKey, 0);
       const connectionObject:Object = getDefaultConnection(groupKey);
       if (connectionObject != null)
       {
@@ -324,9 +324,9 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function connectByConnection(groupKey:String, connectionKey:String):Boolean
     {
-      application.trace("<NetConnectionManager connectByConnection> called.", 1);
-      application.trace("<NetConnectionManager connectByConnection> groupKey: " + groupKey, 0);
-      application.trace("<NetConnectionManager connectByConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager connectByConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connectByConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connectByConnection> connectionKey: " + connectionKey, 0);
       return connectToConnection(getConnection(groupKey, connectionKey));
     }
     /**
@@ -339,11 +339,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function callByConnectionGroup(groupKey:String, callName:String, callBack:Function, ...callParams):Boolean
     {
-      application.trace("<NetConnectionManager callByConnectionGroup> called.", 1);
-      application.trace("<NetConnectionManager callByConnectionGroup> groupKey: " + groupKey, 0);
-      application.trace("<NetConnectionManager callByConnectionGroup> callName: " + callName, 0);
-      application.trace("<NetConnectionManager callByConnectionGroup> callBack: " + callBack, 0);
-      application.trace("<NetConnectionManager callByConnectionGroup> callParams: " + callParams, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager callByConnectionGroup> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnectionGroup> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnectionGroup> callName: " + callName, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnectionGroup> callBack: " + callBack, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnectionGroup> callParams: " + callParams, 0);
       return callOnConnection(getDefaultConnection(groupKey), callName, callBack, callParams);
     }
     /**
@@ -356,12 +356,12 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function callByConnection(groupKey:String, connectionKey:String, callName:String, callBack:Function, ...callParams):Boolean
     {
-      application.trace("<NetConnectionManager callByConnection> called.", 1);
-      application.trace("<NetConnectionManager callByConnection> groupKey: " + groupKey, 0);
-      application.trace("<NetConnectionManager callByConnection> connectionKey: " + connectionKey, 0);
-      application.trace("<NetConnectionManager callByConnection> callName: " + callName, 0);
-      application.trace("<NetConnectionManager callByConnection> callBack: " + callBack, 0);
-      application.trace("<NetConnectionManager callByConnection> callParams: " + callParams, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager callByConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnection> callName: " + callName, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnection> callBack: " + callBack, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callByConnection> callParams: " + callParams, 0);
       return callOnConnection(getConnection(groupKey, connectionKey), callName, callBack, callParams);
     }
     /**
@@ -370,16 +370,16 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function closeConnection(connectionObject:Object):Boolean
     {
-      application.trace("<NetConnectionManager closeConnection> called.", 1);
-      application.trace("<NetConnectionManager closeConnection> connectionObject: " + connectionObject, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager closeConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager closeConnection> connectionObject: " + connectionObject, 0);
       if (connectionObject == null)
       {
-        application.trace("<NetConnectionManager closeConnection> connectionObject is null or undefined!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager closeConnection> connectionObject is null or undefined!", 6);
         return false;
       }
       if (connectionObject["netConnection"] == null || connectionObject["netConnection"] == undefined)
       {
-        application.trace("<NetConnectionManager closeConnection> netConnection of connectionObject is null or undefined!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager closeConnection> netConnection of connectionObject is null or undefined!", 6);
         return false;
       }
       return close(NetConnection(connectionObject["netConnection"]), connectionObject["onNetStatus"], connectionObject["onNetError"]);
@@ -389,7 +389,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function closeAllConnections():Boolean
     {
-      application.trace("<NetConnectionManager closeAllConnections> called.", 1);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager closeAllConnections> called.", 1);
       for (var groupKey:String in connectionGroups)
       {
         for (var connectionKey:String in connectionGroups[groupKey])
@@ -405,12 +405,12 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function closeEveryConnections(groupKey:String):Boolean
     {
-      application.trace("<NetConnectionManager closeEveryConnections> called.", 1);
-      application.trace("<NetConnectionManager closeEveryConnections> groupKey: " + groupKey, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager closeEveryConnections> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager closeEveryConnections> groupKey: " + groupKey, 0);
       const connectionGroup:Object = getConnectionGroup(groupKey);
       if (connectionGroup == null)
       {
-        application.trace("<NetConnectionManager closeEveryConnections> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager closeEveryConnections> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       for (var connectionKey:String in connectionGroup)
@@ -429,12 +429,12 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     override protected function synchronizeServers():Boolean
     {
-      application.trace("<NetConnectionManager synchronizeServers> called.", 1);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager synchronizeServers> called.", 1);
       const connectionStood:Boolean = isConnectionGroupConnected(serverGroupKey);
       const synchronized:Boolean = super.synchronizeServers();
       if (connectionStood && !isConnectionGroupConnected(serverGroupKey))
       {
-        application.trace("<NetConnectionManager synchronizeServers> the server this group stood on is not the one in use any more, so the connection of it is reopened on that one.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager synchronizeServers> the server this group stood on is not the one in use any more, so the connection of it is reopened on that one.", 1);
         connectByConnectionGroup(serverGroupKey);
       }
       return synchronized;
@@ -448,8 +448,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function initializeConnections():void
     {
-      application.trace("<NetConnectionManager initializeConnections> called.", 1);
-      application.trace("<NetConnectionManager initializeConnections> the extenders of this class build their connection groups here.", 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager initializeConnections> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager initializeConnections> the extenders of this class build their connection groups here.", 0);
     }
     /**
      * Handles the net status event of a managed net connection and reconnects on connection errors.
@@ -457,14 +457,14 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function netStatusHandler0(e:NetStatusEvent):void
     {
-      application.trace("<NetConnectionManager netStatusHandler0> called.", 1);
-      application.trace("<NetConnectionManager netStatusHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager netStatusHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager netStatusHandler0> e: " + e, 0);
       if (e != null)
       {
-        application.trace("<NetConnectionManager netStatusHandler0> e.info: " + e.info, 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager netStatusHandler0> e.info: " + e.info, 0);
         if (e.info != null)
         {
-          application.trace("<NetConnectionManager netStatusHandler0> e.info.code: " + e.info.code, 0);
+          if (application.isTraced(0)) application.trace("<NetConnectionManager netStatusHandler0> e.info.code: " + e.info.code, 0);
           switch (e.info.code)
           {
             case "NetConnection.Connect.Success":
@@ -490,8 +490,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function asyncErrorHandler0(e:AsyncErrorEvent):void
     {
-      application.trace("<NetConnectionManager asyncErrorHandler0> called.", 1);
-      application.trace("<NetConnectionManager asyncErrorHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager asyncErrorHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager asyncErrorHandler0> e: " + e, 0);
       reconnectLogic(e);
     }
     /**
@@ -500,8 +500,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function ioErrorHandler0(e:IOErrorEvent):void
     {
-      application.trace("<NetConnectionManager ioErrorHandler0> called.", 1);
-      application.trace("<NetConnectionManager ioErrorHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager ioErrorHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager ioErrorHandler0> e: " + e, 0);
       reconnectLogic(e);
     }
     /**
@@ -510,8 +510,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function securityErrorHandler0(e:SecurityErrorEvent):void
     {
-      application.trace("<NetConnectionManager securityErrorHandler0> called.", 1);
-      application.trace("<NetConnectionManager securityErrorHandler0> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager securityErrorHandler0> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager securityErrorHandler0> e: " + e, 0);
       reconnectLogic(e);
     }
     /**
@@ -520,8 +520,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function callBack0(resultObject:Object):void
     {
-      application.trace("<NetConnectionManager callBack0> called.", 1);
-      application.trace("<NetConnectionManager callBack0> resultObject: " + resultObject, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager callBack0> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callBack0> resultObject: " + resultObject, 0);
     }
     /**
      * Builds the client object every connection of this manager carries when it has none of
@@ -531,7 +531,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function createDefaultClient():Object
     {
-      application.trace("<NetConnectionManager createDefaultClient> called.", 1);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager createDefaultClient> called.", 1);
       const client:Object = new Object();
       client.onBWCheck = onBWCheck0;
       client.onBWDone = onBWDone0;
@@ -545,8 +545,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function onBWCheck0(... callParams):Number
     {
-      application.trace("<NetConnectionManager onBWCheck0> called.", 1);
-      application.trace("<NetConnectionManager onBWCheck0> callParams: " + callParams, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager onBWCheck0> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager onBWCheck0> callParams: " + callParams, 0);
       return 0;
     }
     /**
@@ -555,8 +555,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function onBWDone0(... callParams):void
     {
-      application.trace("<NetConnectionManager onBWDone0> called.", 1);
-      application.trace("<NetConnectionManager onBWDone0> callParams: " + callParams, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager onBWDone0> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager onBWDone0> callParams: " + callParams, 0);
     }
     /**
      * Takes the status the server sends to the client of the connection by itself.
@@ -564,8 +564,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function onStatus0(... callParams):void
     {
-      application.trace("<NetConnectionManager onStatus0> called.", 1);
-      application.trace("<NetConnectionManager onStatus0> callParams: " + callParams, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager onStatus0> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager onStatus0> callParams: " + callParams, 0);
     }
     /**
      * Calls a remote method on the net connection stored in the given connection object.
@@ -576,19 +576,19 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function callOnConnection(connectionObject:Object, callName:String, callBack:Function, callParams:Array):Boolean
     {
-      application.trace("<NetConnectionManager callOnConnection> called.", 1);
-      application.trace("<NetConnectionManager callOnConnection> connectionObject: " + connectionObject, 0);
-      application.trace("<NetConnectionManager callOnConnection> callName: " + callName, 0);
-      application.trace("<NetConnectionManager callOnConnection> callBack: " + callBack, 0);
-      application.trace("<NetConnectionManager callOnConnection> callParams: " + callParams, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager callOnConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callOnConnection> connectionObject: " + connectionObject, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callOnConnection> callName: " + callName, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callOnConnection> callBack: " + callBack, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager callOnConnection> callParams: " + callParams, 0);
       if (connectionObject == null)
       {
-        application.trace("<NetConnectionManager callOnConnection> connectionObject is null!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager callOnConnection> connectionObject is null!", 6);
         return false;
       }
       if (!(connectionObject["netConnection"] is NetConnection))
       {
-        application.trace("<NetConnectionManager callOnConnection> netConnection of connectionObject is not a NetConnection!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager callOnConnection> netConnection of connectionObject is not a NetConnection!", 6);
         return false;
       }
       // callParams is the array of the parameters of this call, so it is spread into the
@@ -610,42 +610,42 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function reconnectLogic(e:Event):void
     {
-      application.trace("<NetConnectionManager reconnectLogic> called.", 1);
-      application.trace("<NetConnectionManager reconnectLogic> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager reconnectLogic> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager reconnectLogic> e: " + e, 0);
       if (!toReconnect)
       {
-        application.trace("<NetConnectionManager reconnectLogic> no need to reconnect, quit.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager reconnectLogic> no need to reconnect, quit.", 1);
         return;
       }
       if (e == null)
       {
-        application.trace("<NetConnectionManager reconnectLogic> e is null!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager reconnectLogic> e is null!", 6);
         return;
       }
       if (!(e.target is NetConnection))
       {
-        application.trace("<NetConnectionManager reconnectLogic> e.target is not a NetConnection object!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager reconnectLogic> e.target is not a NetConnection object!", 6);
         return;
       }
       const connectionObject:Object = findConnectionObjectByNetConnection(NetConnection(e.target));
       if (connectionObject == null)
       {
-        application.trace("<NetConnectionManager reconnectLogic> cannot find the object of this net connection, quit.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager reconnectLogic> cannot find the object of this net connection, quit.", 1);
         return;
       }
       const groupKey:String = "" + connectionObject["groupKey"];
       const connectAttempts:int = int(connectionObject["connectAttempts"]);
-      application.trace("<NetConnectionManager reconnectLogic> " + connectAttempts + " server(s) of the group " + groupKey + " have been tried since the last standing connection.", 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager reconnectLogic> " + connectAttempts + " server(s) of the group " + groupKey + " have been tried since the last standing connection.", 0);
       if (connectAttempts >= getConnectionCount(groupKey))
       {
-        application.trace("<NetConnectionManager reconnectLogic> every server of the group " + groupKey + " has failed to take this connection!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager reconnectLogic> every server of the group " + groupKey + " has failed to take this connection!", 6);
         return;
       }
       const anotherConnectionObject:Object = anotherConnectionAfterFailure(groupKey
         , "" + connectionObject["connectionKey"]);
       if (anotherConnectionObject == null)
       {
-        application.trace("<NetConnectionManager reconnectLogic> there is no other server this group could be reconnected to!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager reconnectLogic> there is no other server this group could be reconnected to!", 6);
         return;
       }
       if (connectToConnection(anotherConnectionObject))
@@ -653,12 +653,12 @@ package com.kisscodesystems.KissAs3Fw.manager
         // the connecting above counts the attempts of that server from one: the ones of
         // the servers that have failed before it are added here
         anotherConnectionObject["connectAttempts"] = connectAttempts + 1;
-        application.trace("<NetConnectionManager reconnectLogic> reconnecting to another server of the group silently.", 1);
-        application.trace("<NetConnectionManager reconnectLogic> the connectionKey of that server: " + anotherConnectionObject["connectionKey"], 0);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager reconnectLogic> reconnecting to another server of the group silently.", 1);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager reconnectLogic> the connectionKey of that server: " + anotherConnectionObject["connectionKey"], 0);
       }
       else
       {
-        application.trace("<NetConnectionManager reconnectLogic> the connection cannot be reopened to the other server!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager reconnectLogic> the connection cannot be reopened to the other server!", 6);
       }
     }
     /**
@@ -669,21 +669,21 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function connectionStands(e:NetStatusEvent):void
     {
-      application.trace("<NetConnectionManager connectionStands> called.", 1);
-      application.trace("<NetConnectionManager connectionStands> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager connectionStands> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connectionStands> e: " + e, 0);
       if (!(e.target is NetConnection))
       {
-        application.trace("<NetConnectionManager connectionStands> e.target is not a NetConnection object!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager connectionStands> e.target is not a NetConnection object!", 6);
         return;
       }
       const connectionObject:Object = findConnectionObjectByNetConnection(NetConnection(e.target));
       if (connectionObject == null)
       {
-        application.trace("<NetConnectionManager connectionStands> cannot find the object of this net connection, quit.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager connectionStands> cannot find the object of this net connection, quit.", 1);
         return;
       }
       connectionObject["connectAttempts"] = 0;
-      application.trace("<NetConnectionManager connectionStands> the connection of the group " + connectionObject["groupKey"] + " stands on the server " + connectionObject["connectionKey"] + ".", 1);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager connectionStands> the connection of the group " + connectionObject["groupKey"] + " stands on the server " + connectionObject["connectionKey"] + ".", 1);
     }
     /**
      * Returns the connection object that owns the given net connection.
@@ -691,11 +691,11 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function findConnectionObjectByNetConnection(netConnection:NetConnection):Object
     {
-      application.trace("<NetConnectionManager findConnectionObjectByNetConnection> called.", 1);
-      application.trace("<NetConnectionManager findConnectionObjectByNetConnection> netConnection: " + netConnection, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager findConnectionObjectByNetConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager findConnectionObjectByNetConnection> netConnection: " + netConnection, 0);
       if (netConnection == null)
       {
-        application.trace("<NetConnectionManager findConnectionObjectByNetConnection> netConnection is null!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager findConnectionObjectByNetConnection> netConnection is null!", 6);
         return null;
       }
       for (var groupKey:String in connectionGroups)
@@ -706,14 +706,14 @@ package com.kisscodesystems.KissAs3Fw.manager
           {
             if (netConnection == NetConnection(connectionGroups[groupKey][connectionKey]["netConnection"]))
             {
-              application.trace("<NetConnectionManager findConnectionObjectByNetConnection> object is found.", 1);
-              application.trace("<NetConnectionManager findConnectionObjectByNetConnection> object: " + connectionGroups[groupKey][connectionKey], 0);
+              if (application.isTraced(1)) application.trace("<NetConnectionManager findConnectionObjectByNetConnection> object is found.", 1);
+              if (application.isTraced(0)) application.trace("<NetConnectionManager findConnectionObjectByNetConnection> object: " + connectionGroups[groupKey][connectionKey], 0);
               return connectionGroups[groupKey][connectionKey];
             }
           }
         }
       }
-      application.trace("<NetConnectionManager findConnectionObjectByNetConnection> object is not found.", 1);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager findConnectionObjectByNetConnection> object is not found.", 1);
       return null;
     }
     /**
@@ -722,50 +722,50 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     override protected function prepareConnection(connectionObject:Object):void
     {
-      application.trace("<NetConnectionManager prepareConnection> called.", 1);
-      application.trace("<NetConnectionManager prepareConnection> connectionObject: " + connectionObject, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager prepareConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject: " + connectionObject, 0);
       if (connectionObject == null)
       {
-        application.trace("<NetConnectionManager prepareConnection> connectionObject is null!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager prepareConnection> connectionObject is null!", 6);
         return;
       }
       super.prepareConnection(connectionObject);
       if (connectionObject["url"] == undefined || connectionObject["url"] == null)
       {
         connectionObject["url"] = "";
-        application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"url\" ] = " + connectionObject["url"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"url\" ] = " + connectionObject["url"], 0);
       }
       if (connectionObject["netConnection"] == undefined)
       {
         connectionObject["netConnection"] = null;
-        application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"netConnection\" ] = " + connectionObject["netConnection"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"netConnection\" ] = " + connectionObject["netConnection"], 0);
       }
       if (connectionObject["onNetStatus"] == undefined)
       {
         connectionObject["onNetStatus"] = null;
-        application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"onNetStatus\" ] = " + connectionObject["onNetStatus"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"onNetStatus\" ] = " + connectionObject["onNetStatus"], 0);
       }
       if (connectionObject["onNetError"] == undefined)
       {
         connectionObject["onNetError"] = null;
-        application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"onNetError\" ] = " + connectionObject["onNetError"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"onNetError\" ] = " + connectionObject["onNetError"], 0);
       }
       if (connectionObject["client"] == undefined)
       {
         connectionObject["client"] = null;
-        application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"client\" ] = " + connectionObject["client"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"client\" ] = " + connectionObject["client"], 0);
       }
       if (connectionObject["connectParams"] == undefined)
       {
         connectionObject["connectParams"] = null;
-        application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"connectParams\" ] = " + connectionObject["connectParams"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"connectParams\" ] = " + connectionObject["connectParams"], 0);
       }
       if (connectionObject["connectAttempts"] == undefined)
       {
         connectionObject["connectAttempts"] = 0;
-        application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"connectAttempts\" ] = " + connectionObject["connectAttempts"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject [ \"connectAttempts\" ] = " + connectionObject["connectAttempts"], 0);
       }
-      application.trace("<NetConnectionManager prepareConnection> connectionObject is initialized.", 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager prepareConnection> connectionObject is initialized.", 0);
     }
     /**
      * Closes the net connection of the given connection, then removes the connection.
@@ -774,22 +774,22 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     override protected function removeConnection(groupKey:String, connectionKey:String):Boolean
     {
-      application.trace("<NetConnectionManager removeConnection> called.", 1);
-      application.trace("<NetConnectionManager removeConnection> groupKey: " + groupKey, 0);
-      application.trace("<NetConnectionManager removeConnection> connectionKey: " + connectionKey, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager removeConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager removeConnection> groupKey: " + groupKey, 0);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager removeConnection> connectionKey: " + connectionKey, 0);
       if (connectionGroups == null)
       {
-        application.trace("<NetConnectionManager removeConnection> connectionGroups is null!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager removeConnection> connectionGroups is null!", 6);
         return false;
       }
       if (connectionGroups[groupKey] == undefined)
       {
-        application.trace("<NetConnectionManager removeConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager removeConnection> connectionGroup with key " + groupKey + " is not existing!", 6);
         return false;
       }
       if (connectionGroups[groupKey][connectionKey] == undefined)
       {
-        application.trace("<NetConnectionManager removeConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager removeConnection> connection with keys " + groupKey + " - " + connectionKey + " is not existing!", 6);
         return false;
       }
       closeConnection(connectionGroups[groupKey][connectionKey]);
@@ -801,22 +801,22 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     private function connectToConnection(connectionObject:Object):Boolean
     {
-      application.trace("<NetConnectionManager connectToConnection> called.", 1);
-      application.trace("<NetConnectionManager connectToConnection> connectionObject: " + connectionObject, 0);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager connectToConnection> called.", 1);
+      if (application.isTraced(0)) application.trace("<NetConnectionManager connectToConnection> connectionObject: " + connectionObject, 0);
       if (connectionObject == null)
       {
-        application.trace("<NetConnectionManager connectToConnection> connectionObject is null!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager connectToConnection> connectionObject is null!", 6);
         return false;
       }
       else
       {
-        application.trace("<NetConnectionManager connectToConnection> connectionObject groupKey: " + connectionObject["groupKey"], 0);
-        application.trace("<NetConnectionManager connectToConnection> connectionObject connectionKey: " + connectionObject["connectionKey"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager connectToConnection> connectionObject groupKey: " + connectionObject["groupKey"], 0);
+        if (application.isTraced(0)) application.trace("<NetConnectionManager connectToConnection> connectionObject connectionKey: " + connectionObject["connectionKey"], 0);
       }
       prepareConnection(connectionObject);
       if (connectionObject["url"] == "")
       {
-        application.trace("<NetConnectionManager connectToConnection> url of connectionObject is empty!", 6);
+        if (application.isTraced(6)) application.trace("<NetConnectionManager connectToConnection> url of connectionObject is empty!", 6);
         return false;
       }
       closeEveryConnections(connectionObject["groupKey"]);
@@ -826,21 +826,21 @@ package com.kisscodesystems.KissAs3Fw.manager
         try
         {
           netConnection = NetConnection(connectionObject["netConnection"]);
-          application.trace("<NetConnectionManager connectToConnection> netConnection of connectionObject is found and is not empty.", 1);
+          if (application.isTraced(1)) application.trace("<NetConnectionManager connectToConnection> netConnection of connectionObject is found and is not empty.", 1);
         }
         catch (e:*)
         {
-          application.trace("<NetConnectionManager connectToConnection> exception(1): " + e, 7);
+          if (application.isTraced(7)) application.trace("<NetConnectionManager connectToConnection> exception(1): " + e, 7);
           netConnection = new NetConnection();
           connectionObject["netConnection"] = netConnection;
-          application.trace("<NetConnectionManager connectToConnection> netConnection of connectionObject is re-initialized.", 1);
+          if (application.isTraced(1)) application.trace("<NetConnectionManager connectToConnection> netConnection of connectionObject is re-initialized.", 1);
         }
       }
       else
       {
         netConnection = new NetConnection();
         connectionObject["netConnection"] = netConnection;
-        application.trace("<NetConnectionManager connectToConnection> netConnection of connectionObject is initialized.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager connectToConnection> netConnection of connectionObject is initialized.", 1);
       }
       try
       {
@@ -878,15 +878,15 @@ package com.kisscodesystems.KissAs3Fw.manager
         // this is the first server of the group being tried: the reconnectLogic counts
         // this one further every time it opens another server of the group
         connectionObject["connectAttempts"] = 1;
-        application.trace("<NetConnectionManager connectToConnection> connect method is started.", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager connectToConnection> connect method is started.", 1);
         return setDefaultConnection(connectionObject["groupKey"], connectionObject["connectionKey"]);
       }
       catch (e:*)
       {
-        application.trace("<NetConnectionManager connectToConnection> exception(6): " + e, 7);
+        if (application.isTraced(7)) application.trace("<NetConnectionManager connectToConnection> exception(6): " + e, 7);
         close(netConnection, connectionObject["onNetStatus"], connectionObject["onNetError"]);
         netConnection = null;
-        application.trace("<NetConnectionManager connectToConnection> connect method cannot be started, netConnection set to null!", 1);
+        if (application.isTraced(1)) application.trace("<NetConnectionManager connectToConnection> connect method cannot be started, netConnection set to null!", 1);
       }
       return false;
     }
@@ -895,7 +895,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     override public function destroy():void
     {
-      application.trace("<NetConnectionManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<NetConnectionManager destroy> called.", 1);
       closeAllConnections();
       super.destroy();
       toReconnect = false;

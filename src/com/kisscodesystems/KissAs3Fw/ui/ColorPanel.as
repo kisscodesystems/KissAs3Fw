@@ -69,8 +69,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function ColorPanel(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " ColorPanel> called.", 1);
-      application.trace("<" + this + " ColorPanel> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       eventColorStealFromStageStart = new Event(EnumEvents.EVENT_COLOR_STEAL_FROM_STAGE_START());
       eventColorStealFromStageStop = new Event(EnumEvents.EVENT_COLOR_STEAL_FROM_STAGE_STOP());
@@ -80,7 +80,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), contentHasToBeRebuilt);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), contentHasToBeRebuilt);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), contentHasToBeRebuilt);
-      application.trace("<" + this + " ColorPanel> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel> constructed.", 1);
     }
     /**
      * Returns the committed default color of this panel as a six character rgb string. The
@@ -90,7 +90,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getRGBColor():String
     {
-      application.trace("<" + this + " ColorPanel getRGBColor> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel getRGBColor> called.", 1);
       return String(getValue());
     }
     /**
@@ -104,9 +104,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setRGBColor(newRgbColor:String, fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " ColorPanel setRGBColor> called.", 1);
-      application.trace("<" + this + " ColorPanel setRGBColor> newRgbColor: " + newRgbColor, 0);
-      application.trace("<" + this + " ColorPanel setRGBColor> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setRGBColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setRGBColor> newRgbColor: " + newRgbColor, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setRGBColor> fireChangedEvent: " + fireChangedEvent, 0);
       const rgbColor:String = application.getUtils().colorToString(colorToNumber(newRgbColor));
       if (getValue() != rgbColor)
       {
@@ -130,8 +130,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " ColorPanel setEnabled> called.", 1);
-      application.trace("<" + this + " ColorPanel setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setEnabled> e: " + e, 0);
       super.setEnabled(e);
       setOrClearAllListeners();
     }
@@ -142,9 +142,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " ColorPanel setDw> called.", 1);
-      application.trace("<" + this + " ColorPanel setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " ColorPanel setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this panel come from the size of its own squares, so this does
@@ -153,9 +153,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " ColorPanel setDh> called.", 1);
-      application.trace("<" + this + " ColorPanel setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ColorPanel setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this panel come from the size of its own squares, so this does
@@ -165,10 +165,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ColorPanel setDwh> called.", 1);
-      application.trace("<" + this + " ColorPanel setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " ColorPanel setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ColorPanel setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setDwh> do nothing.", 1);
     }
     /**
      * Finishes the stealing that is in progress and removes the stage listeners of it when
@@ -177,8 +177,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " ColorPanel removedFromStage> called.", 1);
-      application.trace("<" + this + " ColorPanel removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel removedFromStage> e: " + e, 0);
       if (stealPixelSprite != null)
       {
         stealPixelStop();
@@ -193,7 +193,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createContent():void
     {
-      application.trace("<" + this + " ColorPanel createContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel createContent> called.", 1);
       if (application == null)
       {
         return;
@@ -303,8 +303,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function contentHasToBeRebuilt(e:Event):void
     {
-      application.trace("<" + this + " ColorPanel contentHasToBeRebuilt> called.", 1);
-      application.trace("<" + this + " ColorPanel contentHasToBeRebuilt> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel contentHasToBeRebuilt> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel contentHasToBeRebuilt> e: " + e, 0);
       createContent();
     }
     /**
@@ -316,10 +316,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createSquares(squareWidth:int, startSquaresX:int, startSquaresY:int):void
     {
-      application.trace("<" + this + " ColorPanel createSquares> called.", 1);
-      application.trace("<" + this + " ColorPanel createSquares> squareWidth: " + squareWidth, 0);
-      application.trace("<" + this + " ColorPanel createSquares> startSquaresX: " + startSquaresX, 0);
-      application.trace("<" + this + " ColorPanel createSquares> startSquaresY: " + startSquaresY, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel createSquares> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel createSquares> squareWidth: " + squareWidth, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel createSquares> startSquaresX: " + startSquaresX, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel createSquares> startSquaresY: " + startSquaresY, 0);
       removeAllSquares();
       squareArray = new Array();
       // the six values every color component of the web safe palette can take
@@ -358,8 +358,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function hexPair(step:int):String
     {
-      application.trace("<" + this + " ColorPanel hexPair> called.", 1);
-      application.trace("<" + this + " ColorPanel hexPair> step: " + step, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel hexPair> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel hexPair> step: " + step, 0);
       if (step == 12)
       {
         return "CC";
@@ -382,11 +382,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function addSquare(rgbColor:String, cx:int, cy:int, squareWidth:int):void
     {
-      application.trace("<" + this + " ColorPanel addSquare> called.", 1);
-      application.trace("<" + this + " ColorPanel addSquare> rgbColor: " + rgbColor, 0);
-      application.trace("<" + this + " ColorPanel addSquare> cx: " + cx, 0);
-      application.trace("<" + this + " ColorPanel addSquare> cy: " + cy, 0);
-      application.trace("<" + this + " ColorPanel addSquare> squareWidth: " + squareWidth, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel addSquare> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel addSquare> rgbColor: " + rgbColor, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel addSquare> cx: " + cx, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel addSquare> cy: " + cy, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel addSquare> squareWidth: " + squareWidth, 0);
       const square:BaseSprite = new BaseSprite(application);
       addChild(square);
       square.setDwh(squareWidth, squareWidth);
@@ -403,9 +403,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawSquare(square:BaseSprite, lineAlpha:Number):void
     {
-      application.trace("<" + this + " ColorPanel drawSquare> called.", 1);
-      application.trace("<" + this + " ColorPanel drawSquare> square: " + square, 0);
-      application.trace("<" + this + " ColorPanel drawSquare> lineAlpha: " + lineAlpha, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel drawSquare> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawSquare> square: " + square, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawSquare> lineAlpha: " + lineAlpha, 0);
       if (square != null)
       {
         const thickness:int = application.getComponentsConfig().getDrawOtherLineThickness();
@@ -423,7 +423,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeAllSquares():void
     {
-      application.trace("<" + this + " ColorPanel removeAllSquares> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel removeAllSquares> called.", 1);
       if (squareArray != null)
       {
         for (var i:int = 0; i < squareArray.length; i++)
@@ -446,7 +446,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function markSquare():void
     {
-      application.trace("<" + this + " ColorPanel markSquare> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel markSquare> called.", 1);
       if (squareArray != null)
       {
         var marked:Boolean = false;
@@ -471,8 +471,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawSquareOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel drawSquareOver> called.", 1);
-      application.trace("<" + this + " ColorPanel drawSquareOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel drawSquareOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawSquareOver> e: " + e, 0);
       if (e != null && e.currentTarget is BaseSprite)
       {
         drawSquare(BaseSprite(e.currentTarget), application.getComponentsConfig().getColorSquareLineAlphaMouseOver());
@@ -484,8 +484,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawSquareOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel drawSquareOut> called.", 1);
-      application.trace("<" + this + " ColorPanel drawSquareOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel drawSquareOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawSquareOut> e: " + e, 0);
       if (e != null && e.currentTarget is BaseSprite)
       {
         markSquare();
@@ -497,8 +497,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawSquareMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel drawSquareMouseDown> called.", 1);
-      application.trace("<" + this + " ColorPanel drawSquareMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel drawSquareMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawSquareMouseDown> e: " + e, 0);
       if (e != null && e.currentTarget is BaseSprite)
       {
         applyTempColor(colorToNumber(String(BaseSprite(e.currentTarget).getValue())));
@@ -510,8 +510,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawSquareDoubleClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel drawSquareDoubleClick> called.", 1);
-      application.trace("<" + this + " ColorPanel drawSquareDoubleClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel drawSquareDoubleClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawSquareDoubleClick> e: " + e, 0);
       if (e != null && e.currentTarget is BaseSprite)
       {
         setRGBColor(application.getUtils().colorToString(colorToNumber(String(BaseSprite(e.currentTarget).getValue()))));
@@ -523,7 +523,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawBitmap():void
     {
-      application.trace("<" + this + " ColorPanel drawBitmap> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel drawBitmap> called.", 1);
       if (drawnCustomSprite != null && drawnBitmapData != null)
       {
         const radius:int = application.getDynamicsConfig().getAppRadius();
@@ -550,7 +550,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function draw2Bitmap():void
     {
-      application.trace("<" + this + " ColorPanel draw2Bitmap> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel draw2Bitmap> called.", 1);
       if (drawn2CustomSprite != null && drawn2BitmapData != null)
       {
         const radius:int = application.getDynamicsConfig().getAppRadius();
@@ -576,8 +576,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayTempAndCompColor(color:Number):void
     {
-      application.trace("<" + this + " ColorPanel displayTempAndCompColor> called.", 1);
-      application.trace("<" + this + " ColorPanel displayTempAndCompColor> color: " + color, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel displayTempAndCompColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel displayTempAndCompColor> color: " + color, 0);
       compColorNumber = application.getComponentsConfig().getColorToCalcComplementer() - color;
       drawColorPanel(panelColorActual, color);
       drawColorPanel(panelColorComplementer, compColorNumber);
@@ -588,8 +588,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayDefaultColor(color:Number):void
     {
-      application.trace("<" + this + " ColorPanel displayDefaultColor> called.", 1);
-      application.trace("<" + this + " ColorPanel displayDefaultColor> color: " + color, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel displayDefaultColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel displayDefaultColor> color: " + color, 0);
       drawColorPanel(panelColorDefault, color);
     }
     /**
@@ -600,9 +600,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawColorPanel(sprite:BaseSprite, color:Number):void
     {
-      application.trace("<" + this + " ColorPanel drawColorPanel> called.", 1);
-      application.trace("<" + this + " ColorPanel drawColorPanel> sprite: " + sprite, 0);
-      application.trace("<" + this + " ColorPanel drawColorPanel> color: " + color, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel drawColorPanel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawColorPanel> sprite: " + sprite, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawColorPanel> color: " + color, 0);
       if (sprite != null)
       {
         const radius:int = application.getDynamicsConfig().getAppRadius();
@@ -621,8 +621,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function drawnCustomSpriteDoubleClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel drawnCustomSpriteDoubleClick> called.", 1);
-      application.trace("<" + this + " ColorPanel drawnCustomSpriteDoubleClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel drawnCustomSpriteDoubleClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel drawnCustomSpriteDoubleClick> e: " + e, 0);
       if (e != null && drawnBitmapData != null)
       {
         setRGBColor(application.getUtils().colorToString(drawnBitmapData.getPixel(e.localX, e.localY)));
@@ -634,7 +634,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updateBitmapColor(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel updateBitmapColor> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel updateBitmapColor> called.", 0);
       if (e != null && drawnBitmapData != null && inputRgb != null && e.buttonDown)
       {
         // the strip of the actual color is not redrawn here: that would move the very color
@@ -653,8 +653,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function update2BitmapColor(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel update2BitmapColor> called.", 1);
-      application.trace("<" + this + " ColorPanel update2BitmapColor> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel update2BitmapColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel update2BitmapColor> e: " + e, 0);
       if (e != null && drawn2BitmapData != null && e.buttonDown)
       {
         applyTempColor(drawn2BitmapData.getPixel(e.localX, e.localY));
@@ -666,8 +666,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setDefaultColor(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel setDefaultColor> called.", 1);
-      application.trace("<" + this + " ColorPanel setDefaultColor> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setDefaultColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setDefaultColor> e: " + e, 0);
       applyTempColor(colorToNumber(String(getValue())));
     }
     /**
@@ -676,8 +676,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setComplementerToTemp(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel setComplementerToTemp> called.", 1);
-      application.trace("<" + this + " ColorPanel setComplementerToTemp> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setComplementerToTemp> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setComplementerToTemp> e: " + e, 0);
       applyTempColor(compColorNumber);
     }
     /**
@@ -687,8 +687,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayCompColor(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel displayCompColor> called.", 1);
-      application.trace("<" + this + " ColorPanel displayCompColor> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel displayCompColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel displayCompColor> e: " + e, 0);
       if (inputRgb != null)
       {
         inputRgb.setLabel(application.getUtils().colorToString(compColorNumber));
@@ -701,8 +701,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displayTempColor(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel displayTempColor> called.", 1);
-      application.trace("<" + this + " ColorPanel displayTempColor> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel displayTempColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel displayTempColor> e: " + e, 0);
       if (inputRgb != null)
       {
         inputRgb.setLabel(application.getUtils().colorToString(tempColorNumber));
@@ -715,8 +715,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function applyTempColor(color:Number):void
     {
-      application.trace("<" + this + " ColorPanel applyTempColor> called.", 1);
-      application.trace("<" + this + " ColorPanel applyTempColor> color: " + color, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel applyTempColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel applyTempColor> color: " + color, 0);
       if (inputRgb != null)
       {
         tempColorNumber = color;
@@ -733,8 +733,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function onChangeInputRgbText(e:Event):void
     {
-      application.trace("<" + this + " ColorPanel onChangeInputRgbText> called.", 1);
-      application.trace("<" + this + " ColorPanel onChangeInputRgbText> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel onChangeInputRgbText> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel onChangeInputRgbText> e: " + e, 0);
       if (inputRgb != null)
       {
         inputRgb.setTextToUpperCase();
@@ -752,8 +752,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function inputRgbChanged(e:Event):void
     {
-      application.trace("<" + this + " ColorPanel inputRgbChanged> called.", 1);
-      application.trace("<" + this + " ColorPanel inputRgbChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel inputRgbChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel inputRgbChanged> e: " + e, 0);
       if (inputRgb != null)
       {
         acceptNewColorButtonPressed();
@@ -765,8 +765,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function acceptNewColorButtonPressed(e:Event = null):void
     {
-      application.trace("<" + this + " ColorPanel acceptNewColorButtonPressed> called.", 1);
-      application.trace("<" + this + " ColorPanel acceptNewColorButtonPressed> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel acceptNewColorButtonPressed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel acceptNewColorButtonPressed> e: " + e, 0);
       if (acceptNewColorButton != null && inputRgb != null)
       {
         setRGBColor(inputRgb.getText());
@@ -780,8 +780,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stealPixel(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel stealPixel> called.", 1);
-      application.trace("<" + this + " ColorPanel stealPixel> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel stealPixel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel stealPixel> e: " + e, 0);
       if (stage != null && inputRgb != null)
       {
         // the stage has to stand still before the snapshot of it is taken below
@@ -795,6 +795,7 @@ package com.kisscodesystems.KissAs3Fw.ui
         application.addChild(stealPixelSprite);
         stageResized();
         stealPixelColorText = new TextLabel(application);
+        stealPixelColorText.setPaddingEnabled(false);
         application.addChild(stealPixelColorText);
         stealPixelColorText.setLabel(application.getUtils().colorToString(stealPixelBitmapData.getPixel(stage.mouseX, stage.mouseY)));
         stealPixelColorText.setCxy(stage.mouseX + colorStealTextCDelta
@@ -810,8 +811,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getColorFromStage(e:Event):void
     {
-      application.trace("<" + this + " ColorPanel getColorFromStage> called.", 1);
-      application.trace("<" + this + " ColorPanel getColorFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel getColorFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel getColorFromStage> e: " + e, 0);
       if (stealPixelBitmapData != null && stage != null)
       {
         applyTempColor(stealPixelBitmapData.getPixel(stage.mouseX, stage.mouseY));
@@ -824,7 +825,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stealPixelMouseMove(e:MouseEvent):void
     {
-      application.trace("<" + this + " ColorPanel stealPixelMouseMove> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel stealPixelMouseMove> called.", 0);
       if (stealPixelColorText != null && stealPixelBitmapData != null && stage != null)
       {
         stealPixelColorText.setLabel(application.getUtils().colorToString(stealPixelBitmapData.getPixel(stage.mouseX, stage.mouseY)));
@@ -849,8 +850,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stealPixelKeyUp(e:KeyboardEvent):void
     {
-      application.trace("<" + this + " ColorPanel stealPixelKeyUp> called.", 1);
-      application.trace("<" + this + " ColorPanel stealPixelKeyUp> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel stealPixelKeyUp> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel stealPixelKeyUp> e: " + e, 0);
       if (e != null)
       {
         if (e.keyCode == Keyboard.ESCAPE)
@@ -867,8 +868,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageResized(e:Event = null):void
     {
-      application.trace("<" + this + " ColorPanel stageResized> called.", 1);
-      application.trace("<" + this + " ColorPanel stageResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel stageResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel stageResized> e: " + e, 0);
       if (stage != null && stealPixelSprite != null)
       {
         // the displayed color itself has to be left out of the snapshot
@@ -898,7 +899,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stealPixelStop():void
     {
-      application.trace("<" + this + " ColorPanel stealPixelStop> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel stealPixelStop> called.", 1);
       removeStealPixelStageListeners();
       if (stealPixelColorText != null)
       {
@@ -937,8 +938,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setBackgroundPixelStealing(b:Boolean):void
     {
-      application.trace("<" + this + " ColorPanel setBackgroundPixelStealing> called.", 1);
-      application.trace("<" + this + " ColorPanel setBackgroundPixelStealing> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setBackgroundPixelStealing> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel setBackgroundPixelStealing> b: " + b, 0);
       if (application.getBackground() != null)
       {
         application.getBackground().stealPixel(b);
@@ -949,7 +950,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeStealPixelStageListeners():void
     {
-      application.trace("<" + this + " ColorPanel removeStealPixelStageListeners> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel removeStealPixelStageListeners> called.", 1);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, getColorFromStage);
@@ -963,7 +964,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setOrClearAllListeners():void
     {
-      application.trace("<" + this + " ColorPanel setOrClearAllListeners> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel setOrClearAllListeners> called.", 1);
       if (acceptNewColorButton != null)
       {
         acceptNewColorButton.setEnabled(getEnabled());
@@ -986,7 +987,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function addAllListeners():void
     {
-      application.trace("<" + this + " ColorPanel addAllListeners> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel addAllListeners> called.", 1);
       if (panelColorActual != null)
       {
         panelColorActual.addEventListener(MouseEvent.MOUSE_DOWN, stealPixel);
@@ -1028,7 +1029,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeAllListeners():void
     {
-      application.trace("<" + this + " ColorPanel removeAllListeners> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel removeAllListeners> called.", 1);
       if (panelColorActual != null)
       {
         panelColorActual.removeEventListener(MouseEvent.MOUSE_DOWN, stealPixel);
@@ -1067,8 +1068,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeSquareListeners(square:BaseSprite):void
     {
-      application.trace("<" + this + " ColorPanel removeSquareListeners> called.", 1);
-      application.trace("<" + this + " ColorPanel removeSquareListeners> square: " + square, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel removeSquareListeners> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel removeSquareListeners> square: " + square, 0);
       if (square != null)
       {
         square.removeEventListener(MouseEvent.MOUSE_DOWN, drawSquareMouseDown);
@@ -1084,8 +1085,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function colorToNumber(rgbColor:String):Number
     {
-      application.trace("<" + this + " ColorPanel colorToNumber> called.", 1);
-      application.trace("<" + this + " ColorPanel colorToNumber> rgbColor: " + rgbColor, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel colorToNumber> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel colorToNumber> rgbColor: " + rgbColor, 0);
       // the text input can stand empty or can hold a part of a color only, and the number of
       // an unpadded one of those would be NaN, poisoning every color of this panel from then
       const padded:String = application.getComponentsConfig().getColorRgbInputZeros() + (rgbColor == null ? "" : rgbColor);
@@ -1100,8 +1101,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " ColorPanel destroy> called.", 1);
-      application.trace("<" + this + " ColorPanel destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ColorPanel destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       if (stealPixelSprite != null)
       {
         stealPixelStop();
@@ -1115,7 +1116,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), contentHasToBeRebuilt);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), contentHasToBeRebuilt);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), contentHasToBeRebuilt);
-      application.trace("<" + this + " ColorPanel destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       eventColorStealFromStageStart.stopImmediatePropagation();
       eventColorStealFromStageStop.stopImmediatePropagation();
@@ -1135,10 +1136,10 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         squareArray.splice(0);
       }
-      application.trace("<" + this + " ColorPanel destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " ColorPanel destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ColorPanel destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       inputRgb = null;
       acceptNewColorButton = null;

@@ -32,6 +32,9 @@ package com.kisscodesystems.KissAs3Fw.suite
   {
     private var changedCount:int = 0;
     private var steppedCount:int = 0;
+    // the picker narrowed by its first resize, and the width it is narrowed to, 0 for none
+    private var narrowed:DatePicker = null;
+    private var narrowDw:int = 0;
     /**
      * Constructs the suite.
      * @param applicationRef the main application reference
@@ -108,6 +111,22 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertEquals("the closed DatePicker is as tall as its label again", closedDh, datePicker.getDh());
       assertEquals("the closed DatePicker is as wide as it has been asked for"
         , expectedDw(300), datePicker.getDw());
+      // narrowed by its holder while it opens (a scroll coming alive by its height keeps
+      // its content out from under its side strips): as tall as its open panel still
+      datePicker.open();
+      const openDh:int = datePicker.getDh();
+      datePicker.close();
+      narrowed = datePicker;
+      narrowDw = 60;
+      datePicker.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), narrowOnce);
+      datePicker.open();
+      datePicker.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), narrowOnce);
+      assertEquals("narrowed while it opens: as tall as its open panel", openDh, datePicker.getDh());
+      datePicker.close();
+      narrowDw = 0;
+      narrowed = null;
+      datePicker.setDw(300);
+      assertEquals("closed: as tall as its label", closedDh, datePicker.getDh());
       // the height comes from the label or from the panel, so its setters do nothing
       datePicker.setDh(900);
       datePicker.setDwh(900, 900);
@@ -167,6 +186,19 @@ package com.kisscodesystems.KissAs3Fw.suite
       changedCount++;
     }
     /**
+     * Narrows the resized picker to narrowDw once, the way a content holding it does.
+     * @param e the dimensions changed event of the picker
+     */
+    private function narrowOnce(e:Event):void
+    {
+      if (narrowDw > 0)
+      {
+        const dw:int = narrowDw;
+        narrowDw = 0;
+        narrowed.setDw(dw);
+      }
+    }
+    /**
      * Frees everything this suite holds.
      */
     override public function destroy():void
@@ -178,6 +210,8 @@ package com.kisscodesystems.KissAs3Fw.suite
       // 4: every reference and value should be reset to null, 0 or false.
       changedCount = 0;
       steppedCount = 0;
+      narrowed = null;
+      narrowDw = 0;
     }
   }
 }

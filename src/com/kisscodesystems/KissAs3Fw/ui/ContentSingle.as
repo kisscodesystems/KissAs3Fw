@@ -26,6 +26,10 @@
  * - an element that does not count in the cell dimensions can be set to fill its
  *   own cell, taking the position and the dimensions of that whole cell
  * - the dimensions of the content are recalculated from the elements
+ * - the edge insets changed event of the scroll is forwarded: the elements of the content
+ *   are kept out from under the side strips of that scroll at the ends of the scrolling,
+ *   and the width left between those strips changes with them, see the getContentDw of
+ *   the ContentMultiple
  */
 package com.kisscodesystems.KissAs3Fw.ui
 {
@@ -60,13 +64,6 @@ package com.kisscodesystems.KissAs3Fw.ui
     private var reposElementsInProgress:Boolean = false;
     private var reposElementsPending:Boolean = false;
     public var enableScrollingFromOthers:Boolean = true;
-    // The content is cached as a bitmap during a glide only when it is at most this many times
-    // larger than the visible area. The whole content is drawn into that bitmap when the glide
-    // begins, and drawn again whenever anything changes in it, so a larger one would cost more
-    // than drawing only its visible part on every frame, and it would hold a lot of memory.
-    private static const CACHE_MAX_SCREENS:Number = 3;
-    // The largest side of a bitmap the runtime can cache a display object into.
-    private static const CACHE_MAX_SIDE:int = 8191;
     /**
      * Constructs the ContentSingle object and builds up its base scroll and base sprite.
      * @param applicationRef the main application reference
@@ -74,8 +71,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function ContentSingle(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " ContentSingle> called.", 1);
-      application.trace("<" + this + " ContentSingle> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle> applicationRef: " + applicationRef, 0);
       elementsArray = new Array();
       sizeConsidersArray = new Array();
       cellIndexesArray = new Array();
@@ -90,15 +87,14 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseSprite = new BaseSprite(application);
       baseScroll.getContent().addChild(baseSprite);
       baseSprite.mask = baseScroll.getMask();
-      baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_CACHE_BEGIN(), cacheBeginContent);
-      baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_CACHE_END(), cacheEndContent);
       baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_CX_CHANGED(), reposContentX);
       baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_CY_CHANGED(), reposContentY);
+      baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_EDGE_INSETS_CHANGED(), edgeInsetsChanged);
       baseSprite.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), contentResized);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), marginChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_WIDGET_MODE_CHANGED(), contentResized);
-      application.trace("<" + this + " ContentSingle> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle> constructed.", 1);
     }
     /**
      * Returns the base scroll object of this content.
@@ -121,7 +117,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getAutomaticPositioning():Boolean
     {
-      application.trace("<" + this + " ContentSingle getAutomaticPositioning> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getAutomaticPositioning> called.", 1);
       if (orientation == EnumOrientations.ORIENTATION_MANUAL())
       {
         return false;
@@ -151,8 +147,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setGapFactor(factor:int):void
     {
-      application.trace("<" + this + " ContentSingle setGapFactor> called.", 1);
-      application.trace("<" + this + " ContentSingle setGapFactor> factor: " + factor, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setGapFactor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setGapFactor> factor: " + factor, 0);
       if (factor >= 0 && gapFactor != factor)
       {
         gapFactor = factor;
@@ -172,8 +168,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementsFix(es:int):void
     {
-      application.trace("<" + this + " ContentSingle setElementsFix> called.", 1);
-      application.trace("<" + this + " ContentSingle setElementsFix> es: " + es, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setElementsFix> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementsFix> es: " + es, 0);
       if (elementsFix != es)
       {
         elementsFix = es;
@@ -193,8 +189,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setOrientation(o:String):void
     {
-      application.trace("<" + this + " ContentSingle setOrientation> called.", 1);
-      application.trace("<" + this + " ContentSingle setOrientation> o: " + o, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setOrientation> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setOrientation> o: " + o, 0);
       if (orientation != o)
       {
         if (o == EnumOrientations.ORIENTATION_VERTICAL()
@@ -216,10 +212,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setContentPosition(newCxContent:int, newCyContent:int, toDispatchEvents:Boolean):void
     {
-      application.trace("<" + this + " ContentSingle setContentPosition> called.", 1);
-      application.trace("<" + this + " ContentSingle setContentPosition> newCxContent: " + newCxContent, 0);
-      application.trace("<" + this + " ContentSingle setContentPosition> newCyContent: " + newCyContent, 0);
-      application.trace("<" + this + " ContentSingle setContentPosition> toDispatchEvents: " + toDispatchEvents, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setContentPosition> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setContentPosition> newCxContent: " + newCxContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setContentPosition> newCyContent: " + newCyContent, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setContentPosition> toDispatchEvents: " + toDispatchEvents, 0);
       baseScroll.setContentPosition(newCxContent, newCyContent, toDispatchEvents);
     }
     /**
@@ -243,9 +239,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setDwhContent(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ContentSingle setDwhContent> called.", 1);
-      application.trace("<" + this + " ContentSingle setDwhContent> newdw: " + newdw, 0);
-      application.trace("<" + this + " ContentSingle setDwhContent> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setDwhContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setDwhContent> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setDwhContent> newdh: " + newdh, 0);
       baseScroll.setDwhContent(newdw, newdh);
     }
     /**
@@ -254,8 +250,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getCellIndex(displayObject:DisplayObject):int
     {
-      application.trace("<" + this + " ContentSingle getCellIndex> called.", 1);
-      application.trace("<" + this + " ContentSingle getCellIndex> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getCellIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getCellIndex> displayObject: " + displayObject, 0);
       const index:int = getIndexOfElement(displayObject);
       if (index > -1)
       {
@@ -270,9 +266,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function changeCellIndex(displayObject:DisplayObject, cellIndex:int):void
     {
-      application.trace("<" + this + " ContentSingle changeCellIndex> called.", 1);
-      application.trace("<" + this + " ContentSingle changeCellIndex> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " ContentSingle changeCellIndex> cellIndex: " + cellIndex, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle changeCellIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle changeCellIndex> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle changeCellIndex> cellIndex: " + cellIndex, 0);
       const index:int = getIndexOfElement(displayObject);
       if (index > -1)
       {
@@ -287,8 +283,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getElementAlignHorizontal(displayObject:DisplayObject):String
     {
-      application.trace("<" + this + " ContentSingle getElementAlignHorizontal> called.", 1);
-      application.trace("<" + this + " ContentSingle getElementAlignHorizontal> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getElementAlignHorizontal> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getElementAlignHorizontal> displayObject: " + displayObject, 0);
       const index:int = getIndexOfElement(displayObject);
       if (index > -1)
       {
@@ -309,9 +305,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementAlignHorizontal(displayObject:DisplayObject, align:String):void
     {
-      application.trace("<" + this + " ContentSingle setElementAlignHorizontal> called.", 1);
-      application.trace("<" + this + " ContentSingle setElementAlignHorizontal> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " ContentSingle setElementAlignHorizontal> align: " + align, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setElementAlignHorizontal> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementAlignHorizontal> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementAlignHorizontal> align: " + align, 0);
       if (align == EnumAligns.ALIGN_LEFT()
         || align == EnumAligns.ALIGN_CENTER()
         || align == EnumAligns.ALIGN_RIGHT())
@@ -331,8 +327,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getElementAlignVertical(displayObject:DisplayObject):String
     {
-      application.trace("<" + this + " ContentSingle getElementAlignVertical> called.", 1);
-      application.trace("<" + this + " ContentSingle getElementAlignVertical> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getElementAlignVertical> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getElementAlignVertical> displayObject: " + displayObject, 0);
       const index:int = getIndexOfElement(displayObject);
       if (index > -1)
       {
@@ -352,9 +348,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementAlignVertical(displayObject:DisplayObject, align:String):void
     {
-      application.trace("<" + this + " ContentSingle setElementAlignVertical> called.", 1);
-      application.trace("<" + this + " ContentSingle setElementAlignVertical> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " ContentSingle setElementAlignVertical> align: " + align, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setElementAlignVertical> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementAlignVertical> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementAlignVertical> align: " + align, 0);
       if (align == EnumAligns.ALIGN_TOP()
         || align == EnumAligns.ALIGN_MIDDLE()
         || align == EnumAligns.ALIGN_BOTTOM())
@@ -373,8 +369,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getElementFill(displayObject:DisplayObject):Boolean
     {
-      application.trace("<" + this + " ContentSingle getElementFill> called.", 1);
-      application.trace("<" + this + " ContentSingle getElementFill> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getElementFill> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getElementFill> displayObject: " + displayObject, 0);
       const index:int = getIndexOfElement(displayObject);
       if (index > -1)
       {
@@ -398,9 +394,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementFill(displayObject:DisplayObject, fill:Boolean):void
     {
-      application.trace("<" + this + " ContentSingle setElementFill> called.", 1);
-      application.trace("<" + this + " ContentSingle setElementFill> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " ContentSingle setElementFill> fill: " + fill, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setElementFill> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementFill> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementFill> fill: " + fill, 0);
       const index:int = getIndexOfElement(displayObject);
       if (index > -1 && fillsArray[index] != fill)
       {
@@ -415,8 +411,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getElementDock(displayObject:DisplayObject):String
     {
-      application.trace("<" + this + " ContentSingle getElementDock> called.", 1);
-      application.trace("<" + this + " ContentSingle getElementDock> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getElementDock> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getElementDock> displayObject: " + displayObject, 0);
       const index:int = getIndexOfElement(displayObject);
       if (index > -1)
       {
@@ -434,9 +430,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setElementDock(displayObject:DisplayObject, dock:String):void
     {
-      application.trace("<" + this + " ContentSingle setElementDock> called.", 1);
-      application.trace("<" + this + " ContentSingle setElementDock> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " ContentSingle setElementDock> dock: " + dock, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setElementDock> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDock> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDock> dock: " + dock, 0);
       if (dock == EnumDocks.DOCK_TOP()
         || dock == EnumDocks.DOCK_BOTTOM()
         || dock == EnumDocks.DOCK_LEFT()
@@ -460,11 +456,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function addToContent(displayObject:DisplayObject, cellIndex:int, sizeConsider:Boolean = true, to0:Boolean = false):void
     {
-      application.trace("<" + this + " ContentSingle addToContent> called.", 1);
-      application.trace("<" + this + " ContentSingle addToContent> displayObject: " + displayObject, 0);
-      application.trace("<" + this + " ContentSingle addToContent> cellIndex: " + cellIndex, 0);
-      application.trace("<" + this + " ContentSingle addToContent> sizeConsider: " + sizeConsider, 0);
-      application.trace("<" + this + " ContentSingle addToContent> to0: " + to0, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle addToContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle addToContent> displayObject: " + displayObject, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle addToContent> cellIndex: " + cellIndex, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle addToContent> sizeConsider: " + sizeConsider, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle addToContent> to0: " + to0, 0);
       if (!baseSprite.contains(displayObject))
       {
         elementsArray.push(displayObject);
@@ -496,8 +492,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function removeFromContent(displayObject:DisplayObject):void
     {
-      application.trace("<" + this + " ContentSingle removeFromContent> called.", 1);
-      application.trace("<" + this + " ContentSingle removeFromContent> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle removeFromContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle removeFromContent> displayObject: " + displayObject, 0);
       const index:int = getIndexOfElement(displayObject);
       if (index != -1)
       {
@@ -529,7 +525,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function contentDimensionsRecalculation():void
     {
-      application.trace("<" + this + " ContentSingle contentDimensionsRecalculation> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle contentDimensionsRecalculation> called.", 1);
       const dimensions:Array = contentDimensionsRecalculationOnSprite(baseSprite);
       baseSprite.setDwh(dimensions[0], dimensions[1]);
     }
@@ -539,8 +535,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " ContentSingle setDw> called.", 1);
-      application.trace("<" + this + " ContentSingle setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setDw> newdw: " + newdw, 0);
       if (getDw() != newdw)
       {
         super.setDw(newdw);
@@ -554,8 +550,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " ContentSingle setDh> called.", 1);
-      application.trace("<" + this + " ContentSingle setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setDh> newdh: " + newdh, 0);
       if (getDh() != newdh)
       {
         super.setDh(newdh);
@@ -570,9 +566,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ContentSingle setDwh> called.", 1);
-      application.trace("<" + this + " ContentSingle setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " ContentSingle setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setDwh> newdh: " + newdh, 0);
       if (getDw() != newdw || getDh() != newdh)
       {
         super.setDwh(newdw, newdh);
@@ -585,10 +581,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function toBottom():void
     {
-      application.trace("<" + this + " ContentSingle toBottom> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle toBottom> called.", 1);
       if (baseScroll != null)
       {
-        baseScroll.setContentPosition(baseScroll.getCxContent(), baseScroll.getDh() - baseScroll.getDhContent(), true);
+        baseScroll.setContentPosition(baseScroll.getCxContent(), baseScroll.getMinCyContent(), true);
       }
     }
     /**
@@ -596,10 +592,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function toTop():void
     {
-      application.trace("<" + this + " ContentSingle toTop> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle toTop> called.", 1);
       if (baseScroll != null)
       {
-        baseScroll.setContentPosition(baseScroll.getCxContent(), 0, true);
+        baseScroll.setContentPosition(baseScroll.getCxContent(), baseScroll.getMaxCyContent(), true);
       }
     }
     /**
@@ -607,10 +603,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function toRight():void
     {
-      application.trace("<" + this + " ContentSingle toRight> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle toRight> called.", 1);
       if (baseScroll != null)
       {
-        baseScroll.setContentPosition(baseScroll.getDw() - baseScroll.getDwContent(), baseScroll.getCyContent(), true);
+        baseScroll.setContentPosition(baseScroll.getMinCxContent(), baseScroll.getCyContent(), true);
       }
     }
     /**
@@ -618,10 +614,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function toLeft():void
     {
-      application.trace("<" + this + " ContentSingle toLeft> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle toLeft> called.", 1);
       if (baseScroll != null)
       {
-        baseScroll.setContentPosition(0, baseScroll.getCyContent(), true);
+        baseScroll.setContentPosition(baseScroll.getMaxCxContent(), baseScroll.getCyContent(), true);
       }
     }
     /**
@@ -631,8 +627,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getIndexOfElement(displayObject:DisplayObject):int
     {
-      application.trace("<" + this + " ContentSingle getIndexOfElement> called.", 1);
-      application.trace("<" + this + " ContentSingle getIndexOfElement> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getIndexOfElement> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getIndexOfElement> displayObject: " + displayObject, 0);
       if (displayObject != null && elementsArray != null)
       {
         return elementsArray.indexOf(displayObject);
@@ -647,8 +643,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getDispatcherOfElement(displayObject:DisplayObject):BaseEventDispatcher
     {
-      application.trace("<" + this + " ContentSingle getDispatcherOfElement> called.", 1);
-      application.trace("<" + this + " ContentSingle getDispatcherOfElement> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getDispatcherOfElement> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getDispatcherOfElement> displayObject: " + displayObject, 0);
       if (displayObject is BaseSprite)
       {
         return BaseSprite(displayObject).getBaseEventDispatcher();
@@ -665,8 +661,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposContentX(e:Event):void
     {
-      application.trace("<" + this + " ContentSingle reposContentX> called.", 1);
-      application.trace("<" + this + " ContentSingle reposContentX> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle reposContentX> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle reposContentX> e: " + e, 0);
       baseSprite.setCx(baseScroll.getCxContent());
     }
     /**
@@ -675,41 +671,21 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposContentY(e:Event):void
     {
-      application.trace("<" + this + " ContentSingle reposContentY> called.", 1);
-      application.trace("<" + this + " ContentSingle reposContentY> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle reposContentY> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle reposContentY> e: " + e, 0);
       baseSprite.setCy(baseScroll.getCyContent());
     }
     /**
-     * Turns the bitmap caching of the content on before a glide begins, if the content is
-     * small enough for it, see CACHE_MAX_SCREENS.
-     * @param e the content cache begin event
+     * Forwards the edge insets changed event of the scroll: the width left between the side
+     * strips of that scroll has changed, so a content laid out to that width has to be laid
+     * out again.
+     * @param e the edge insets changed event of the scroll
      */
-    private function cacheBeginContent(e:Event):void
+    private function edgeInsetsChanged(e:Event):void
     {
-      application.trace("<" + this + " ContentSingle cacheBeginContent> called.", 1);
-      application.trace("<" + this + " ContentSingle cacheBeginContent> e: " + e, 0);
-      const dw:int = baseSprite.getDw();
-      const dh:int = baseSprite.getDh();
-      if (dw <= CACHE_MAX_SIDE && dh <= CACHE_MAX_SIDE
-          && dw * dh <= CACHE_MAX_SCREENS * baseScroll.getDw() * baseScroll.getDh())
-      {
-        application.trace("<" + this + " ContentSingle cacheBeginContent> conditions OK.", 1);
-        baseSprite.cacheAsBitmap = true;
-      }
-    }
-    /**
-     * Turns the bitmap caching of the content off after the glide has ended, so a content
-     * standing still is not drawn again as a whole on every change of it.
-     * @param e the content cache end event
-     */
-    private function cacheEndContent(e:Event):void
-    {
-      application.trace("<" + this + " ContentSingle cacheEndContent> called.", 1);
-      application.trace("<" + this + " ContentSingle cacheEndContent> e: " + e, 0);
-      if (baseSprite != null)
-      {
-        baseSprite.cacheAsBitmap = false;
-      }
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle edgeInsetsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle edgeInsetsChanged> e: " + e, 0);
+      getBaseEventDispatcher().dispatchEvent(e);
     }
     /**
      * Repositions the elements after the application margin has been changed.
@@ -717,8 +693,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function marginChanged(e:Event):void
     {
-      application.trace("<" + this + " ContentSingle marginChanged> called.", 1);
-      application.trace("<" + this + " ContentSingle marginChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle marginChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle marginChanged> e: " + e, 0);
       reposElements();
     }
     /**
@@ -727,8 +703,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paddingChanged(e:Event):void
     {
-      application.trace("<" + this + " ContentSingle paddingChanged> called.", 1);
-      application.trace("<" + this + " ContentSingle paddingChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle paddingChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle paddingChanged> e: " + e, 0);
       reposElements();
     }
     /**
@@ -737,8 +713,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function contentResized(e:Event):void
     {
-      application.trace("<" + this + " ContentSingle contentResized> called.", 1);
-      application.trace("<" + this + " ContentSingle contentResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle contentResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle contentResized> e: " + e, 0);
       const insideMobileWidgets:Boolean = !application.getDynamicsConfig().weAreInDesktopMode()
         && parent is ContentMultiple && parent.parent is Widgets;
       if (baseScroll != null)
@@ -759,8 +735,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getElementDw(index:int):int
     {
-      application.trace("<" + this + " ContentSingle getElementDw> called.", 1);
-      application.trace("<" + this + " ContentSingle getElementDw> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getElementDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getElementDw> index: " + index, 0);
       if (elementsArray[index] is BaseSprite)
       {
         return BaseSprite(elementsArray[index]).getDw();
@@ -780,8 +756,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getElementDh(index:int):int
     {
-      application.trace("<" + this + " ContentSingle getElementDh> called.", 1);
-      application.trace("<" + this + " ContentSingle getElementDh> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getElementDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getElementDh> index: " + index, 0);
       if (elementsArray[index] is BaseSprite)
       {
         return BaseSprite(elementsArray[index]).getDh();
@@ -803,9 +779,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setElementDw(index:int, newdw:int):void
     {
-      application.trace("<" + this + " ContentSingle setElementDw> called.", 1);
-      application.trace("<" + this + " ContentSingle setElementDw> index: " + index, 0);
-      application.trace("<" + this + " ContentSingle setElementDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setElementDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDw> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDw> newdw: " + newdw, 0);
       if (elementsArray[index] is BaseSprite)
       {
         BaseSprite(elementsArray[index]).setDw(newdw);
@@ -827,9 +803,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setElementDh(index:int, newdh:int):void
     {
-      application.trace("<" + this + " ContentSingle setElementDh> called.", 1);
-      application.trace("<" + this + " ContentSingle setElementDh> index: " + index, 0);
-      application.trace("<" + this + " ContentSingle setElementDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setElementDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDh> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDh> newdh: " + newdh, 0);
       if (elementsArray[index] is BaseSprite)
       {
         BaseSprite(elementsArray[index]).setDh(newdh);
@@ -851,10 +827,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setElementDwh(index:int, newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ContentSingle setElementDwh> called.", 1);
-      application.trace("<" + this + " ContentSingle setElementDwh> index: " + index, 0);
-      application.trace("<" + this + " ContentSingle setElementDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " ContentSingle setElementDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle setElementDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDwh> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle setElementDwh> newdh: " + newdh, 0);
       if (elementsArray[index] is BaseSprite)
       {
         BaseSprite(elementsArray[index]).setDwh(newdw, newdh);
@@ -877,8 +853,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function isElementFilling(index:int):Boolean
     {
-      application.trace("<" + this + " ContentSingle isElementFilling> called.", 1);
-      application.trace("<" + this + " ContentSingle isElementFilling> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle isElementFilling> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle isElementFilling> index: " + index, 0);
       return fillsArray[index] && !sizeConsidersArray[index];
     }
     /**
@@ -889,9 +865,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getAlignOffset(align:String, freeSpace:int):int
     {
-      application.trace("<" + this + " ContentSingle getAlignOffset> called.", 1);
-      application.trace("<" + this + " ContentSingle getAlignOffset> align: " + align, 0);
-      application.trace("<" + this + " ContentSingle getAlignOffset> freeSpace: " + freeSpace, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle getAlignOffset> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getAlignOffset> align: " + align, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle getAlignOffset> freeSpace: " + freeSpace, 0);
       if (freeSpace > 0)
       {
         if (align == EnumAligns.ALIGN_CENTER() || align == EnumAligns.ALIGN_MIDDLE())
@@ -915,11 +891,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposElements(e:Event = null):void
     {
-      application.trace("<" + this + " ContentSingle reposElements> called.", 1);
-      application.trace("<" + this + " ContentSingle reposElements> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle reposElements> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle reposElements> e: " + e, 0);
       if (reposElementsInProgress)
       {
-        application.trace("<" + this + " ContentSingle reposElements> running already, this call is postponed.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " ContentSingle reposElements> running already, this call is postponed.", 0);
         reposElementsPending = true;
         return;
       }
@@ -959,7 +935,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposElementsInCells():void
     {
-      application.trace("<" + this + " ContentSingle reposElementsInCells> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle reposElementsInCells> called.", 1);
       var i:int = 0;
       var a:int = 0;
       var b:int = 0;
@@ -1124,10 +1100,12 @@ package com.kisscodesystems.KissAs3Fw.ui
               cellConsumeds[cellIndex] += getElementDh(i);
             }
           }
-          // a label stands a padding under the top of its cell to be in one line with
-          // the text of the element next to it, but a vertical align other than the
-          // default one tells where that label has to stand, so it is left alone then
-          if (elementsArray[i] is TextLabel && alignsVerticalArray[i] == EnumAligns.ALIGN_TOP())
+          // a label of no padding of its own stands a padding under the top of its cell to
+          // be in one line with the text of the element next to it, but a vertical align
+          // other than the default one tells where that label has to stand, so it is left
+          // alone then. A label carrying its padding is in one line with that text already
+          if (elementsArray[i] is TextLabel && !TextLabel(elementsArray[i]).getPaddingEnabled()
+            && alignsVerticalArray[i] == EnumAligns.ALIGN_TOP())
           {
             curry += application.getDynamicsConfig().getAppPadding();
           }
@@ -1148,7 +1126,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposElementsFlowing():void
     {
-      application.trace("<" + this + " ContentSingle reposElementsFlowing> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle reposElementsFlowing> called.", 1);
       var i:int = 0;
       var rowIndex:int = 0;
       var currx:int = 0;
@@ -1217,7 +1195,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposElementsDocked():void
     {
-      application.trace("<" + this + " ContentSingle reposElementsDocked> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle reposElementsDocked> called.", 1);
       var i:int = 0;
       var stripDw:int = 0;
       var stripDh:int = 0;
@@ -1292,7 +1270,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function updateCxyOfElements():void
     {
-      application.trace("<" + this + " ContentSingle updateCxyOfElements> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle updateCxyOfElements> called.", 1);
       for (var i:int = 0; i < elementsArray.length; i++)
       {
         if (elementsArray[i] is BaseSprite)
@@ -1312,7 +1290,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function containerResized():void
     {
-      application.trace("<" + this + " ContentSingle containerResized> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle containerResized> called.", 1);
       if (orientation == EnumOrientations.ORIENTATION_FLOW()
         || orientation == EnumOrientations.ORIENTATION_DOCK())
       {
@@ -1332,8 +1310,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function contentDimensionsRecalculationOnSprite(sprite:BaseSprite):Array
     {
-      application.trace("<" + this + " ContentSingle contentDimensionsRecalculationOnSprite> called.", 1);
-      application.trace("<" + this + " ContentSingle contentDimensionsRecalculationOnSprite> sprite: " + sprite, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle contentDimensionsRecalculationOnSprite> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle contentDimensionsRecalculationOnSprite> sprite: " + sprite, 0);
       var maxw:int = 0;
       var maxh:int = 0;
       for (var i:int = 0; i < sprite.numChildren; i++)
@@ -1372,12 +1350,12 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " ContentSingle destroy> called.", 1);
-      application.trace("<" + this + " ContentSingle destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentSingle destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_MARGIN_CHANGED(), marginChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_WIDGET_MODE_CHANGED(), contentResized);
-      application.trace("<" + this + " ContentSingle destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventElementsRepositioned.stopImmediatePropagation();
       elementsArray.splice(0);
       sizeConsidersArray.splice(0);
@@ -1386,7 +1364,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       alignsVerticalArray.splice(0);
       fillsArray.splice(0);
       docksArray.splice(0);
-      application.trace("<" + this + " ContentSingle destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentSingle destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       baseSprite = null;
       baseScroll = null;

@@ -64,6 +64,7 @@ package com.kisscodesystems.KissAs3Fw.manager
     private var refresharrowBitmap:Bitmap;
     private var rightarrowBitmap:Bitmap;
     private var rubberBitmap:Bitmap;
+    private var searchBitmap:Bitmap;
     private var settingsBitmap:Bitmap;
     private var soundhighBitmap:Bitmap;
     private var soundlowBitmap:Bitmap;
@@ -134,6 +135,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       refresharrowBitmap = new files.refresharrowClass() as Bitmap;
       rightarrowBitmap = new files.rightarrowClass() as Bitmap;
       rubberBitmap = new files.rubberClass() as Bitmap;
+      searchBitmap = new files.searchClass() as Bitmap;
       settingsBitmap = new files.settingsClass() as Bitmap;
       soundhighBitmap = new files.soundhighClass() as Bitmap;
       soundlowBitmap = new files.soundlowClass() as Bitmap;
@@ -151,7 +153,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       uparrowBitmap = new files.uparrowClass() as Bitmap;
       warningBitmap = new files.warningClass() as Bitmap;
       watchBitmap = new files.watchClass() as Bitmap;
-      application.trace("<IconManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<IconManager> constructed.", 1);
     }
     protected function transformBitmapData(bitmap:Bitmap, textType:String, iconSize:int):BitmapData
     {
@@ -231,6 +233,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       else if (iconType == "refresharrow") return transformBitmapData(refresharrowBitmap, textType, iconSize);
       else if (iconType == "rightarrow") return transformBitmapData(rightarrowBitmap, textType, iconSize);
       else if (iconType == "rubber") return transformBitmapData(rubberBitmap, textType, iconSize);
+      else if (iconType == "search") return transformBitmapData(searchBitmap, textType, iconSize);
       else if (iconType == "settings") return transformBitmapData(settingsBitmap, textType, iconSize);
       else if (iconType == "soundhigh") return transformBitmapData(soundhighBitmap, textType, iconSize);
       else if (iconType == "soundlow") return transformBitmapData(soundlowBitmap, textType, iconSize);
@@ -266,7 +269,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<IconManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<IconManager destroy> called.", 1);
       disposeBitmap(calendarBitmap);
       calendarBitmap = null;
       disposeBitmap(cameracrossedBitmap);
@@ -349,6 +352,8 @@ package com.kisscodesystems.KissAs3Fw.manager
       rightarrowBitmap = null;
       disposeBitmap(rubberBitmap);
       rubberBitmap = null;
+      disposeBitmap(searchBitmap);
+      searchBitmap = null;
       disposeBitmap(settingsBitmap);
       settingsBitmap = null;
       disposeBitmap(soundhighBitmap);
@@ -472,6 +477,8 @@ class IconManagerFiles
   public var rightarrowClass:Class;
   [Embed(source = "../resource/icon/rubber.png")]
   public var rubberClass:Class;
+  [Embed(source = "../resource/icon/search.png")]
+  public var searchClass:Class;
   [Embed(source = "../resource/icon/settings.png")]
   public var settingsClass:Class;
   [Embed(source = "../resource/icon/soundhigh.png")]

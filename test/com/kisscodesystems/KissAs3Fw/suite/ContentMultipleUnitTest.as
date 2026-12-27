@@ -16,15 +16,18 @@
  * - the active content is the only visible one and its button is the active one
  * - the button bar takes the top of the object and the contents get what is left
  * - the contents hidden from the button bar and reachable by their index only
+ * - the contents whose button is disabled on the button bar
  * - every content call is forwarded to the single content of the given index
  */
 package com.kisscodesystems.KissAs3Fw.suite
 {
   import com.kisscodesystems.KissAs3Fw.Application;
+  import com.kisscodesystems.KissAs3Fw.base.BaseScroll;
   import com.kisscodesystems.KissAs3Fw.enum.EnumEmojis;
   import com.kisscodesystems.KissAs3Fw.enum.EnumEvents;
   import com.kisscodesystems.KissAs3Fw.enum.EnumIcons;
   import com.kisscodesystems.KissAs3Fw.enum.EnumOrientations;
+  import com.kisscodesystems.KissAs3Fw.ui.ButtonBar;
   import com.kisscodesystems.KissAs3Fw.ui.ContentMultiple;
   import com.kisscodesystems.KissAs3Fw.ui.ContentSingle;
   import com.kisscodesystems.KissAs3Fw.ui.TextLabel;
@@ -228,6 +231,27 @@ package com.kisscodesystems.KissAs3Fw.suite
         , buttonBarHeightWithEveryButton, contentMultiple.getButtonBarCyAndHeight());
       assertEquals("the content is below the button bar again"
         , contentMultiple.getButtonBarCyAndHeight(), contentMultiple.getContentSingle(1).getCy());
+      // the button of one single content can be disabled, that content stays reachable
+      assertTrue("the button of a fresh content is enabled"
+        , contentMultiple.getContentButtonEnabled(1));
+      assertFalse("getContentButtonEnabled of an index that holds no content"
+        , contentMultiple.getContentButtonEnabled(99));
+      contentMultiple.setContentButtonEnabled(1, false);
+      assertFalse("getContentButtonEnabled after setContentButtonEnabled"
+        , contentMultiple.getContentButtonEnabled(1));
+      assertTrue("the disabled button stays on the bar"
+        , contentMultiple.getContentButtonVisible(1));
+      assertEquals("the button bar keeps its height with the disabled button"
+        , buttonBarHeightWithEveryButton, contentMultiple.getButtonBarCyAndHeight());
+      contentMultiple.setActiveIndex(0);
+      contentMultiple.setActiveIndex(1);
+      assertEquals("the content of a disabled button can be activated"
+        , 1, contentMultiple.getActiveIndex());
+      assertTrue("the content of a disabled button is visible when it is the active one"
+        , contentMultiple.getContentSingle(1).visible);
+      contentMultiple.setContentButtonEnabled(1, true);
+      assertTrue("getContentButtonEnabled after the button has been enabled again"
+        , contentMultiple.getContentButtonEnabled(1));
       contentMultiple.setActiveIndex(0);
       // every dimension of this object is handed down to every content
       contentMultiple.setDwh(400, 300);
@@ -245,6 +269,29 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertEquals("getDh after setDh", expectedDh(400), contentMultiple.getDh());
       assertEquals("the height of every content follows setDh"
         , expectedDh(contentMultiple.getContentDh()), contentMultiple.getContentSingle(2).getDh());
+      // the button bar is as wide as the single contents, its buttons standing at its
+      // beginning without being dragged; an object narrower than the buttons scrolls them,
+      // and one widened again stands at its first button
+      const buttonBar:ButtonBar = buttonBarOf(contentMultiple);
+      assertNotNull("the object has a button bar", buttonBar);
+      const barScroll:BaseScroll = scrollOfBar(buttonBar);
+      assertEquals("the button bar is as wide as a content", contentMultiple.getContentDw(), buttonBar.getDw());
+      assertEquals("the button bar stands at the left edge", 0, buttonBar.getCx());
+      assertTrue("the buttons need less than the width", barScroll.getDwContent() < buttonBar.getDw());
+      assertEquals("the buttons start at the beginning of the bar", 0, barScroll.getCxContent());
+      assertTrue("the buttons that fit are not dragged", barScroll.getMover().mouseDownForScrollingEnabled);
+      contentMultiple.setDw(60);
+      assertEquals("the button bar of a narrow object is as wide as a content"
+        , contentMultiple.getContentDw(), buttonBar.getDw());
+      assertTrue("the buttons need more than the narrow width", barScroll.getDwContent() > buttonBar.getDw());
+      assertFalse("the buttons that do not fit are dragged", barScroll.getMover().mouseDownForScrollingEnabled);
+      barScroll.setContentPosition(-20, 0, true);
+      assertEquals("the buttons that do not fit are scrolled", -20, barScroll.getCxContent());
+      contentMultiple.setDw(500);
+      assertEquals("the button bar widened again is as wide as a content"
+        , contentMultiple.getContentDw(), buttonBar.getDw());
+      assertEquals("the button bar widened again starts at its first button", 0, barScroll.getCxContent());
+      assertTrue("the buttons widened again are not dragged", barScroll.getMover().mouseDownForScrollingEnabled);
       // the scrolled content of one single content is independent of the others
       contentMultiple.setDwhContent(0, 1000, 800);
       contentMultiple.setDwhContent(1, 600, 500);
@@ -252,6 +299,12 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertEquals("getDhContent of the first content", 800, contentMultiple.getDhContent(0));
       assertEquals("getDwContent of the second content", 600, contentMultiple.getDwContent(1));
       assertEquals("getDhContent of the second content", 500, contentMultiple.getDhContent(1));
+      // the elements are laid out to the width left between the side strips of the widest
+      // inset content: the first one is taller than this object, so it is inset
+      const insetDw:int = contentMultiple.getBaseScroll(0).getEdgeInsetDw();
+      assertTrue("the taller content is inset", insetDw > 0);
+      assertEquals("getContentInnerDw leaves the insets out"
+        , contentMultiple.getContentDw() - 2 * insetDw, contentMultiple.getContentInnerDw());
       assertEquals("getDwContent of an index that holds no content"
         , 0, contentMultiple.getDwContent(99));
       assertEquals("getDhContent of an index that holds no content"
@@ -262,13 +315,14 @@ package com.kisscodesystems.KissAs3Fw.suite
         , contentMultiple.getBaseScroll(0).getCxContent() < 0);
       assertTrue("the content y is scrolled away from its origin"
         , contentMultiple.getBaseScroll(0).getCyContent() < 0);
+      const otherCxContent:int = contentMultiple.getBaseScroll(1).getCxContent();
       contentMultiple.setContentPosition(0, 0, 0, false);
       assertEquals("the content x after setContentPosition"
         , 0, contentMultiple.getBaseScroll(0).getCxContent());
       assertEquals("the content y after setContentPosition"
         , 0, contentMultiple.getBaseScroll(0).getCyContent());
-      assertTrue("setContentPosition leaves the other content alone"
-        , contentMultiple.getBaseScroll(1).getCxContent() == 0);
+      assertEquals("setContentPosition leaves the other content alone"
+        , otherCxContent, contentMultiple.getBaseScroll(1).getCxContent());
       // the icons of the buttons have no getters, they must not break the indexes
       contentMultiple.setIcon(0, EnumIcons.switchoff());
       contentMultiple.destIcon(0);
@@ -393,6 +447,36 @@ package com.kisscodesystems.KissAs3Fw.suite
     private function contentMultipleChanged(e:Event):void
     {
       changedCount++;
+    }
+    /**
+     * Returns the button bar of the given object, found among its children.
+     * @param contentMultiple the object the button bar is searched in
+     */
+    private function buttonBarOf(contentMultiple:ContentMultiple):ButtonBar
+    {
+      for (var i:int = 0; i < contentMultiple.numChildren; i++)
+      {
+        if (contentMultiple.getChildAt(i) is ButtonBar)
+        {
+          return ButtonBar(contentMultiple.getChildAt(i));
+        }
+      }
+      return null;
+    }
+    /**
+     * Returns the scroll of the given button bar, found among its children.
+     * @param buttonBar the bar the scroll is searched in
+     */
+    private function scrollOfBar(buttonBar:ButtonBar):BaseScroll
+    {
+      for (var i:int = 0; i < buttonBar.numChildren; i++)
+      {
+        if (buttonBar.getChildAt(i) is BaseScroll)
+        {
+          return BaseScroll(buttonBar.getChildAt(i));
+        }
+      }
+      return null;
     }
     /**
      * Frees everything this suite holds.

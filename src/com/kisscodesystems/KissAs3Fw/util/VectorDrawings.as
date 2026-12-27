@@ -76,7 +76,7 @@ package com.kisscodesystems.KissAs3Fw.util
       offsets = new Object();
       decoded = new Object();
       readIndex(blobRef);
-      application.trace("<VectorDrawings> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<VectorDrawings> constructed.", 1);
     }
     /**
      * Tells whether this object holds a drawing of the given name.
@@ -97,9 +97,9 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     public function getNewBitmapData(name:String, size:int):BitmapData
     {
-      application.trace("<VectorDrawings getNewBitmapData> called.", 1);
-      application.trace("<VectorDrawings getNewBitmapData> name: " + name, 0);
-      application.trace("<VectorDrawings getNewBitmapData> size: " + size, 0);
+      if (application.isTraced(1)) application.trace("<VectorDrawings getNewBitmapData> called.", 1);
+      if (application.isTraced(0)) application.trace("<VectorDrawings getNewBitmapData> name: " + name, 0);
+      if (application.isTraced(0)) application.trace("<VectorDrawings getNewBitmapData> size: " + size, 0);
       const bitmapData:BitmapData = new BitmapData(Math.max(1, size), Math.max(1, size),
         true, 0x00ffffff);
       const shape:Shape = getShape(name);
@@ -119,10 +119,10 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     private function readIndex(blobRef:ByteArray):void
     {
-      application.trace("<VectorDrawings readIndex> called.", 1);
+      if (application.isTraced(1)) application.trace("<VectorDrawings readIndex> called.", 1);
       if (blobRef == null)
       {
-        application.trace("<VectorDrawings readIndex> there is no blob to read.", 0);
+        if (application.isTraced(0)) application.trace("<VectorDrawings readIndex> there is no blob to read.", 0);
         return;
       }
       blob = blobRef;
@@ -144,7 +144,7 @@ package com.kisscodesystems.KissAs3Fw.util
           const name:String = blob.readUTFBytes(blob.readUnsignedByte());
           offsets[name] = blob.readUnsignedInt();
         }
-        application.trace("<VectorDrawings readIndex> count: " + count, 0);
+        if (application.isTraced(0)) application.trace("<VectorDrawings readIndex> count: " + count, 0);
       }
       catch (error:Error)
       {
@@ -161,8 +161,8 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     private function getShape(name:String):Shape
     {
-      application.trace("<VectorDrawings getShape> called.", 1);
-      application.trace("<VectorDrawings getShape> name: " + name, 0);
+      if (application.isTraced(1)) application.trace("<VectorDrawings getShape> called.", 1);
+      if (application.isTraced(0)) application.trace("<VectorDrawings getShape> name: " + name, 0);
       if (decoded[name] != null)
       {
         return Shape(decoded[name]);
@@ -192,8 +192,8 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     private function decodeInto(shape:Shape, offset:uint):void
     {
-      application.trace("<VectorDrawings decodeInto> called.", 1);
-      application.trace("<VectorDrawings decodeInto> offset: " + offset, 0);
+      if (application.isTraced(1)) application.trace("<VectorDrawings decodeInto> called.", 1);
+      if (application.isTraced(0)) application.trace("<VectorDrawings decodeInto> offset: " + offset, 0);
       blob.position = offset;
       const shapeCount:int = blob.readUnsignedShort();
       for (var i:int = 0; i < shapeCount; i++)
@@ -251,8 +251,8 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     private function getCapsStyle(caps:int):String
     {
-      application.trace("<VectorDrawings getCapsStyle> called.", 1);
-      application.trace("<VectorDrawings getCapsStyle> caps: " + caps, 0);
+      if (application.isTraced(1)) application.trace("<VectorDrawings getCapsStyle> called.", 1);
+      if (application.isTraced(0)) application.trace("<VectorDrawings getCapsStyle> caps: " + caps, 0);
       if (caps == 1)
       {
         return CapsStyle.ROUND;
@@ -268,7 +268,7 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     public function destroy():void
     {
-      application.trace("<VectorDrawings destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<VectorDrawings destroy> called.", 1);
       for (var name:String in decoded)
       {
         Shape(decoded[name]).graphics.clear();

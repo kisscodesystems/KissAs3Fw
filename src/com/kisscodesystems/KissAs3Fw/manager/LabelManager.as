@@ -76,13 +76,13 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<" + this + " LabelManager> called.", 1);
-      application.trace("<" + this + " LabelManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager> applicationRef: " + applicationRef, 0);
       eventLangChanged = new Event(EnumEvents.EVENT_LANG_CHANGED());
       setLangToDefault();
       setKeyArraysToDefault();
       parseLabels();
-      application.trace("<" + this + " LabelManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager> constructed.", 1);
     }
     /**
      * Sets the current language and dispatches the language changed event when it changes.
@@ -90,13 +90,13 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function setLang(newLang:String):void
     {
-      application.trace("<" + this + " LabelManager setLang> called.", 1);
-      application.trace("<" + this + " LabelManager setLang> newLang: " + newLang, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager setLang> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager setLang> newLang: " + newLang, 0);
       // the language is set again even when it is the same one while there is no panel
       // of the settings: the object asking for it has no other way to be refreshed
       if (application.getComponentsConfig().getPanelSettingsEnabled() && lang == newLang)
       {
-        application.trace("<" + this + " LabelManager setLang> this is the current language already.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " LabelManager setLang> this is the current language already.", 0);
         return;
       }
       const langOrig:String = lang;
@@ -104,7 +104,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       lang = langs.indexOf(newLang) != -1 ? newLang : langs[0];
       if (lang != langOrig)
       {
-        application.trace("<" + this + " LabelManager setLang> the language has been changed to: " + lang, 0);
+        if (application.isTraced(0)) application.trace("<" + this + " LabelManager setLang> the language has been changed to: " + lang, 0);
         application.getBaseEventDispatcher().dispatchEvent(eventLangChanged);
       }
     }
@@ -121,8 +121,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function getLabel(key:String):String
     {
-      application.trace("<" + this + " LabelManager getLabel> called.", 1);
-      application.trace("<" + this + " LabelManager getLabel> key: " + key, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager getLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabel> key: " + key, 0);
       var s:String = "";
       try
       {
@@ -135,7 +135,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       catch (e:*)
       {
         s = "";
-        application.trace("<" + this + " LabelManager getLabel> unable to get string to " + key + " in language " + lang, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " LabelManager getLabel> unable to get string to " + key + " in language " + lang, 7);
       }
       return s;
     }
@@ -341,9 +341,9 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function setLangToDefault():void
     {
-      application.trace("<" + this + " LabelManager setLangToDefault> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager setLangToDefault> called.", 1);
       lang = EnumLanguages.EN();
-      application.trace("<" + this + " LabelManager setLangToDefault> now lang is: " + lang, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager setLangToDefault> now lang is: " + lang, 0);
     }
     /**
      * Parses the given label xml into the keys, langs and labels stores.
@@ -351,8 +351,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function getLabelsFromXml(aXml:XML):void
     {
-      application.trace("<" + this + " LabelManager getLabelsFromXml> called.", 1);
-      application.trace("<" + this + " LabelManager getLabelsFromXml> aXml: " + aXml, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager getLabelsFromXml> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabelsFromXml> aXml: " + aXml, 0);
       /*
           <labelgroup name="Labels of KissAs3Fw">        a
             <labels key="HU">                              b
@@ -361,8 +361,8 @@ package com.kisscodesystems.KissAs3Fw.manager
           </labelgroup>
       */
       const aXmlList:XMLList = new XMLList(aXml.children());
-      application.trace("<" + this + " LabelManager getLabelsFromXml> Parsing labels: " + aXml.@name, 0);
-      application.trace("<" + this + " LabelManager getLabelsFromXml> Count of labels: " + aXmlList.length(), 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabelsFromXml> Parsing labels: " + aXml.@name, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabelsFromXml> Count of labels: " + aXmlList.length(), 0);
       var key:String = "";
       var lang:String = "";
       var label:String = "";
@@ -373,7 +373,7 @@ package com.kisscodesystems.KissAs3Fw.manager
         key = "[" + bXml.@key + "]";
         if (iteration == 0)
         {
-          application.trace("<" + this + " LabelManager getLabelsFromXml> key: " + key, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabelsFromXml> key: " + key, 0);
         }
         if (keys.indexOf(key) == -1)
         {
@@ -389,7 +389,7 @@ package com.kisscodesystems.KissAs3Fw.manager
           lang = "[" + cXml.@lang + "]";
           if (iteration == 0)
           {
-            application.trace("<" + this + " LabelManager getLabelsFromXml>   lang: " + lang, 0);
+            if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabelsFromXml>   lang: " + lang, 0);
           }
           if (langs.indexOf(lang) == -1)
           {
@@ -398,13 +398,13 @@ package com.kisscodesystems.KissAs3Fw.manager
           label = cXml.text();
           if (iteration == 0)
           {
-            application.trace("<" + this + " LabelManager getLabelsFromXml>   ->label: " + label, 0);
+            if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabelsFromXml>   ->label: " + label, 0);
           }
           labels[key][lang] = label;
         }
         iteration ++;
       }
-      application.trace("<" + this + " LabelManager getLabelsFromXml> parsing done.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabelsFromXml> parsing done.", 0);
       checkParsedLabels();
     }
     /**
@@ -413,8 +413,8 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function getLabelsFromKeysArray(keys:Array):Array
     {
-      application.trace("<" + this + " LabelManager getLabelsFromKeysArray> called.", 1);
-      application.trace("<" + this + " LabelManager getLabelsFromKeysArray> keys: " + keys, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager getLabelsFromKeysArray> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager getLabelsFromKeysArray> keys: " + keys, 0);
       const l:Array = new Array();
       if (keys != null)
       {
@@ -440,7 +440,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     protected function setKeyArraysToDefault():void
     {
-      application.trace("<" + this + " LabelManager setKeyArraysToDefault> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager setKeyArraysToDefault> called.", 1);
       keysYesNo = [EnumYesNo.YN_YES(), EnumYesNo.YN_NO()];
       keysOkCancel = [EnumOkCancel.OC_OK(), EnumOkCancel.OC_CANCEL()];
       keysBgImageAligns = [EnumBackgroundAligns.BACKGROUND_ALIGN_NONE(), EnumBackgroundAligns.BACKGROUND_ALIGN_CENTER1(), EnumBackgroundAligns.BACKGROUND_ALIGN_CENTER2(), EnumBackgroundAligns.BACKGROUND_ALIGN_CENTER3(), EnumBackgroundAligns.BACKGROUND_ALIGN_MOSAIC()];
@@ -460,7 +460,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     private function parseLabels():void
     {
-      application.trace("<" + this + " LabelManager parseLabels> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager parseLabels> called.", 1);
       try
       {
         xmlLabels = new XML(embeddedLabelsString);
@@ -468,7 +468,7 @@ package com.kisscodesystems.KissAs3Fw.manager
       }
       catch (e:*)
       {
-        application.trace("<" + this + " LabelManager parseLabels> Unable to parse label xml: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " LabelManager parseLabels> Unable to parse label xml: " + e, 7);
       }
     }
     /**
@@ -476,36 +476,36 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     private function checkParsedLabels():void
     {
-      application.trace("<" + this + " LabelManager checkParsedLabels> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager checkParsedLabels> called.", 1);
       for (var i:int = 0; i < keys.length; i++)
       {
         for (var j:int = 0; j < langs.length; j++)
         {
           if (labels[keys[i]] == undefined)
           {
-            application.trace("<" + this + " LabelManager checkParsedLabels> Undefined label found. key: " + keys[i], 6);
+            if (application.isTraced(6)) application.trace("<" + this + " LabelManager checkParsedLabels> Undefined label found. key: " + keys[i], 6);
           }
           else
           {
             if (labels[keys[i]][langs[j]] == undefined)
             {
-              application.trace("<" + this + " LabelManager checkParsedLabels> Undefined label found. key: " + keys[i] + ", lang: " + langs[j], 6);
+              if (application.isTraced(6)) application.trace("<" + this + " LabelManager checkParsedLabels> Undefined label found. key: " + keys[i] + ", lang: " + langs[j], 6);
             }
             if (labels[keys[i]][langs[j]] == "")
             {
-              application.trace("<" + this + " LabelManager checkParsedLabels> Empty label found. key: " + keys[i] + ", lang: " + langs[j], 6);
+              if (application.isTraced(6)) application.trace("<" + this + " LabelManager checkParsedLabels> Empty label found. key: " + keys[i] + ", lang: " + langs[j], 6);
             }
           }
         }
       }
-      application.trace("<" + this + " LabelManager checkParsedLabels> checking done.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " LabelManager checkParsedLabels> checking done.", 0);
     }
     /**
      * Frees up everything and destroys this object.
      */
     public function destroy():void
     {
-      application.trace("<" + this + " LabelManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " LabelManager destroy> called.", 1);
       eventLangChanged.stopImmediatePropagation();
       embeddedLabelsByteArray.clear();
       xmlLabels = null;

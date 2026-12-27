@@ -15,11 +15,15 @@
  * - the text, the hint and the minimum length of the input
  * - only the width of an input can be set, its height comes from the font
  * - the elements the auto completion offers for the element being typed
+ * - the icon or the emoji of the leading slot, standing in front of the text field
  */
 package com.kisscodesystems.KissAs3Fw.suite
 {
   import com.kisscodesystems.KissAs3Fw.Application;
   import com.kisscodesystems.KissAs3Fw.base.BaseTextField;
+  import com.kisscodesystems.KissAs3Fw.enum.EnumEmojis;
+  import com.kisscodesystems.KissAs3Fw.enum.EnumIcons;
+  import com.kisscodesystems.KissAs3Fw.ui.Icon;
   import com.kisscodesystems.KissAs3Fw.ui.ListPanel;
   import com.kisscodesystems.KissAs3Fw.ui.TextInput;
   import com.kisscodesystems.KissAs3Ut.BaseUnitTest;
@@ -126,6 +130,7 @@ package com.kisscodesystems.KissAs3Fw.suite
       runBaseSpriteTests(textInput);
       removeTested(textInput);
       runAutoCompleteTests();
+      runIconTests();
     }
     /**
      * Runs the assertions of the auto completion: the text of an input can hold more
@@ -171,12 +176,80 @@ package com.kisscodesystems.KissAs3Fw.suite
       testedTextInput = null;
     }
     /**
+     * Runs the assertions of the leading slot: an icon or an emoji stands in front of the
+     * text field, that field gives the width of the slot up and keeps its right end, and
+     * the height of the input is left alone. The icon and the emoji exclude each other,
+     * the very way they do in a TextLabel.
+     */
+    private function runIconTests():void
+    {
+      testedTextInput = new TextInput(application);
+      addTested(testedTextInput);
+      testedTextInput.setDw(300);
+      assertEquals("getIconType of a fresh input", "", testedTextInput.getIconType());
+      assertEquals("getEmojiType of a fresh input", "", testedTextInput.getEmojiType());
+      assertNull("getIcon of a fresh input", testedTextInput.getIcon());
+      const baseTextField:BaseTextField = findBaseTextField();
+      const cxWithoutIcon:int = baseTextField.getCx();
+      const dwWithoutIcon:int = baseTextField.getDw();
+      const dhWithoutIcon:int = testedTextInput.getDh();
+      testedTextInput.setIcon(EnumIcons.search());
+      assertEquals("getIconType after setIcon", EnumIcons.search(), testedTextInput.getIconType());
+      assertEquals("getEmojiType after setIcon", "", testedTextInput.getEmojiType());
+      assertNotNull("getIcon after setIcon", testedTextInput.getIcon());
+      const icon:Icon = testedTextInput.getIcon();
+      const iconSize:int = icon.getIconSize();
+      assertTrue("the text field moves to the right of the icon", baseTextField.getCx() > cxWithoutIcon);
+      assertEquals("the text field keeps its right end", cxWithoutIcon + dwWithoutIcon
+        , baseTextField.getCx() + baseTextField.getDw());
+      assertTrue("the icon stands in front of the text field"
+        , icon.getCx() >= cxWithoutIcon && icon.getCx() + icon.getDw() <= baseTextField.getCx());
+      assertTrue("the icon stands inside the height of the input"
+        , icon.getCy() >= 0 && icon.getCy() + icon.getDh() <= testedTextInput.getDh());
+      assertEquals("getDh is not changed by an icon", dhWithoutIcon, testedTextInput.getDh());
+      // the width of the input is given to the text field, the slot keeps its own
+      testedTextInput.setDw(400);
+      assertEquals("the text field follows the width of an input with an icon"
+        , dwWithoutIcon + 100 - (baseTextField.getCx() - cxWithoutIcon), baseTextField.getDw());
+      testedTextInput.setDw(300);
+      // an emoji takes the very same slot and the very same icon object
+      testedTextInput.setEmoji(EnumEmojis.hands_thumbsup());
+      assertEquals("getEmojiType after setEmoji", EnumEmojis.hands_thumbsup(), testedTextInput.getEmojiType());
+      assertEquals("getIconType after setEmoji", "", testedTextInput.getIconType());
+      assertTrue("the emoji is drawn into the icon object of the icon", icon == testedTextInput.getIcon());
+      assertEquals("the emoji is as large as the icon was", iconSize, testedTextInput.getIcon().getIconSize());
+      testedTextInput.setIcon(EnumIcons.search());
+      assertEquals("getEmojiType after a setIcon of an emoji input", "", testedTextInput.getEmojiType());
+      // the hint stands over the text field and follows it, so the slot is freed up
+      // with a hint standing in the input as well
+      testedTextInput.setHint("This is the hint of this input");
+      testedTextInput.destIcon();
+      assertEquals("getIconType after destIcon", "", testedTextInput.getIconType());
+      assertEquals("getEmojiType after destIcon", "", testedTextInput.getEmojiType());
+      assertNull("getIcon after destIcon", testedTextInput.getIcon());
+      assertEquals("the text field takes its place back after destIcon", cxWithoutIcon, baseTextField.getCx());
+      assertEquals("the text field takes its width back after destIcon", dwWithoutIcon, baseTextField.getDw());
+      // an empty type is dropped and leaves the slot empty
+      testedTextInput.setIcon("");
+      assertNull("getIcon after setIcon with an empty type", testedTextInput.getIcon());
+      testedTextInput.setEmoji("");
+      assertNull("getIcon after setEmoji with an empty type", testedTextInput.getIcon());
+      removeTested(testedTextInput);
+      testedTextInput = null;
+    }
+    /**
      * Types one single character into the input of the auto completion and returns the
      * elements the list of it displays afterwards, joined into one single string, and
      * the CLOSED word when that list is not standing open at all.
      * The character of a text input event is not in the field yet when that event is
      * heard, so the text this typing starts from and the position of the caret in it are
      * given from the outside, exactly as the runtime would leave them.
+     * The window of this run is not the active one while the user works in another one, and
+     * the runtime loses the caret of a field there, even of the one the stage has its focus
+     * on: a text ending before the caret of the previous one takes that caret to 0, and
+     * the setSelection called after it is ignored. So the caret goes to the beginning before
+     * the text is replaced, and it is checked before the character is typed: a lost one is
+     * reported as a lost caret and not only as a wrong list of matches.
      * @param text the text of the input the character is typed into
      * @param caretIndex the position of the caret inside that text
      * @param character the typed character
@@ -184,8 +257,12 @@ package com.kisscodesystems.KissAs3Fw.suite
     private function typeInAutoComplete(text:String, caretIndex:int, character:String):String
     {
       const baseTextField:BaseTextField = findBaseTextField();
+      testedTextInput.toFocus();
+      baseTextField.setSelection(0, 0);
       baseTextField.text = text;
       baseTextField.setSelection(caretIndex, caretIndex);
+      assertEquals("the caret before [" + character + "] is typed into [" + text + "]"
+        , caretIndex, baseTextField.caretIndex);
       baseTextField.dispatchEvent(new TextEvent(TextEvent.TEXT_INPUT, true, false, character));
       const listPanel:ListPanel = findListPanel();
       return listPanel == null ? "CLOSED" : listPanel.getArrayValues().join("|");

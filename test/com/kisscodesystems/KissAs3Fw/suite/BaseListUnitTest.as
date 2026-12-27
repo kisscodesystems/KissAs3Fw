@@ -20,8 +20,10 @@ package com.kisscodesystems.KissAs3Fw.suite
 {
   import com.kisscodesystems.KissAs3Fw.Application;
   import com.kisscodesystems.KissAs3Fw.base.BaseList;
+  import com.kisscodesystems.KissAs3Fw.enum.EnumEmojis;
   import com.kisscodesystems.KissAs3Fw.enum.EnumIcons;
   import com.kisscodesystems.KissAs3Fw.enum.EnumTextTypes;
+  import com.kisscodesystems.KissAs3Fw.ui.TextLabel;
   import com.kisscodesystems.KissAs3Ut.BaseUnitTest;
   import com.kisscodesystems.KissAs3Ut.UnitTestReport;
   public class BaseListUnitTest extends BaseUnitTest
@@ -57,6 +59,28 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertEquals("getNumOfElements after setNumOfElements(5)", 5, baseList.getNumOfElements());
       baseList.setNumOfElements(3);
       assertEquals("getNumOfElements after setNumOfElements(3)", 3, baseList.getNumOfElements());
+      // the switch of the text keys reaches the elements standing and the ones built later
+      assertTrue("getTextKeysEnabled of a fresh BaseList", baseList.getTextKeysEnabled());
+      baseList.setTextKeysEnabled(false);
+      assertFalse("getTextKeysEnabled after setTextKeysEnabled(false)", baseList.getTextKeysEnabled());
+      baseList.setNumOfElements(4);
+      const elements:Array = findElementsOfClass(baseList, TextLabel);
+      var keysOff:int = 0;
+      for (var i:int = 0; i < elements.length; i++)
+      {
+        if (!TextLabel(elements[i]).getBaseTextField().getTextKeysEnabled())
+        {
+          keysOff++;
+        }
+      }
+      assertEquals("every element displays its label as it is, the new one as well", 4, keysOff);
+      elements.splice(0);
+      baseList.setLabel(3, "[OC_OK]");
+      assertEquals("a label of brackets is not resolved", "[OC_OK]"
+        , TextLabel(findElementsOfClass(baseList, TextLabel)[3]).getBaseTextField().getText());
+      baseList.setTextKeysEnabled(true);
+      assertTrue("getTextKeysEnabled after setTextKeysEnabled(true)", baseList.getTextKeysEnabled());
+      baseList.setNumOfElements(3);
       // the text type reaches every element of the list
       baseList.setTextType(EnumTextTypes.TEXT_TYPE_DARK());
       assertEquals("getTextType after setTextType"
@@ -68,6 +92,20 @@ package com.kisscodesystems.KissAs3Fw.suite
       baseList.setLabel(0, "the first element");
       baseList.setLabel(1, "the second element", EnumIcons.ok1());
       baseList.setLabel(2, "the third element", EnumIcons.ok1(), 2);
+      // the icon types can be emoji types instead, and the switch takes effect on the next
+      // label given to an element
+      assertFalse("getIconsAsEmojis of a fresh BaseList", baseList.getIconsAsEmojis());
+      baseList.setIconsAsEmojis(true);
+      assertTrue("getIconsAsEmojis after setIconsAsEmojis(true)", baseList.getIconsAsEmojis());
+      baseList.setLabel(1, "the second element", EnumEmojis.flags_hungary());
+      const emojiLabel:TextLabel = TextLabel(findElementsOfClass(baseList, TextLabel)[1]);
+      assertEquals("the emoji of an element of emoji icons", EnumEmojis.flags_hungary(), emojiLabel.getEmojiType());
+      assertEquals("an element of emoji icons has no icon type", "", emojiLabel.getIconType());
+      baseList.setIconsAsEmojis(false);
+      assertFalse("getIconsAsEmojis after setIconsAsEmojis(false)", baseList.getIconsAsEmojis());
+      baseList.setLabel(1, "the second element", EnumIcons.ok1());
+      assertEquals("the icon of that element again", EnumIcons.ok1(), emojiLabel.getIconType());
+      assertEquals("that element has no emoji any more", "", emojiLabel.getEmojiType());
       // an element that does not exist is dropped
       baseList.setLabel(99, "the element that does not exist");
       assertEquals("an element that does not exist builds nothing", 3, baseList.getNumOfElements());

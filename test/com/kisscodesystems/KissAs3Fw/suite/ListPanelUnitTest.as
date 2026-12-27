@@ -21,6 +21,7 @@
 package com.kisscodesystems.KissAs3Fw.suite
 {
   import com.kisscodesystems.KissAs3Fw.Application;
+  import com.kisscodesystems.KissAs3Fw.base.BaseScroll;
   import com.kisscodesystems.KissAs3Fw.enum.EnumEvents;
   import com.kisscodesystems.KissAs3Fw.enum.EnumIcons;
   import com.kisscodesystems.KissAs3Fw.enum.EnumTextTypes;
@@ -61,6 +62,22 @@ package com.kisscodesystems.KissAs3Fw.suite
       assertEquals("getTextType of a fresh ListPanel"
         , EnumTextTypes.TEXT_TYPE_MID(), listPanel.getTextType());
       assertFalse("getMultiple of a fresh ListPanel", listPanel.getMultiple());
+      // a list keeps the drag of its own scroll, on the middle and on every side of it, so
+      // the content standing around the list never starts to scroll instead of it
+      const listScroll:BaseScroll = findElementOfClass(listPanel, BaseScroll) as BaseScroll;
+      assertFalse("a list keeps every press on its scroll", listScroll.getMoversHandPressesOver());
+      // the labels of the items resolve the text keys unless this is switched off
+      assertTrue("getTextKeysEnabled of a fresh ListPanel", listPanel.getTextKeysEnabled());
+      listPanel.setTextKeysEnabled(false);
+      assertFalse("getTextKeysEnabled after setTextKeysEnabled(false)", listPanel.getTextKeysEnabled());
+      listPanel.setTextKeysEnabled(true);
+      assertTrue("getTextKeysEnabled after setTextKeysEnabled(true)", listPanel.getTextKeysEnabled());
+      // the icon types of the items can be emoji types instead
+      assertFalse("getIconsAsEmojis of a fresh ListPanel", listPanel.getIconsAsEmojis());
+      listPanel.setIconsAsEmojis(true);
+      assertTrue("getIconsAsEmojis after setIconsAsEmojis(true)", listPanel.getIconsAsEmojis());
+      listPanel.setIconsAsEmojis(false);
+      assertFalse("getIconsAsEmojis after setIconsAsEmojis(false)", listPanel.getIconsAsEmojis());
       assertFalse("getCanBeEmpty of a fresh ListPanel", listPanel.getCanBeEmpty());
       assertFalse("getAlwaysDispatchSelectedEvent of a fresh ListPanel"
         , listPanel.getAlwaysDispatchSelectedEvent());

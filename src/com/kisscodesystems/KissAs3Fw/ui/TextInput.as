@@ -23,6 +23,8 @@
  *   other by a comma, a semicolon or a space, and an element typed already is offered
  *   no more by that completion
  * - the height of this object holds that open list as well
+ * - an icon can be set, standing in front of the text, and an emoji can be set instead
+ *   of that icon, they stand in the very same slot: the very way of the TextLabel
  * - on a mobile device the content this input stands on is scrolled up, so that the
  *   keyboard sliding in does not cover the field, and it is let back afterwards
  */
@@ -92,6 +94,12 @@ package com.kisscodesystems.KissAs3Fw.ui
     private var focusinTimer:Timer = null;
     private var hintTextLabel:TextLabel = null;
     private var deleteIcon:Icon = null;
+    // the leading slot standing in front of the text: one icon object holding an icon or
+    // an emoji, the types of those two, and the margin standing around that object
+    private var icon:Icon = null;
+    private var iconType:String = "";
+    private var emojiType:String = "";
+    private var margin:int = 0;
     /**
      * Constructs the TextInput object: creates the frame and the text field of it and
      * starts to follow the appearance of the application.
@@ -100,8 +108,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function TextInput(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " TextInput> called.", 1);
-      application.trace("<" + this + " TextInput> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput> applicationRef: " + applicationRef, 0);
       mouseDownForScrollingEnabled = false;
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       baseShape = new BaseShape(application);
@@ -127,7 +135,8 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), resize);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), resize);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), resize);
-      application.trace("<" + this + " TextInput> constructed.", 1);
+      application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), resize);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput> constructed.", 1);
     }
     /**
      * Returns the text standing in this input at the moment.
@@ -142,8 +151,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLabel(newLabel:String):void
     {
-      application.trace("<" + this + " TextInput setLabel> called.", 1);
-      application.trace("<" + this + " TextInput setLabel> newLabel: " + newLabel, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setLabel> newLabel: " + newLabel, 0);
       baseTextField.setLabel(newLabel);
       hintTextLabelVisible();
       // a text set from the outside can be an empty one as well, and then the delete
@@ -156,11 +165,12 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setHint(hint:String):void
     {
-      application.trace("<" + this + " TextInput setHint> called.", 1);
-      application.trace("<" + this + " TextInput setHint> hint: " + hint, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setHint> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setHint> hint: " + hint, 0);
       if (hintTextLabel == null)
       {
         hintTextLabel = new TextLabel(application);
+        hintTextLabel.setPaddingEnabled(false);
         addChildAt(hintTextLabel, 0);
       }
       hintTextLabelRepos();
@@ -172,7 +182,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function clearHint():void
     {
-      application.trace("<" + this + " TextInput clearHint> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput clearHint> called.", 1);
       if (hintTextLabel != null)
       {
         hintTextLabel.destroy();
@@ -184,13 +194,96 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
     }
     /**
+     * Returns the icon object standing in front of the text, null when there is none.
+     * That very object holds the emoji of this input as well.
+     */
+    public function getIcon():Icon
+    {
+      return icon;
+    }
+    /**
+     * Returns the type of the icon of this input, an empty string when there is none.
+     */
+    public function getIconType():String
+    {
+      return iconType;
+    }
+    /**
+     * Returns the type of the emoji of this input, an empty string when there is none.
+     */
+    public function getEmojiType():String
+    {
+      return emojiType;
+    }
+    /**
+     * Frees up the leading slot of this input: the icon and the emoji as well. The text
+     * field takes the whole width of this input back.
+     */
+    public function destIcon():void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput destIcon> called.", 1);
+      if (icon != null)
+      {
+        icon.destroy();
+        if (contains(icon))
+        {
+          removeChild(icon);
+        }
+        icon = null;
+      }
+      iconType = "";
+      emojiType = "";
+      margin = 0;
+      resize();
+    }
+    /**
+     * Displays the given icon in the leading slot of this input. An icon and an emoji
+     * are exclusive to each other, so the previous content of that slot is dropped.
+     * @param it the type of the icon to be displayed, an EnumIcons value
+     */
+    public function setIcon(it:String):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setIcon> it: " + it, 0);
+      if (it == "")
+      {
+        if (application.isTraced(6)) application.trace("<" + this + " TextInput setIcon> it is empty!", 6);
+        return;
+      }
+      iconType = "" + it;
+      emojiType = "";
+      createIcon();
+      icon.drawBitmapData(iconType, baseTextField.getType(), getIconSizeToDraw());
+      resize();
+    }
+    /**
+     * Displays the given emoji in the leading slot of this input. An emoji and an icon
+     * are exclusive to each other, so the previous content of that slot is dropped.
+     * @param et the type of the emoji to be displayed, an EnumEmojis value
+     */
+    public function setEmoji(et:String):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setEmoji> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setEmoji> et: " + et, 0);
+      if (et == "")
+      {
+        if (application.isTraced(6)) application.trace("<" + this + " TextInput setEmoji> et is empty!", 6);
+        return;
+      }
+      emojiType = "" + et;
+      iconType = "";
+      createIcon();
+      icon.drawEmojiBitmapData(emojiType, getIconSizeToDraw());
+      resize();
+    }
+    /**
      * Displays the text of this input as a password or as a plain text.
      * @param b true when the text has to be hidden
      */
     public function setDisplayAsPassword(b:Boolean):void
     {
-      application.trace("<" + this + " TextInput setDisplayAsPassword> called.", 1);
-      application.trace("<" + this + " TextInput setDisplayAsPassword> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setDisplayAsPassword> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setDisplayAsPassword> b: " + b, 0);
       baseTextField.setDisplayAsPassword(b);
     }
     /**
@@ -198,7 +291,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setTextToUpperCase():void
     {
-      application.trace("<" + this + " TextInput setTextToUpperCase> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setTextToUpperCase> called.", 1);
       baseTextField.setTextToUpperCase();
     }
     /**
@@ -206,7 +299,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setTextToLowerCase():void
     {
-      application.trace("<" + this + " TextInput setTextToLowerCase> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setTextToLowerCase> called.", 1);
       baseTextField.setTextToLowerCase();
     }
     /**
@@ -215,8 +308,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setRestrict(r:String):void
     {
-      application.trace("<" + this + " TextInput setRestrict> called.", 1);
-      application.trace("<" + this + " TextInput setRestrict> r: " + r, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setRestrict> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setRestrict> r: " + r, 0);
       baseTextField.restrict = r;
     }
     /**
@@ -225,8 +318,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMinChars(m:int):void
     {
-      application.trace("<" + this + " TextInput setMinChars> called.", 1);
-      application.trace("<" + this + " TextInput setMinChars> m: " + m, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setMinChars> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setMinChars> m: " + m, 0);
       baseTextField.setMinChars(m);
     }
     /**
@@ -235,8 +328,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMaxChars(m:int):void
     {
-      application.trace("<" + this + " TextInput setMaxChars> called.", 1);
-      application.trace("<" + this + " TextInput setMaxChars> m: " + m, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setMaxChars> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setMaxChars> m: " + m, 0);
       baseTextField.maxChars = m;
     }
     /**
@@ -257,9 +350,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function addAutoCompleteElements(elements:String, separator:String):void
     {
-      application.trace("<" + this + " TextInput addAutoCompleteElements> called.", 1);
-      application.trace("<" + this + " TextInput addAutoCompleteElements> elements: " + elements, 0);
-      application.trace("<" + this + " TextInput addAutoCompleteElements> separator: " + separator, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput addAutoCompleteElements> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput addAutoCompleteElements> elements: " + elements, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput addAutoCompleteElements> separator: " + separator, 0);
       // the elements that are held at the moment are dropped in every case: this call
       // replaces the whole dataset instead of adding anything to it
       autoCompleteListRemove();
@@ -276,7 +369,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       // a null in either of the two turns this feature off
       if (elements == null || separator == null || separator == "")
       {
-        application.trace("<" + this + " TextInput addAutoCompleteElements> the auto completion is turned off.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " TextInput addAutoCompleteElements> the auto completion is turned off.", 0);
         return;
       }
       // the separator cuts the dataset into the elements of it and it is not needed
@@ -287,15 +380,15 @@ package com.kisscodesystems.KissAs3Fw.ui
       // character. The comma, the semicolon and the space always do it.
       autoCompleteSeparators = AUTO_COMPLETE_SEPARATORS
         + (separator.length == 1 && AUTO_COMPLETE_SEPARATORS.indexOf(separator) < 0 ? separator : "");
-      application.trace("<" + this + " TextInput addAutoCompleteElements> number of the elements: " + autoCompleteThese.length, 0);
-      application.trace("<" + this + " TextInput addAutoCompleteElements> the separators of the typed elements: " + autoCompleteSeparators, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput addAutoCompleteElements> number of the elements: " + autoCompleteThese.length, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput addAutoCompleteElements> the separators of the typed elements: " + autoCompleteSeparators, 0);
     }
     /**
      * Moves the focus of the application into this input.
      */
     public function toFocus():void
     {
-      application.trace("<" + this + " TextInput toFocus> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput toFocus> called.", 1);
       if (stage != null)
       {
         stage.focus = baseTextField;
@@ -310,7 +403,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function isInFocus():Boolean
     {
-      application.trace("<" + this + " TextInput isInFocus> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput isInFocus> called.", 1);
       if (stage != null)
       {
         return stage.focus == baseTextField;
@@ -324,8 +417,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " TextInput setEnabled> called.", 1);
-      application.trace("<" + this + " TextInput setEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setEnabled> b: " + b, 0);
       super.setEnabled(b);
       if (getEnabled())
       {
@@ -344,8 +437,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " TextInput setDw> called.", 1);
-      application.trace("<" + this + " TextInput setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setDw> newdw: " + newdw, 0);
       const w:int = Math.max(newdw, application.getComponentsConfig().getTextsMinSize());
       if (getDw() != w)
       {
@@ -360,9 +453,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " TextInput setDh> called.", 1);
-      application.trace("<" + this + " TextInput setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " TextInput setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setDh> do nothing.", 1);
     }
     /**
      * The height of this input comes from the text field of it, so this does nothing.
@@ -372,10 +465,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " TextInput setDwh> called.", 1);
-      application.trace("<" + this + " TextInput setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " TextInput setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " TextInput setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setDwh> do nothing.", 1);
     }
     /**
      * Renders this input in its initialized state as soon as it gets onto the stage.
@@ -383,8 +476,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " TextInput addedToStage> called.", 1);
-      application.trace("<" + this + " TextInput addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput addedToStage> e: " + e, 0);
       super.addedToStage(e);
       resize();
     }
@@ -395,19 +488,109 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " TextInput removedFromStage> called.", 1);
-      application.trace("<" + this + " TextInput removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput removedFromStage> e: " + e, 0);
       dropFocusinTimer();
       dropFocusoutTimer();
       restoreTheParentContent();
       super.removedFromStage(e);
     }
     /**
+     * Returns the margin standing around the leading icon or emoji of this input.
+     */
+    private function getIconMargin():int
+    {
+      return Math.max(2, application.getDynamicsConfig().getAppLineThickness(), int(application.getFontSizeInUse() / 5));
+    }
+    /**
+     * Returns the size the leading icon or emoji of this input has to be drawn in: the
+     * height of the text without the margins standing above and below it.
+     */
+    private function getIconSizeToDraw():int
+    {
+      return application.getDynamicsConfig().getTextFieldHeight(baseTextField.getType()) - 2 * getIconMargin();
+    }
+    /**
+     * Returns the width the leading slot takes from the text field of this input: one
+     * text field height while there is an icon or an emoji in it, and nothing otherwise.
+     */
+    private function getIconSlotDw():int
+    {
+      return icon == null ? 0 : application.getDynamicsConfig().getTextFieldHeight(baseTextField.getType());
+    }
+    /**
+     * Creates the leading icon object of this input if it is not there yet and takes
+     * the margin standing around it.
+     */
+    private function createIcon():void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput createIcon> called.", 1);
+      margin = getIconMargin();
+      if (icon == null)
+      {
+        if (application.isTraced(0)) application.trace("<" + this + " TextInput createIcon> creating new Icon.", 0);
+        icon = new Icon(application);
+        addChild(icon);
+        icon.tabEnabled = false;
+      }
+      else
+      {
+        if (application.isTraced(0)) application.trace("<" + this + " TextInput createIcon> existing Icon.", 0);
+      }
+    }
+    /**
+     * Draws the leading slot of this input again, in the size and in the colors the
+     * current appearance of the application means. It does nothing when that slot is
+     * empty.
+     */
+    private function redrawIconOrEmoji():void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput redrawIconOrEmoji> called.", 1);
+      if (emojiType != null && emojiType != "")
+      {
+        setEmoji(emojiType);
+      }
+      else if (iconType != null && iconType != "")
+      {
+        setIcon(iconType);
+      }
+    }
+    /**
+     * Draws the leading slot of this input again, but only when it does not stand in
+     * the size or in the margin it has to. Both of them come from the font size and from
+     * the line thickness of the application, and every change of those two resizes this
+     * input, so this is the way an icon and an emoji follow them. They are compared first,
+     * so that the redraw can not call itself endlessly through that very resize.
+     */
+    private function redrawIconOrEmojiIfMeasuresChanged():void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput redrawIconOrEmojiIfMeasuresChanged> called.", 1);
+      if (icon != null && (icon.getIconSize() != getIconSizeToDraw() || margin != getIconMargin()))
+      {
+        if (application.isTraced(1)) application.trace("<" + this + " TextInput redrawIconOrEmojiIfMeasuresChanged> conditions OK.", 1);
+        redrawIconOrEmoji();
+      }
+    }
+    /**
+     * Positions the leading icon or emoji of this input in front of the text field,
+     * in the middle of the input field.
+     */
+    private function reposIcon():void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput reposIcon> called.", 1);
+      if (icon != null)
+      {
+        // the open list of the completion below the field must not push it down
+        icon.setCxy(Math.round(application.getDynamicsConfig().getAppPadding() + margin)
+          , Math.round((getDhOfTheFieldOnly() - icon.getDh()) / 2));
+      }
+    }
+    /**
      * Creates the delete icon of this input if it is not there yet.
      */
     private function setDelete():void
     {
-      application.trace("<" + this + " TextInput setDelete> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput setDelete> called.", 1);
       if (deleteIcon == null)
       {
         deleteIcon = new Icon(application);
@@ -427,7 +610,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function enableDelete():void
     {
-      application.trace("<" + this + " TextInput enableDelete> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput enableDelete> called.", 1);
       if (deleteIcon != null)
       {
         deleteIcon.mouseEnabled = getEnabled();
@@ -440,7 +623,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function repaintDelete():void
     {
-      application.trace("<" + this + " TextInput repaintDelete> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput repaintDelete> called.", 1);
       if (deleteIcon != null)
       {
         deleteIcon.drawBitmapData(EnumIcons.cancel(), baseTextField.getType(), baseTextField.getDh() * 4 / 5);
@@ -451,7 +634,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposDelete():void
     {
-      application.trace("<" + this + " TextInput reposDelete> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput reposDelete> called.", 1);
       if (deleteIcon != null)
       {
         // the icon stands in the middle of the input field, and the open list of the
@@ -465,7 +648,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function clearDelete():void
     {
-      application.trace("<" + this + " TextInput clearDelete> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput clearDelete> called.", 1);
       if (deleteIcon != null)
       {
         deleteIcon.removeEventListener(MouseEvent.CLICK, deleteIconClicked);
@@ -482,7 +665,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function deleteVisible():void
     {
-      application.trace("<" + this + " TextInput deleteVisible> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput deleteVisible> called.", 1);
       if (baseTextField.text == "")
       {
         clearDelete();
@@ -500,11 +683,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function deleteIconClicked(e:MouseEvent):void
     {
-      application.trace("<" + this + " TextInput deleteIconClicked> called.", 1);
-      application.trace("<" + this + " TextInput deleteIconClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput deleteIconClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput deleteIconClicked> e: " + e, 0);
       if (!getEnabled())
       {
-        application.trace("<" + this + " TextInput deleteIconClicked> this input is disabled.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " TextInput deleteIconClicked> this input is disabled.", 1);
         return;
       }
       baseTextField.text = "";
@@ -529,7 +712,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function hintTextLabelRepos():void
     {
-      application.trace("<" + this + " TextInput hintTextLabelRepos> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput hintTextLabelRepos> called.", 1);
       if (hintTextLabel != null)
       {
         hintTextLabel.setMaxWidth(baseTextField.getDw(), false);
@@ -542,7 +725,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function hintTextLabelVisible():void
     {
-      application.trace("<" + this + " TextInput hintTextLabelVisible> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput hintTextLabelVisible> called.", 1);
       if (hintTextLabel != null)
       {
         hintTextLabel.visible = baseTextField.text == "";
@@ -555,8 +738,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function focusIn(e:FocusEvent):void
     {
-      application.trace("<" + this + " TextInput focusIn> called.", 1);
-      application.trace("<" + this + " TextInput focusIn> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput focusIn> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput focusIn> e: " + e, 0);
       if (application.getDynamicsConfig().weAreInDesktopMode())
       {
         theFocusIn();
@@ -578,8 +761,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function focusOut(e:FocusEvent):void
     {
-      application.trace("<" + this + " TextInput focusOut> called.", 1);
-      application.trace("<" + this + " TextInput focusOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput focusOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput focusOut> e: " + e, 0);
       baseTextField.removeEventListener(KeyboardEvent.KEY_UP, keyUp);
       if (application.getDynamicsConfig().weAreInDesktopMode())
       {
@@ -599,7 +782,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function theFocusIn():void
     {
-      application.trace("<" + this + " TextInput theFocusIn> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput theFocusIn> called.", 1);
       dropFocusinTimer();
       // the keyboard of a desktop covers nothing, so there is nothing to be scrolled
       if (application.getDynamicsConfig().weAreInDesktopMode())
@@ -613,7 +796,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function theFocusOut():void
     {
-      application.trace("<" + this + " TextInput theFocusOut> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput theFocusOut> called.", 1);
       // the list of the completion stays alive while the pointer stands on it: the
       // picking of an element takes the focus away from the field, and that must not
       // drop the very list the element is being picked from
@@ -632,7 +815,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createFocusinTimer():void
     {
-      application.trace("<" + this + " TextInput createFocusinTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput createFocusinTimer> called.", 1);
       dropFocusinTimer();
       focusinTimer = new Timer(application.getComponentsConfig().getInputTimerDelay());
       focusinTimer.addEventListener(TimerEvent.TIMER, focusinTimerHandler);
@@ -643,7 +826,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropFocusinTimer():void
     {
-      application.trace("<" + this + " TextInput dropFocusinTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput dropFocusinTimer> called.", 1);
       if (focusinTimer != null)
       {
         focusinTimer.stop();
@@ -657,8 +840,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function focusinTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " TextInput focusinTimerHandler> called.", 1);
-      application.trace("<" + this + " TextInput focusinTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput focusinTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput focusinTimerHandler> e: " + e, 0);
       theFocusIn();
     }
     /**
@@ -666,7 +849,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createFocusoutTimer():void
     {
-      application.trace("<" + this + " TextInput createFocusoutTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput createFocusoutTimer> called.", 1);
       dropFocusoutTimer();
       focusoutTimer = new Timer(application.getComponentsConfig().getInputTimerDelay());
       focusoutTimer.addEventListener(TimerEvent.TIMER, focusoutTimerHandler);
@@ -677,7 +860,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropFocusoutTimer():void
     {
-      application.trace("<" + this + " TextInput dropFocusoutTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput dropFocusoutTimer> called.", 1);
       if (focusoutTimer != null)
       {
         focusoutTimer.stop();
@@ -691,8 +874,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function focusoutTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " TextInput focusoutTimerHandler> called.", 1);
-      application.trace("<" + this + " TextInput focusoutTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput focusoutTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput focusoutTimerHandler> e: " + e, 0);
       theFocusOut();
     }
     /**
@@ -701,11 +884,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function scrollTheParentContentToThisInput():void
     {
-      application.trace("<" + this + " TextInput scrollTheParentContentToThisInput> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput scrollTheParentContentToThisInput> called.", 1);
       const contentSingle:ContentSingle = findFirstParentContentSingle();
       if (contentSingle == null)
       {
-        application.trace("<" + this + " TextInput scrollTheParentContentToThisInput> this input stands on no scrolled content.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " TextInput scrollTheParentContentToThisInput> this input stands on no scrolled content.", 0);
         return;
       }
       const baseScroll:BaseScroll = contentSingle.getBaseScroll();
@@ -726,8 +909,8 @@ package com.kisscodesystems.KissAs3Fw.ui
       // the distance above holds the current scrolling of that content, so that very
       // scrolling is added back: the rest of it is the one this input has to be at
       const newCy:int = target - distNow + contentCyToRestore;
-      application.trace("<" + this + " TextInput scrollTheParentContentToThisInput> distNow: " + distNow, 0);
-      application.trace("<" + this + " TextInput scrollTheParentContentToThisInput> newCy: " + newCy, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput scrollTheParentContentToThisInput> distNow: " + distNow, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput scrollTheParentContentToThisInput> newCy: " + newCy, 0);
       // the true is needed: the content of that scroll follows the new position on the
       // event of it only, and the scroll itself keeps the position inside its bounds
       baseScroll.setContentPosition(baseScroll.getCxContent(), newCy, true);
@@ -737,7 +920,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function restoreTheParentContent():void
     {
-      application.trace("<" + this + " TextInput restoreTheParentContent> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput restoreTheParentContent> called.", 1);
       if (contentScrollToRestore == null)
       {
         return;
@@ -752,7 +935,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function findFirstParentContentSingle():ContentSingle
     {
-      application.trace("<" + this + " TextInput findFirstParentContentSingle> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput findFirstParentContentSingle> called.", 1);
       var currentParent:DisplayObject = parent;
       while (currentParent != null)
       {
@@ -771,8 +954,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textInput(e:TextEvent):void
     {
-      application.trace("<" + this + " TextInput textInput> called.", 1);
-      application.trace("<" + this + " TextInput textInput> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput textInput> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput textInput> e: " + e, 0);
       // the label of the field becomes the typed text on the very first key: a label
       // that holds a text key follows every language change, and such a change would
       // overwrite whatever has been typed in here by now
@@ -815,8 +998,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textChanged(e:Event):void
     {
-      application.trace("<" + this + " TextInput textChanged> called.", 1);
-      application.trace("<" + this + " TextInput textChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput textChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput textChanged> e: " + e, 0);
       // the label of the field becomes the typed text on the very first change, for the
       // reason the text input above describes
       if (!iniTextChanged)
@@ -840,8 +1023,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function keyUp(e:KeyboardEvent):void
     {
-      application.trace("<" + this + " TextInput keyUp> called.", 1);
-      application.trace("<" + this + " TextInput keyUp> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput keyUp> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput keyUp> e: " + e, 0);
       if (e == null)
       {
         return;
@@ -873,9 +1056,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteTheText(text:String, caretIndex:int):void
     {
-      application.trace("<" + this + " TextInput autoCompleteTheText> called.", 1);
-      application.trace("<" + this + " TextInput autoCompleteTheText> text: " + text, 0);
-      application.trace("<" + this + " TextInput autoCompleteTheText> caretIndex: " + caretIndex, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteTheText> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteTheText> text: " + text, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteTheText> caretIndex: " + caretIndex, 0);
       if (autoCompleteThese == null)
       {
         return;
@@ -898,7 +1081,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       // same elements and needs no new list.
       if (theSearch == autoCompleteLastSearchTerm)
       {
-        application.trace("<" + this + " TextInput autoCompleteTheText> the text is the one of the current list.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteTheText> the text is the one of the current list.", 0);
         return;
       }
       autoCompleteLastSearchTerm = theSearch;
@@ -937,7 +1120,7 @@ package com.kisscodesystems.KissAs3Fw.ui
           autoCompleteCurrents.push(autoCompleteThese[i]);
         }
       }
-      application.trace("<" + this + " TextInput autoCompleteTheText> found elements: " + autoCompleteCurrents.length, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteTheText> found elements: " + autoCompleteCurrents.length, 0);
       if (autoCompleteCurrents.length == 0)
       {
         autoCompleteListRemove();
@@ -959,9 +1142,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteTermBeginIndex(text:String, caretIndex:int):int
     {
-      application.trace("<" + this + " TextInput autoCompleteTermBeginIndex> called.", 1);
-      application.trace("<" + this + " TextInput autoCompleteTermBeginIndex> text: " + text, 0);
-      application.trace("<" + this + " TextInput autoCompleteTermBeginIndex> caretIndex: " + caretIndex, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteTermBeginIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteTermBeginIndex> text: " + text, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteTermBeginIndex> caretIndex: " + caretIndex, 0);
       var i:int = autoCompleteCaretIndexInText(text, caretIndex);
       while (i > 0 && autoCompleteSeparators.indexOf(text.charAt(i - 1)) < 0)
       {
@@ -977,9 +1160,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteTermEndIndex(text:String, caretIndex:int):int
     {
-      application.trace("<" + this + " TextInput autoCompleteTermEndIndex> called.", 1);
-      application.trace("<" + this + " TextInput autoCompleteTermEndIndex> text: " + text, 0);
-      application.trace("<" + this + " TextInput autoCompleteTermEndIndex> caretIndex: " + caretIndex, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteTermEndIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteTermEndIndex> text: " + text, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteTermEndIndex> caretIndex: " + caretIndex, 0);
       var i:int = autoCompleteCaretIndexInText(text, caretIndex);
       while (i < text.length && autoCompleteSeparators.indexOf(text.charAt(i)) < 0)
       {
@@ -996,9 +1179,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteCaretIndexInText(text:String, caretIndex:int):int
     {
-      application.trace("<" + this + " TextInput autoCompleteCaretIndexInText> called.", 1);
-      application.trace("<" + this + " TextInput autoCompleteCaretIndexInText> text: " + text, 0);
-      application.trace("<" + this + " TextInput autoCompleteCaretIndexInText> caretIndex: " + caretIndex, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteCaretIndexInText> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteCaretIndexInText> text: " + text, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteCaretIndexInText> caretIndex: " + caretIndex, 0);
       if (caretIndex < 0)
       {
         return 0;
@@ -1014,10 +1197,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteOtherElements(text:String, beginIndex:int, endIndex:int):Array
     {
-      application.trace("<" + this + " TextInput autoCompleteOtherElements> called.", 1);
-      application.trace("<" + this + " TextInput autoCompleteOtherElements> text: " + text, 0);
-      application.trace("<" + this + " TextInput autoCompleteOtherElements> beginIndex: " + beginIndex, 0);
-      application.trace("<" + this + " TextInput autoCompleteOtherElements> endIndex: " + endIndex, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteOtherElements> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteOtherElements> text: " + text, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteOtherElements> beginIndex: " + beginIndex, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteOtherElements> endIndex: " + endIndex, 0);
       const others:Array = new Array();
       var elementBegin:int = 0;
       var element:String = null;
@@ -1049,9 +1232,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteSearchOf(term:String, others:Array):String
     {
-      application.trace("<" + this + " TextInput autoCompleteSearchOf> called.", 1);
-      application.trace("<" + this + " TextInput autoCompleteSearchOf> term: " + term, 0);
-      application.trace("<" + this + " TextInput autoCompleteSearchOf> others: " + others, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteSearchOf> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteSearchOf> term: " + term, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteSearchOf> others: " + others, 0);
       return term + AUTO_COMPLETE_SEARCH_SEPARATOR + others.join(AUTO_COMPLETE_SEARCH_SEPARATOR);
     }
     /**
@@ -1059,7 +1242,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteListCreate():void
     {
-      application.trace("<" + this + " TextInput autoCompleteListCreate> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteListCreate> called.", 1);
       if (autoCompleteList != null)
       {
         return;
@@ -1078,7 +1261,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteListRemove():void
     {
-      application.trace("<" + this + " TextInput autoCompleteListRemove> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteListRemove> called.", 1);
       if (autoCompleteList == null)
       {
         return;
@@ -1104,8 +1287,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteListChanged(e:Event):void
     {
-      application.trace("<" + this + " TextInput autoCompleteListChanged> called.", 1);
-      application.trace("<" + this + " TextInput autoCompleteListChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteListChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteListChanged> e: " + e, 0);
       if (autoCompleteList == null || baseTextField == null)
       {
         return;
@@ -1115,11 +1298,11 @@ package com.kisscodesystems.KissAs3Fw.ui
       // nothing: it carries no picked element at all
       if (selectedIndexes == null || selectedIndexes.length == 0)
       {
-        application.trace("<" + this + " TextInput autoCompleteListChanged> nothing is picked.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteListChanged> nothing is picked.", 0);
         return;
       }
       const selectedItem:String = String(autoCompleteList.getArrayValues()[selectedIndexes[0]]);
-      application.trace("<" + this + " TextInput autoCompleteListChanged> selectedItem: " + selectedItem, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteListChanged> selectedItem: " + selectedItem, 0);
       // the picked element takes the place of the element being typed and of that one
       // only: the elements standing around it in the text are left where they are, and
       // the caret goes to the end of the picked one, ready for a separator
@@ -1152,7 +1335,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteListReposResize():void
     {
-      application.trace("<" + this + " TextInput autoCompleteListReposResize> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteListReposResize> called.", 1);
       if (autoCompleteList != null && baseTextField != null)
       {
         autoCompleteList.setDw(getDw());
@@ -1168,8 +1351,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function autoCompleteListResized(e:Event):void
     {
-      application.trace("<" + this + " TextInput autoCompleteListResized> called.", 1);
-      application.trace("<" + this + " TextInput autoCompleteListResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput autoCompleteListResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput autoCompleteListResized> e: " + e, 0);
       refreshDhWithAutoCompleteList();
     }
     /**
@@ -1178,7 +1361,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function refreshDhWithAutoCompleteList():void
     {
-      application.trace("<" + this + " TextInput refreshDhWithAutoCompleteList> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput refreshDhWithAutoCompleteList> called.", 1);
       if (baseTextField == null)
       {
         return;
@@ -1203,31 +1386,35 @@ package com.kisscodesystems.KissAs3Fw.ui
     }
     /**
      * Positions the text field of this input, leaving the padding of the application
-     * around it.
+     * around it and the leading slot in front of it.
      */
     private function baseTextFieldRepos():void
     {
-      application.trace("<" + this + " TextInput baseTextFieldRepos> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput baseTextFieldRepos> called.", 1);
       const p:int = application.getDynamicsConfig().getAppPadding();
       const tfh:int = application.getDynamicsConfig().getTextFieldHeight(baseTextField.getType());
-      baseTextField.setCxy(p, p + tfh / 10);
+      baseTextField.setCxy(p + getIconSlotDw(), p + tfh / 10);
     }
     /**
      * Resizes and draws everything standing on this input, in the current appearance of
      * the application.
-     * @param e the text format, padding, radius or background color changed event of
-     * the application, null on a direct call
+     * @param e the text format, padding, radius, background color or line thickness
+     * changed event of the application, null on a direct call
      */
     private function resize(e:Event = null):void
     {
-      application.trace("<" + this + " TextInput resize> called.", 1);
-      application.trace("<" + this + " TextInput resize> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput resize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput resize> e: " + e, 0);
+      redrawIconOrEmojiIfMeasuresChanged();
       const p:int = application.getDynamicsConfig().getAppPadding();
       const tfh:int = application.getDynamicsConfig().getTextFieldHeight(baseTextField.getType());
-      const w:int = getDw() - 2 * p;
+      // the leading slot takes its width from the text field, and the hint standing over
+      // that field follows it below
+      const w:int = getDw() - 2 * p - getIconSlotDw();
       baseTextField.setDwh(w, tfh, true);
       super.setDh(baseTextField.getDh() + 2 * p);
       baseTextFieldRepos();
+      reposIcon();
       hintTextLabelRepos();
       repaintDelete();
       reposDelete();
@@ -1249,7 +1436,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " TextInput dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput dispatchEventChanged> called.", 1);
       if (getEnabled())
       {
         getBaseEventDispatcher().dispatchEvent(eventChanged);
@@ -1260,8 +1447,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " TextInput destroy> called.", 1);
-      application.trace("<" + this + " TextInput destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextInput destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       // a running timer keeps this object alive and goes on firing, so both of them are
       // stopped here. The listeners of the list of the completion are not removed one by
       // one: that list is a child of this object, so the super destroy below frees it up
@@ -1284,7 +1471,8 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), resize);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), resize);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), resize);
-      application.trace("<" + this + " TextInput destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), resize);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       if (autoCompleteCurrents != null)
       {
         autoCompleteCurrents.splice(0);
@@ -1296,7 +1484,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       eventChanged.stopImmediatePropagation();
       clearDelete();
       clearHint();
-      application.trace("<" + this + " TextInput destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextInput destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       baseTextField = null;
       baseShape = null;
@@ -1315,6 +1503,10 @@ package com.kisscodesystems.KissAs3Fw.ui
       focusinTimer = null;
       hintTextLabel = null;
       deleteIcon = null;
+      icon = null;
+      iconType = null;
+      emojiType = null;
+      margin = 0;
     }
   }
 }

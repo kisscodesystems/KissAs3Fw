@@ -34,7 +34,7 @@ package com.kisscodesystems.KissAs3Fw.user
       {
         System.exit(1);
       }
-      application.trace("<User> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<User> constructed.", 1);
     }
     /**
      * Returns the name of this user, an empty string when there is nobody logged in.
@@ -49,7 +49,7 @@ package com.kisscodesystems.KissAs3Fw.user
      */
     public function setUsername(newUsername:String):void
     {
-      application.trace("<User setUsername> newUsername: " + newUsername, 0);
+      if (application.isTraced(0)) application.trace("<User setUsername> newUsername: " + newUsername, 0);
       username = newUsername;
     }
     /**
@@ -57,7 +57,7 @@ package com.kisscodesystems.KissAs3Fw.user
      */
     public function destroy():void
     {
-      application.trace("<User destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<User destroy> called.", 1);
       // 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()
       // 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.
       // 3: call the super destroy.

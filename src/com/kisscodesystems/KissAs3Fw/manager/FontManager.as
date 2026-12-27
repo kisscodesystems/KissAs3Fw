@@ -36,16 +36,16 @@ package com.kisscodesystems.KissAs3Fw.manager
       {
         System.exit(1);
       }
-      application.trace("<FontManager> called.", 1);
-      application.trace("<FontManager> applicationRef: " + applicationRef, 0);
-      application.trace("<FontManager> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<FontManager> called.", 1);
+      if (application.isTraced(0)) application.trace("<FontManager> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<FontManager> constructed.", 1);
     }
     /**
      * Returns the available font faces: the embedded fonts first, then every device font.
      */
     public function getFontFaces():Array
     {
-      application.trace("<FontManager getFontFaces> called.", 1);
+      if (application.isTraced(1)) application.trace("<FontManager getFontFaces> called.", 1);
       const array:Array = Font.enumerateFonts(true);
       array.sortOn(Array.CASEINSENSITIVE);
       const arrayRet:Array = new Array();
@@ -70,7 +70,7 @@ package com.kisscodesystems.KissAs3Fw.manager
           arrayRet.push(array[i].fontName);
         }
       }
-      application.trace("<FontManager getFontFaces> arrayRet: " + arrayRet, 0);
+      if (application.isTraced(0)) application.trace("<FontManager getFontFaces> arrayRet: " + arrayRet, 0);
       return arrayRet;
     }
     /**
@@ -79,10 +79,10 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function getFontIsEmbedded(fontFace:String):Boolean
     {
-      application.trace("<FontManager getFontIsEmbedded> called.", 1);
-      application.trace("<FontManager getFontIsEmbedded> fontFace: " + fontFace, 0);
+      if (application.isTraced(1)) application.trace("<FontManager getFontIsEmbedded> called.", 1);
+      if (application.isTraced(0)) application.trace("<FontManager getFontIsEmbedded> fontFace: " + fontFace, 0);
       const val:Boolean = embeddedFonts.indexOf(fontFace) > -1;
-      application.trace("<FontManager getFontIsEmbedded> val: " + val, 0);
+      if (application.isTraced(0)) application.trace("<FontManager getFontIsEmbedded> val: " + val, 0);
       return val;
     }
     /**
@@ -90,14 +90,14 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function getFontSizes():Array
     {
-      application.trace("<FontManager getFontSizes> called.", 1);
+      if (application.isTraced(1)) application.trace("<FontManager getFontSizes> called.", 1);
       const arrayRet:Array = new Array();
       arrayRet.push(0);
       for (var i:int = getMinFontSize(); i <= getMaxFontSize(); i += 2)
       {
         arrayRet.push(i);
       }
-      application.trace("<FontManager getFontSizes> arrayRet: " + arrayRet, 0);
+      if (application.isTraced(0)) application.trace("<FontManager getFontSizes> arrayRet: " + arrayRet, 0);
       return arrayRet;
     }
     /**
@@ -105,9 +105,9 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function getMinFontSize():int
     {
-      application.trace("<FontManager getMinFontSize> called.", 1);
+      if (application.isTraced(1)) application.trace("<FontManager getMinFontSize> called.", 1);
       const val:int = 12;
-      application.trace("<FontManager getMinFontSize> val: " + val, 0);
+      if (application.isTraced(0)) application.trace("<FontManager getMinFontSize> val: " + val, 0);
       return val;
     }
     /**
@@ -115,9 +115,9 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function getMaxFontSize():int
     {
-      application.trace("<FontManager getMaxFontSize> called.", 1);
+      if (application.isTraced(1)) application.trace("<FontManager getMaxFontSize> called.", 1);
       const val:int = 72;
-      application.trace("<FontManager getMaxFontSize> val: " + val, 0);
+      if (application.isTraced(0)) application.trace("<FontManager getMaxFontSize> val: " + val, 0);
       return val;
     }
     /**
@@ -125,7 +125,7 @@ package com.kisscodesystems.KissAs3Fw.manager
      */
     public function destroy():void
     {
-      application.trace("<FontManager destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<FontManager destroy> called.", 1);
       embeddedFonts.splice(0);
       embeddedFonts = null;
       files = null;

@@ -115,8 +115,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function SoundPlayer(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " SoundPlayer> called.", 1);
-      application.trace("<" + this + " SoundPlayer> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer> applicationRef: " + applicationRef, 0);
       eventPlayedByHand = new Event(EnumEvents.EVENT_PLAYED_BY_HAND());
       eventPlayedByOutside = new Event(EnumEvents.EVENT_PLAYED_BY_OUTSIDE());
       eventStoppedByEnd = new Event(EnumEvents.EVENT_STOPPED_BY_END());
@@ -138,6 +138,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       pausButtonLink.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CLICK(), pausButtonLinkClicked);
       pausButtonLink.visible = false;
       soundNameTextLabel = new TextLabel(application);
+      soundNameTextLabel.setPaddingEnabled(false);
       addChild(soundNameTextLabel);
       soundNameTextLabel.setLabel(" ");
       soundVolumePotmeter = new Potmeter(application);
@@ -175,9 +176,11 @@ package com.kisscodesystems.KissAs3Fw.ui
       seekIcon.visible = false;
       seekIcon.mouseDownForScrollingEnabled = false;
       progressTimeTextLabel = new TextLabel(application);
+      progressTimeTextLabel.setPaddingEnabled(false);
       addChild(progressTimeTextLabel);
       progressTimeTextLabel.visible = false;
       remainingTimeTextLabel = new TextLabel(application);
+      remainingTimeTextLabel.setPaddingEnabled(false);
       addChild(remainingTimeTextLabel);
       remainingTimeTextLabel.visible = false;
       remainingTimeTextLabel.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), reposRemainingTimeTextLabel);
@@ -191,7 +194,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), redrawShape);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), redrawShape);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), redrawShape);
-      application.trace("<" + this + " SoundPlayer> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer> constructed.", 1);
     }
     /**
      * Returns the type of the sound this player plays, an EnumSounds value.
@@ -216,10 +219,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSoundTypeAndName(st:String, sn:String, sample:int = 0):void
     {
-      application.trace("<" + this + " SoundPlayer setSoundTypeAndName> called.", 1);
-      application.trace("<" + this + " SoundPlayer setSoundTypeAndName> st: " + st, 0);
-      application.trace("<" + this + " SoundPlayer setSoundTypeAndName> sn: " + sn, 0);
-      application.trace("<" + this + " SoundPlayer setSoundTypeAndName> sample: " + sample, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setSoundTypeAndName> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setSoundTypeAndName> st: " + st, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setSoundTypeAndName> sn: " + sn, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setSoundTypeAndName> sample: " + sample, 0);
       stop();
       soundType = st;
       soundName = sn;
@@ -237,7 +240,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       else
       {
-        application.trace("<" + this + " SoundPlayer setSoundTypeAndName> there is no such sound!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " SoundPlayer setSoundTypeAndName> there is no such sound!", 6);
         soundNameTextLabel.setLabel("");
       }
     }
@@ -268,9 +271,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function isPlaying():Boolean
     {
-      application.trace("<" + this + " SoundPlayer isPlaying> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer isPlaying> called.", 1);
       const b:Boolean = playing || pausePoint != 0;
-      application.trace("<" + this + " SoundPlayer isPlaying> playing: " + b, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer isPlaying> playing: " + b, 0);
       return b;
     }
     /**
@@ -292,8 +295,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSoundVolume(v:int):void
     {
-      application.trace("<" + this + " SoundPlayer setSoundVolume> called.", 1);
-      application.trace("<" + this + " SoundPlayer setSoundVolume> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setSoundVolume> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setSoundVolume> v: " + v, 0);
       soundVolumePotmeter.setCurValue(v, false);
       displaySound();
     }
@@ -312,11 +315,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setSoundMuted(b:Boolean):void
     {
-      application.trace("<" + this + " SoundPlayer setSoundMuted> called.", 1);
-      application.trace("<" + this + " SoundPlayer setSoundMuted> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setSoundMuted> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setSoundMuted> b: " + b, 0);
       if (soundMuted == b)
       {
-        application.trace("<" + this + " SoundPlayer setSoundMuted> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setSoundMuted> nothing to do.", 1);
         return;
       }
       soundMuted = b;
@@ -327,7 +330,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function play():void
     {
-      application.trace("<" + this + " SoundPlayer play> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer play> called.", 1);
       doPlayingStuff();
       dispatchEventPlayedByOutside();
     }
@@ -339,8 +342,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function playFrom(position:Number):void
     {
-      application.trace("<" + this + " SoundPlayer playFrom> called.", 1);
-      application.trace("<" + this + " SoundPlayer playFrom> position: " + position, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer playFrom> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer playFrom> position: " + position, 0);
       pausePoint = isNaN(position) ? 0 : Math.max(0, Math.min(position, soundLengthMillis));
       play();
       // a sound that could not be started stands nowhere: a point left behind would tell
@@ -363,7 +366,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function pause():void
     {
-      application.trace("<" + this + " SoundPlayer pause> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer pause> called.", 1);
       pausButtonLinkClicked();
     }
     /**
@@ -371,7 +374,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function stop():void
     {
-      application.trace("<" + this + " SoundPlayer stop> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer stop> called.", 1);
       stopButtonLinkClicked();
     }
     /**
@@ -381,8 +384,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " SoundPlayer setEnabled> called.", 1);
-      application.trace("<" + this + " SoundPlayer setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setEnabled> e: " + e, 0);
       if (getEnabled())
       {
         if (!e)
@@ -414,7 +417,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getMinDw():int
     {
-      application.trace("<" + this + " SoundPlayer getMinDw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer getMinDw> called.", 1);
       return MIN_DW_IN_BUTTONS * playButtonLink.getDh();
     }
     /**
@@ -425,8 +428,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " SoundPlayer setDw> called.", 1);
-      application.trace("<" + this + " SoundPlayer setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setDw> newdw: " + newdw, 0);
       const dw:int = Math.max(newdw, getMinDw());
       if (getDw() != dw)
       {
@@ -441,9 +444,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " SoundPlayer setDh> called.", 1);
-      application.trace("<" + this + " SoundPlayer setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " SoundPlayer setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setDh> do nothing.", 1);
     }
     /**
      * The height of this player comes from the buttons of it, so this does nothing.
@@ -453,10 +456,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " SoundPlayer setDwh> called.", 1);
-      application.trace("<" + this + " SoundPlayer setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " SoundPlayer setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " SoundPlayer setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setDwh> do nothing.", 1);
     }
     /**
      * A player plays a sound of its own, so it plays no click sound at all: this does
@@ -465,9 +468,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setSoundTypeClick(s:String):void
     {
-      application.trace("<" + this + " SoundPlayer setSoundTypeClick> called.", 1);
-      application.trace("<" + this + " SoundPlayer setSoundTypeClick> s: " + s, 0);
-      application.trace("<" + this + " SoundPlayer setSoundTypeClick> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setSoundTypeClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer setSoundTypeClick> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer setSoundTypeClick> do nothing.", 1);
     }
     /**
      * Renders this player in its initialized state as soon as it gets onto the stage.
@@ -475,8 +478,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " SoundPlayer addedToStage> called.", 1);
-      application.trace("<" + this + " SoundPlayer addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer addedToStage> e: " + e, 0);
       super.addedToStage(e);
       reposResize();
     }
@@ -487,8 +490,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " SoundPlayer removedFromStage> called.", 1);
-      application.trace("<" + this + " SoundPlayer removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer removedFromStage> e: " + e, 0);
       if (stage != null)
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
@@ -502,11 +505,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function doPlayingStuff():void
     {
-      application.trace("<" + this + " SoundPlayer doPlayingStuff> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer doPlayingStuff> called.", 1);
       createSoundChannel();
       if (soundChannel == null)
       {
-        application.trace("<" + this + " SoundPlayer doPlayingStuff> soundChannel is null!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " SoundPlayer doPlayingStuff> soundChannel is null!", 6);
         return;
       }
       seekIcon.visible = true;
@@ -532,7 +535,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function doTheStop():void
     {
-      application.trace("<" + this + " SoundPlayer doTheStop> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer doTheStop> called.", 1);
       dropSoundChannel();
       dropTimeDisplayingTimer();
       resetDisplayedTimes();
@@ -560,8 +563,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function playButtonLinkClicked(e:Event = null):void
     {
-      application.trace("<" + this + " SoundPlayer playButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " SoundPlayer playButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer playButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer playButtonLinkClicked> e: " + e, 0);
       doPlayingStuff();
       dispatchEventPlayedByHand();
     }
@@ -571,8 +574,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function pausButtonLinkClicked(e:Event = null):void
     {
-      application.trace("<" + this + " SoundPlayer pausButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " SoundPlayer pausButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer pausButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer pausButtonLinkClicked> e: " + e, 0);
       if (soundChannel != null)
       {
         pausePoint = soundChannel.position;
@@ -593,8 +596,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stopButtonLinkClicked(e:Event = null):void
     {
-      application.trace("<" + this + " SoundPlayer stopButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " SoundPlayer stopButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer stopButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer stopButtonLinkClicked> e: " + e, 0);
       doTheStop();
       dispatchEventStoppedByHand();
     }
@@ -604,8 +607,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function soundComplete(e:Event):void
     {
-      application.trace("<" + this + " SoundPlayer soundComplete> called.", 1);
-      application.trace("<" + this + " SoundPlayer soundComplete> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer soundComplete> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer soundComplete> e: " + e, 0);
       doTheStop();
       dispatchEventStoppedByEnd();
     }
@@ -615,7 +618,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createSoundChannel():void
     {
-      application.trace("<" + this + " SoundPlayer createSoundChannel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer createSoundChannel> called.", 1);
       dropSoundChannel();
       soundChannel = application.getSoundManager().playSound(soundType, Math.max(pausePoint, 1000 * sampleFrom));
       if (soundChannel != null)
@@ -629,7 +632,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropSoundChannel():void
     {
-      application.trace("<" + this + " SoundPlayer dropSoundChannel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer dropSoundChannel> called.", 1);
       if (soundChannel != null)
       {
         soundChannel.stop();
@@ -642,7 +645,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createTimeDisplayingTimer():void
     {
-      application.trace("<" + this + " SoundPlayer createTimeDisplayingTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer createTimeDisplayingTimer> called.", 1);
       dropTimeDisplayingTimer();
       timeDisplayingTimer = new Timer(application.getComponentsConfig().getTimeDisplayingTimerDelay());
       timeDisplayingTimer.addEventListener(TimerEvent.TIMER, timeDisplayingTimerHandler);
@@ -653,7 +656,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropTimeDisplayingTimer():void
     {
-      application.trace("<" + this + " SoundPlayer dropTimeDisplayingTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer dropTimeDisplayingTimer> called.", 1);
       if (timeDisplayingTimer != null)
       {
         timeDisplayingTimer.stop();
@@ -669,8 +672,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function timeDisplayingTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " SoundPlayer timeDisplayingTimerHandler> called.", 1);
-      application.trace("<" + this + " SoundPlayer timeDisplayingTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer timeDisplayingTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer timeDisplayingTimerHandler> e: " + e, 0);
       if (soundChannel != null)
       {
         const progress:Number = soundChannel.position;
@@ -692,7 +695,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resetDisplayedTimes():void
     {
-      application.trace("<" + this + " SoundPlayer resetDisplayedTimes> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer resetDisplayedTimes> called.", 1);
       remainingTimeTextLabel.setLabel("-" + application.getUtils().secondsToDisplayedTime(soundMaxSecs));
       progressTimeTextLabel.setLabel(application.getUtils().secondsToDisplayedTime(0));
     }
@@ -702,8 +705,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function seekIconMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " SoundPlayer seekIconMouseDown> called.", 1);
-      application.trace("<" + this + " SoundPlayer seekIconMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer seekIconMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer seekIconMouseDown> e: " + e, 0);
       seekIconIsDragged = true;
       seekIcon.startDrag(false, seekRect);
       if (stage != null)
@@ -718,8 +721,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageMouseUp(e:MouseEvent):void
     {
-      application.trace("<" + this + " SoundPlayer stageMouseUp> called.", 1);
-      application.trace("<" + this + " SoundPlayer stageMouseUp> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer stageMouseUp> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer stageMouseUp> e: " + e, 0);
       seekIcon.stopDrag();
       seekIconIsDragged = false;
       pausePoint = soundLengthMillis * (seekIcon.x - getSeekIconInix()) / getSeekIconDragWidth();
@@ -734,7 +737,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function seekIconToBegin():void
     {
-      application.trace("<" + this + " SoundPlayer seekIconToBegin> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer seekIconToBegin> called.", 1);
       seekIcon.setCxy(getSeekIconInix(), getSeekIconIniy());
       recreateSeekRect();
     }
@@ -743,7 +746,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function recreateSeekRect():void
     {
-      application.trace("<" + this + " SoundPlayer recreateSeekRect> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer recreateSeekRect> called.", 1);
       seekRect = new Rectangle(getSeekIconInix(), getSeekIconIniy(), getSeekIconDragWidth());
     }
     /**
@@ -779,8 +782,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResize(e:Event = null):void
     {
-      application.trace("<" + this + " SoundPlayer reposResize> called.", 1);
-      application.trace("<" + this + " SoundPlayer reposResize> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer reposResize> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer reposResize> e: " + e, 0);
       if (getDw() < getMinDw())
       {
         super.setDw(getMinDw());
@@ -820,7 +823,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizeSoundNameTextLabel():void
     {
-      application.trace("<" + this + " SoundPlayer resizeSoundNameTextLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer resizeSoundNameTextLabel> called.", 1);
       const nameEndsAt:int = soundVolumePotmeter.visible ? soundVolumePotmeter.getCx()
           : getDw() - application.getDynamicsConfig().getAppPadding();
       soundNameTextLabel.setMaxWidth(nameEndsAt - playButtonLink.getCx(true), false);
@@ -831,8 +834,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposRemainingTimeTextLabel(e:Event = null):void
     {
-      application.trace("<" + this + " SoundPlayer reposRemainingTimeTextLabel> called.", 1);
-      application.trace("<" + this + " SoundPlayer reposRemainingTimeTextLabel> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer reposRemainingTimeTextLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer reposRemainingTimeTextLabel> e: " + e, 0);
       remainingTimeTextLabel.setCxy(getDw() - application.getDynamicsConfig().getAppPadding() - remainingTimeTextLabel.getDw(), progressTimeTextLabel.getCy());
     }
     /**
@@ -842,8 +845,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawSeekIcon(e:Event = null):void
     {
-      application.trace("<" + this + " SoundPlayer redrawSeekIcon> called.", 1);
-      application.trace("<" + this + " SoundPlayer redrawSeekIcon> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer redrawSeekIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer redrawSeekIcon> e: " + e, 0);
       const textType:String = EnumTextTypes.TEXT_TYPE_BRIGHT();
       seekIcon.drawBitmapData(EnumIcons.potmeter(), textType, application.getDynamicsConfig().getTextFieldHeight(textType));
     }
@@ -854,8 +857,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawBufferDraw(e:Event = null):void
     {
-      application.trace("<" + this + " SoundPlayer redrawBufferDraw> called.", 1);
-      application.trace("<" + this + " SoundPlayer redrawBufferDraw> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer redrawBufferDraw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer redrawBufferDraw> e: " + e, 0);
       bufferDrawColor = application.getDynamicsConfig().getAppFontColorDark();
       bufferDrawLineThickness = application.getDynamicsConfig().getAppLineThickness() * 2;
       bufferDraw.graphics.clear();
@@ -870,8 +873,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawShape(e:Event = null):void
     {
-      application.trace("<" + this + " SoundPlayer redrawShape> called.", 1);
-      application.trace("<" + this + " SoundPlayer redrawShape> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer redrawShape> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer redrawShape> e: " + e, 0);
       shapeBgFrame.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorBright()
           , application.getDynamicsConfig().getAppBackgroundColorMid()
           , application.getDynamicsConfig().getAppBackgroundColorDark()
@@ -890,7 +893,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function displaySound():void
     {
-      application.trace("<" + this + " SoundPlayer displaySound> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer displaySound> called.", 1);
       soundTransform = new SoundTransform();
       soundTransform.volume = soundMuted ? 0 : getSoundVolume() / 100;
       if (soundChannel != null)
@@ -906,7 +909,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getSoundIcon():String
     {
-      application.trace("<" + this + " SoundPlayer getSoundIcon> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer getSoundIcon> called.", 1);
       if (isSoundMuted())
       {
         return EnumIcons.soundmuted();
@@ -934,8 +937,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function soundVolumePotmeterChanged(e:Event):void
     {
-      application.trace("<" + this + " SoundPlayer soundVolumePotmeterChanged> called.", 1);
-      application.trace("<" + this + " SoundPlayer soundVolumePotmeterChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer soundVolumePotmeterChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer soundVolumePotmeterChanged> e: " + e, 0);
       displaySound();
       dispatchEventChanged();
     }
@@ -947,8 +950,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function soundMuteButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " SoundPlayer soundMuteButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " SoundPlayer soundMuteButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer soundMuteButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer soundMuteButtonLinkClicked> e: " + e, 0);
       setSoundMuted(!isSoundMuted());
       dispatchEventChanged();
     }
@@ -957,7 +960,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventPlayedByHand():void
     {
-      application.trace("<" + this + " SoundPlayer dispatchEventPlayedByHand> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer dispatchEventPlayedByHand> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventPlayedByHand);
     }
     /**
@@ -965,7 +968,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventPlayedByOutside():void
     {
-      application.trace("<" + this + " SoundPlayer dispatchEventPlayedByOutside> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer dispatchEventPlayedByOutside> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventPlayedByOutside);
     }
     /**
@@ -973,7 +976,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventStoppedByHand():void
     {
-      application.trace("<" + this + " SoundPlayer dispatchEventStoppedByHand> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer dispatchEventStoppedByHand> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventStoppedByHand);
     }
     /**
@@ -981,7 +984,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventStoppedByEnd():void
     {
-      application.trace("<" + this + " SoundPlayer dispatchEventStoppedByEnd> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer dispatchEventStoppedByEnd> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventStoppedByEnd);
     }
     /**
@@ -990,7 +993,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " SoundPlayer dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer dispatchEventChanged> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventChanged);
     }
     /**
@@ -999,8 +1002,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " SoundPlayer destroy> called.", 1);
-      application.trace("<" + this + " SoundPlayer destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " SoundPlayer destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       stop();
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_COLOR_BRIGHT_CHANGED(), redrawSeekIcon);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_FONT_COLOR_DARK_CHANGED(), redrawBufferDraw);
@@ -1014,14 +1017,14 @@ package com.kisscodesystems.KissAs3Fw.ui
       {
         stage.removeEventListener(MouseEvent.MOUSE_UP, stageMouseUp);
       }
-      application.trace("<" + this + " SoundPlayer destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventPlayedByOutside.stopImmediatePropagation();
       eventPlayedByHand.stopImmediatePropagation();
       eventStoppedByEnd.stopImmediatePropagation();
       eventStoppedByHand.stopImmediatePropagation();
       eventChanged.stopImmediatePropagation();
       bufferDraw.graphics.clear();
-      application.trace("<" + this + " SoundPlayer destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " SoundPlayer destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       soundType = null;
       soundName = null;

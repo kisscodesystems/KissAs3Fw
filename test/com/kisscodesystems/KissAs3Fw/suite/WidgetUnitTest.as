@@ -28,12 +28,14 @@ package com.kisscodesystems.KissAs3Fw.suite
   import com.kisscodesystems.KissAs3Fw.enum.EnumIcons;
   import com.kisscodesystems.KissAs3Fw.enum.EnumOrientations;
   import com.kisscodesystems.KissAs3Fw.enum.EnumWidgetModes;
+  import com.kisscodesystems.KissAs3Fw.ui.ButtonLink;
   import com.kisscodesystems.KissAs3Fw.ui.TextLabel;
   import com.kisscodesystems.KissAs3Fw.ui.Widget;
   import com.kisscodesystems.KissAs3Ut.BaseUnitTest;
   import com.kisscodesystems.KissAs3Ut.UnitTestReport;
   import flash.events.Event;
   import flash.events.MouseEvent;
+  import flash.geom.Point;
   public class WidgetUnitTest extends BaseUnitTest
   {
     private var closedCount:int = 0;
@@ -169,6 +171,19 @@ package com.kisscodesystems.KissAs3Fw.suite
       widget.setContentButtonVisible(hidden, true);
       assertTrue("getContentButtonVisible after setContentButtonVisible"
         , widget.getContentButtonVisible(hidden));
+      // a content of this widget whose button is disabled on the button bar
+      assertTrue("the button of a content is enabled by default"
+        , widget.getContentButtonEnabled(hidden));
+      widget.setContentButtonEnabled(hidden, false);
+      assertFalse("getContentButtonEnabled after setContentButtonEnabled"
+        , widget.getContentButtonEnabled(hidden));
+      widget.setActiveContent(1);
+      widget.setActiveContent(hidden);
+      assertEquals("the content of a disabled button can be activated from the inside"
+        , hidden, widget.getActiveIndex());
+      widget.setContentButtonEnabled(hidden, true);
+      assertTrue("getContentButtonEnabled after the button has been enabled again"
+        , widget.getContentButtonEnabled(hidden));
       widget.removeContent(hidden);
       widget.setActiveContent(1);
       // the elements of one single content of the widget
@@ -340,7 +355,58 @@ package com.kisscodesystems.KissAs3Fw.suite
       runBaseSpriteTests(widget);
       widget.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_WIDGET_CLOSED(), widgetClosed);
       removeTested(widget);
+      runHeaderTests();
       application.getDynamicsConfig().setAppWidgetMode(origWidgetMode);
+    }
+    /**
+     * Checks that a long header with an icon in front of it ends before the buttons of
+     * the header: its text field stands after the whole slot of that icon, so its real
+     * right edge has to stay left of the leftmost visible button, in any width.
+     */
+    private function runHeaderTests():void
+    {
+      const widget:Widget = new Widget(application);
+      addTested(widget);
+      const header:String = "A long header of a widget, longer than the widget itself, to be cut at its buttons";
+      widget.setWidgetHeaderCode(header);
+      widget.setWidgetHeaderIcon(EnumIcons.info());
+      widget.setDefaultContent();
+      var headerLabel:TextLabel = null;
+      const buttons:Array = new Array();
+      for (var i:int = 0; i < widget.numChildren; i++)
+      {
+        if (widget.getChildAt(i) is TextLabel && TextLabel(widget.getChildAt(i)).getLabel() == header)
+        {
+          headerLabel = TextLabel(widget.getChildAt(i));
+        }
+        else if (widget.getChildAt(i) is ButtonLink)
+        {
+          buttons.push(widget.getChildAt(i));
+        }
+      }
+      assertNotNull("the label of the header", headerLabel);
+      assertTrue("the buttons of the header", buttons.length > 0);
+      if (headerLabel != null)
+      {
+        assertNotNull("the header has its icon", headerLabel.getIcon());
+        for each (var dw:int in [400, 300, 600])
+        {
+          widget.setDw(dw);
+          var leftmost:Number = Number.MAX_VALUE;
+          for each (var button:ButtonLink in buttons)
+          {
+            if (button.visible)
+            {
+              leftmost = Math.min(leftmost, button.localToGlobal(new Point(0, 0)).x);
+            }
+          }
+          const right:Number = headerLabel.getBaseTextField().localToGlobal(
+            new Point(headerLabel.getBaseTextField().width, 0)).x;
+          assertTrue("the header ends before its buttons in the width " + dw + ": " + right + " <= " + leftmost,
+            leftmost < Number.MAX_VALUE && right <= leftmost);
+        }
+      }
+      removeTested(widget);
     }
     /**
      * Counts the closed events dispatched by the tested object.

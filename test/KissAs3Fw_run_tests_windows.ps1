@@ -15,7 +15,7 @@ $root = (Get-Location).Path
 # otherwise it comes from .AIRSDK_HOME of the project root, and it is asked for
 # once when there is no value stored there yet. See .\read_setting.ps1.
 . (Join-Path $root 'read_setting.ps1')
-$airsdk = if ($env:AIRSDK) { $env:AIRSDK } else { Read-Setting 'AIRSDK_HOME' 'the folder of the air sdk, for example C:\AIRSDK_51.2.1' }
+$airsdk = if ($env:AIRSDK) { $env:AIRSDK } else { Read-Setting 'AIRSDK_HOME' 'the folder of the air sdk, for example C:\AIR_SDK_51.4.1' }
 $build = Join-Path $root 'build\testrun\as3'
 $result = Join-Path $build 'KissAs3Fw-results.txt'
 

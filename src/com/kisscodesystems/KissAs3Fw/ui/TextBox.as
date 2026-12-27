@@ -20,6 +20,8 @@
  * - the top and the bottom reached events of the scroll are forwarded, and so is the
  *   content y changed event of it: the leaving of an end is reported by that one only
  * - the dimensions of the scrolled content come from the size of the text
+ * - it tells the height it needs to display its whole text without scrolling, so a
+ *   holder can be fitted to a short text instead of standing at a fixed height
  */
 package com.kisscodesystems.KissAs3Fw.ui
 {
@@ -32,6 +34,8 @@ package com.kisscodesystems.KissAs3Fw.ui
   import flash.events.Event;
   public class TextBox extends BaseSprite
   {
+    // the height the text field is given while its whole text is measured, see getTextDh
+    private static const MEASURING_DH:int = 8000;
     protected var baseTextField:BaseTextField = null;
     protected var baseScroll:BaseScroll = null;
     /**
@@ -41,8 +45,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function TextBox(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " TextBox> called.", 1);
-      application.trace("<" + this + " TextBox> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox> applicationRef: " + applicationRef, 0);
       mouseDownForScrollingEnabled = false;
       baseTextField = new BaseTextField(application);
       addChild(baseTextField);
@@ -52,6 +56,9 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseTextField.setType(EnumTextTypes.TEXT_TYPE_BRIGHT());
       baseScroll = new BaseScroll(application);
       addChild(baseScroll);
+      // the position of the scroll is converted into the lines of the text, an inset would
+      // be a line that is not there
+      baseScroll.setEdgeInsetsEnabled(false);
       baseScroll.getMover().mouseDownForScrollingEnabled = false;
       baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_CX_CHANGED(), reposTextX);
       baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_CONTENT_CY_CHANGED(), reposTextY);
@@ -59,7 +66,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BOTTOM_REACHED(), dispatchEventBottomReached);
       baseScroll.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), scrollDimensionsChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), doDimensionsOrTextChanged);
-      application.trace("<" + this + " TextBox> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox> constructed.", 1);
     }
     /**
      * Tells whether this box can be resized by the one using it.
@@ -74,8 +81,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setResizable(b:Boolean):void
     {
-      application.trace("<" + this + " TextBox setResizable> called.", 1);
-      application.trace("<" + this + " TextBox setResizable> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox setResizable> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox setResizable> b: " + b, 0);
       baseScroll.setResizable(b);
     }
     /**
@@ -92,8 +99,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setWordWrap(wordWrap:Boolean):void
     {
-      application.trace("<" + this + " TextBox setWordWrap> called.", 1);
-      application.trace("<" + this + " TextBox setWordWrap> wordWrap: " + wordWrap, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox setWordWrap> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox setWordWrap> wordWrap: " + wordWrap, 0);
       if (baseTextField.getWordWrap() != wordWrap)
       {
         baseTextField.setWordWrap(wordWrap);
@@ -114,8 +121,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setType(newType:String):void
     {
-      application.trace("<" + this + " TextBox setType> called.", 1);
-      application.trace("<" + this + " TextBox setType> newType: " + newType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox setType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox setType> newType: " + newType, 0);
       if (baseTextField.getType() != newType)
       {
         baseTextField.setType(newType);
@@ -138,8 +145,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setLabel(newLabel:String):void
     {
-      application.trace("<" + this + " TextBox setLabel> called.", 1);
-      application.trace("<" + this + " TextBox setLabel> newLabel: " + newLabel, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox setLabel> newLabel: " + newLabel, 0);
       if (baseTextField.getLabel() != newLabel || newLabel == "")
       {
         baseTextField.setLabel(newLabel);
@@ -163,8 +170,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function appendText(newText:String):void
     {
-      application.trace("<" + this + " TextBox appendText> called.", 1);
-      application.trace("<" + this + " TextBox appendText> newText: " + newText, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox appendText> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox appendText> newText: " + newText, 0);
       baseTextField.appendText(newText);
       doDimensionsOrTextChanged();
     }
@@ -184,8 +191,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setTextKeysEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " TextBox setTextKeysEnabled> called.", 1);
-      application.trace("<" + this + " TextBox setTextKeysEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox setTextKeysEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox setTextKeysEnabled> b: " + b, 0);
       if (baseTextField.getTextKeysEnabled() != b)
       {
         baseTextField.setTextKeysEnabled(b);
@@ -206,13 +213,36 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setHtml(html:Boolean):void
     {
-      application.trace("<" + this + " TextBox setHtml> called.", 1);
-      application.trace("<" + this + " TextBox setHtml> html: " + html, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox setHtml> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox setHtml> html: " + html, 0);
       if (baseTextField.getHtml() != html)
       {
         baseTextField.setHtml(html);
         doDimensionsOrTextChanged();
       }
+    }
+    /**
+     * Returns the height this box needs to display its whole text without scrolling, at the
+     * width it has right now: a box of a wrapped text has to get its width first. The text
+     * field lays out only as many lines as its own height lets it display, and its textHeight
+     * counts only those, so a box not given its height yet would be answered by the height of
+     * its very first line. The text field is made MEASURING_DH tall while it is measured, then
+     * its height and its scrolled line are given back. The text field keeps a gutter of
+     * 2 pixels above and below its text, and it stands one padding away from every edge of
+     * this box, so both of them are added to the height of the text itself.
+     * @return the height of this box that displays its whole text
+     */
+    public function getTextDh():int
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox getTextDh> called.", 1);
+      const fieldDh:Number = baseTextField.height;
+      const scrollV:int = baseTextField.scrollV;
+      baseTextField.height = MEASURING_DH;
+      const textDh:int = Math.ceil(baseTextField.textHeight) + 4 + 2 * application.getDynamicsConfig().getAppPadding();
+      baseTextField.height = fieldDh;
+      baseTextField.scrollV = scrollV;
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox getTextDh> textDh: " + textDh, 0);
+      return textDh;
     }
     /**
      * Tells whether this box is being scrolled by the one using it right now.
@@ -227,7 +257,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getAtBottom():Boolean
     {
-      application.trace("<" + this + " TextBox getAtBottom> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox getAtBottom> called.", 1);
       return baseScroll.getDhContent() <= getDh()
         || baseScroll.getCyContent() <= getDh() - baseScroll.getDhContent();
     }
@@ -237,7 +267,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function toBottom():void
     {
-      application.trace("<" + this + " TextBox toBottom> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox toBottom> called.", 1);
       baseScroll.setContentPosition(baseScroll.getCxContent(), getDh() - baseScroll.getDhContent(), true);
     }
     /**
@@ -246,8 +276,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function dispatchEventTopReached(eventTopReached:Event):void
     {
-      application.trace("<" + this + " TextBox dispatchEventTopReached> called.", 1);
-      application.trace("<" + this + " TextBox dispatchEventTopReached> eventTopReached: " + eventTopReached, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox dispatchEventTopReached> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox dispatchEventTopReached> eventTopReached: " + eventTopReached, 0);
       baseTextField.scrollV = 0;
       if (getBaseEventDispatcher() != null && eventTopReached != null)
       {
@@ -260,8 +290,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function dispatchEventBottomReached(eventBottomReached:Event):void
     {
-      application.trace("<" + this + " TextBox dispatchEventBottomReached> called.", 1);
-      application.trace("<" + this + " TextBox dispatchEventBottomReached> eventBottomReached: " + eventBottomReached, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox dispatchEventBottomReached> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox dispatchEventBottomReached> eventBottomReached: " + eventBottomReached, 0);
       baseTextField.scrollV = baseTextField.maxScrollV;
       if (getBaseEventDispatcher() != null && eventBottomReached != null)
       {
@@ -275,8 +305,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     protected function doDimensionsOrTextChanged(e:Event = null):void
     {
-      application.trace("<" + this + " TextBox doDimensionsOrTextChanged> called.", 1);
-      application.trace("<" + this + " TextBox doDimensionsOrTextChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox doDimensionsOrTextChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox doDimensionsOrTextChanged> e: " + e, 0);
       const padding:int = application.getDynamicsConfig().getAppPadding();
       baseScroll.setDwh(getDw(), getDh());
       baseTextField.setDwh(getDw() - 2 * padding, getDh() - 2 * padding, true);
@@ -288,7 +318,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " TextBox doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox doDimensionsChanged> called.", 1);
       super.doDimensionsChanged();
       doDimensionsOrTextChanged();
     }
@@ -298,8 +328,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function scrollDimensionsChanged(e:Event):void
     {
-      application.trace("<" + this + " TextBox scrollDimensionsChanged> called.", 1);
-      application.trace("<" + this + " TextBox scrollDimensionsChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox scrollDimensionsChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox scrollDimensionsChanged> e: " + e, 0);
       setDwh(baseScroll.getDw(), baseScroll.getDh());
     }
     /**
@@ -309,8 +339,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposTextX(e:Event):void
     {
-      application.trace("<" + this + " TextBox reposTextX> called.", 1);
-      application.trace("<" + this + " TextBox reposTextX> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox reposTextX> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox reposTextX> e: " + e, 0);
       const textw:Number = baseTextField.textWidth - 2 * application.getDynamicsConfig().getAppPadding() - baseTextField.width;
       baseTextField.scrollH = Math.min(Math.abs(Math.round(baseScroll.getCxContent() * baseTextField.maxScrollH / textw))
         , baseTextField.maxScrollH);
@@ -324,8 +354,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposTextY(e:Event):void
     {
-      application.trace("<" + this + " TextBox reposTextY> called.", 1);
-      application.trace("<" + this + " TextBox reposTextY> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox reposTextY> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox reposTextY> e: " + e, 0);
       const texth:Number = baseTextField.textHeight - baseTextField.height;
       baseTextField.scrollV = Math.min(Math.abs(Math.round(baseScroll.getCyContent() * baseTextField.maxScrollV / texth))
         , baseTextField.maxScrollV);
@@ -339,14 +369,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " TextBox destroy> called.", 1);
-      application.trace("<" + this + " TextBox destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " TextBox destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox destroy> 1: unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), doDimensionsOrTextChanged);
-      application.trace("<" + this + " TextBox destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
-      application.trace("<" + this + " TextBox destroy> 3: calling the super destroy.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox destroy> 2: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox destroy> 3: calling the super destroy.", 0);
       // the step 4 is logged before the super destroy on purpose: that one clears the
       // application reference of this object, so nothing can be traced after it
-      application.trace("<" + this + " TextBox destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " TextBox destroy> 4: every reference and value should be reset to null, 0 or false.", 0);
       super.destroy();
       baseTextField = null;
       baseScroll = null;

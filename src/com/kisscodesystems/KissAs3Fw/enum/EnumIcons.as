@@ -180,6 +180,10 @@ package com.kisscodesystems.KissAs3Fw.enum
     {
       return "rubber";
     }
+    public static function search():String
+    {
+      return "search";
+    }
     public static function settings():String
     {
       return "settings";

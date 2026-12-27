@@ -18,6 +18,9 @@
  * - a button can be hidden from the bar: it keeps its index, its label and its place
  *   in the order of the buttons, but it is left out of the row and it can not be
  *   activated by a click any more, only from the inside of the application
+ * - a button can be disabled: it keeps its place in the row and it is drawn faded, but
+ *   the mouse can neither draw it nor activate it by a click any more, only the inside
+ *   of the application can activate it
  * - the buttons under the mouse are drawn by one single mover layer of the scroll
  *   standing above them, so a drag scrolls the bar instead of pressing a button
  * - that mover layer covers the whole bar, because the scroll of it is a center only
@@ -25,6 +28,11 @@
  * - a bar wider than its maximum width can be scrolled horizontally, by a drag or by
  *   the wheel above any point of it
  * - a drag on a bar that has nothing to be scrolled scrolls the surface it stands on
+ * - a bar can be made to fill its maximum width (setFillMaxWidth): it is as wide as that
+ *   width even when its buttons need less, they stand at its beginning and nothing is
+ *   scrolled then; a maximum width narrower than the buttons scrolls them as before
+ * - the buttons are brought back between the ends of the bar every time it is resized,
+ *   so a bar scrolled while it was narrow starts at its first button once they fit
  * - the dimensions come from the buttons, they can not be set from the outside
  */
 package com.kisscodesystems.KissAs3Fw.ui
@@ -45,6 +53,7 @@ package com.kisscodesystems.KissAs3Fw.ui
     private var activeIndex:int = -1;
     private var eventChanged:Event = null;
     private var maxWidth:int = 0;
+    private var fillMaxWidth:Boolean = false;
     private var origMouseX:int = 0;
     private var origMouseY:int = 0;
     /**
@@ -56,8 +65,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function ButtonBar(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " ButtonBar> called.", 1);
-      application.trace("<" + this + " ButtonBar> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       buttonLinksArray = new Array();
       content = new BaseSprite(application);
@@ -73,7 +82,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       content.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), contentResized);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_PADDING_CHANGED(), appearanceChanged);
-      application.trace("<" + this + " ButtonBar> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar> constructed.", 1);
     }
     /**
      * Returns the index of the button carrying the given label, -1 when there is no
@@ -82,8 +91,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getIndexByLabel(label:String):int
     {
-      application.trace("<" + this + " ButtonBar getIndexByLabel> called.", 1);
-      application.trace("<" + this + " ButtonBar getIndexByLabel> label: " + label, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar getIndexByLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar getIndexByLabel> label: " + label, 0);
       var index:int = -1;
       for (var i:int = 0; i < buttonLinksArray.length; i++)
       {
@@ -93,7 +102,7 @@ package com.kisscodesystems.KissAs3Fw.ui
           break;
         }
       }
-      application.trace("<" + this + " ButtonBar getIndexByLabel> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar getIndexByLabel> index: " + index, 0);
       return index;
     }
     /**
@@ -111,14 +120,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setActiveIndex(index:int, fireChangedEvent:Boolean = true):void
     {
-      application.trace("<" + this + " ButtonBar setActiveIndex> called.", 1);
-      application.trace("<" + this + " ButtonBar setActiveIndex> index: " + index, 0);
-      application.trace("<" + this + " ButtonBar setActiveIndex> fireChangedEvent: " + fireChangedEvent, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setActiveIndex> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setActiveIndex> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setActiveIndex> fireChangedEvent: " + fireChangedEvent, 0);
       if (index >= -1 && index < buttonLinksArray.length)
       {
         if (activeIndex != index)
         {
-          application.trace("<" + this + " ButtonBar setActiveIndex> conditions OK.", 1);
+          if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setActiveIndex> conditions OK.", 1);
           activeIndex = index;
           setType(activeIndex, EnumBaseShapeTypes.BASE_SHAPE_TYPE_FLAT());
           if (fireChangedEvent)
@@ -133,7 +142,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getActiveLabel():String
     {
-      application.trace("<" + this + " ButtonBar getActiveLabel> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar getActiveLabel> called.", 1);
       if (activeIndex == -1)
       {
         return "";
@@ -157,12 +166,38 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setMaxWidth(w:int):void
     {
-      application.trace("<" + this + " ButtonBar setMaxWidth> called.", 1);
-      application.trace("<" + this + " ButtonBar setMaxWidth> w: " + w, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setMaxWidth> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setMaxWidth> w: " + w, 0);
       if (maxWidth != w)
       {
-        application.trace("<" + this + " ButtonBar setMaxWidth> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setMaxWidth> conditions OK.", 1);
         maxWidth = w;
+        reposButtons();
+      }
+    }
+    /**
+     * Returns true when this bar is as wide as its maximum width even when its buttons
+     * need less, see setFillMaxWidth.
+     */
+    public function getFillMaxWidth():Boolean
+    {
+      return fillMaxWidth;
+    }
+    /**
+     * Makes this bar as wide as its maximum width even when its buttons need less: the
+     * buttons stand at its beginning, and nothing is scrolled while they fit, so a drag on
+     * it scrolls the surface it stands on. Buttons wider than that width are scrolled as
+     * before. Without a maximum width (zero) this has no effect.
+     * @param f true when this bar has to fill its maximum width
+     */
+    public function setFillMaxWidth(f:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setFillMaxWidth> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setFillMaxWidth> f: " + f, 0);
+      if (fillMaxWidth != f)
+      {
+        if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setFillMaxWidth> conditions OK.", 1);
+        fillMaxWidth = f;
         reposButtons();
       }
     }
@@ -173,9 +208,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function addButton(label:String, it:String = ""):void
     {
-      application.trace("<" + this + " ButtonBar addButton> called.", 1);
-      application.trace("<" + this + " ButtonBar addButton> label: " + label, 0);
-      application.trace("<" + this + " ButtonBar addButton> it: " + it, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar addButton> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar addButton> label: " + label, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar addButton> it: " + it, 0);
       const buttonLink:ButtonLink = new ButtonLink(application);
       content.addChildAt(buttonLink, 0);
       buttonLink.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), buttonLinkResized);
@@ -194,11 +229,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function removeButton(i:int):void
     {
-      application.trace("<" + this + " ButtonBar removeButton> called.", 1);
-      application.trace("<" + this + " ButtonBar removeButton> i: " + i, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar removeButton> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar removeButton> i: " + i, 0);
       if (i >= 0 && i < buttonLinksArray.length)
       {
-        application.trace("<" + this + " ButtonBar removeButton> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " ButtonBar removeButton> conditions OK.", 1);
         destroyButtonLink(ButtonLink(buttonLinksArray[i]));
         buttonLinksArray.splice(i, 1);
         // the active index has to follow the button it belongs to
@@ -220,7 +255,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function removeAllButtons():void
     {
-      application.trace("<" + this + " ButtonBar removeAllButtons> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar removeAllButtons> called.", 1);
       for (var i:int = 0; i < buttonLinksArray.length; i++)
       {
         destroyButtonLink(ButtonLink(buttonLinksArray[i]));
@@ -237,8 +272,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function destIcon(index:int):void
     {
-      application.trace("<" + this + " ButtonBar destIcon> called.", 1);
-      application.trace("<" + this + " ButtonBar destIcon> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar destIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar destIcon> index: " + index, 0);
       if (index < buttonLinksArray.length)
       {
         if (buttonLinksArray[index] is ButtonLink)
@@ -254,9 +289,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIcon(index:int, it:String):void
     {
-      application.trace("<" + this + " ButtonBar setIcon> called.", 1);
-      application.trace("<" + this + " ButtonBar setIcon> index: " + index, 0);
-      application.trace("<" + this + " ButtonBar setIcon> it: " + it, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setIcon> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setIcon> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setIcon> it: " + it, 0);
       if (index < buttonLinksArray.length)
       {
         if (buttonLinksArray[index] is ButtonLink)
@@ -273,9 +308,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setIconIfNotActive(index:int, it:String):void
     {
-      application.trace("<" + this + " ButtonBar setIconIfNotActive> called.", 1);
-      application.trace("<" + this + " ButtonBar setIconIfNotActive> index: " + index, 0);
-      application.trace("<" + this + " ButtonBar setIconIfNotActive> it: " + it, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setIconIfNotActive> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setIconIfNotActive> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setIconIfNotActive> it: " + it, 0);
       if (index < buttonLinksArray.length)
       {
         if (buttonLinksArray[index] is ButtonLink)
@@ -295,9 +330,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setEmoji(index:int, et:String):void
     {
-      application.trace("<" + this + " ButtonBar setEmoji> called.", 1);
-      application.trace("<" + this + " ButtonBar setEmoji> index: " + index, 0);
-      application.trace("<" + this + " ButtonBar setEmoji> et: " + et, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setEmoji> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setEmoji> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setEmoji> et: " + et, 0);
       if (index < buttonLinksArray.length)
       {
         if (buttonLinksArray[index] is ButtonLink)
@@ -314,9 +349,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setEmojiIfNotActive(index:int, et:String):void
     {
-      application.trace("<" + this + " ButtonBar setEmojiIfNotActive> called.", 1);
-      application.trace("<" + this + " ButtonBar setEmojiIfNotActive> index: " + index, 0);
-      application.trace("<" + this + " ButtonBar setEmojiIfNotActive> et: " + et, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setEmojiIfNotActive> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setEmojiIfNotActive> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setEmojiIfNotActive> et: " + et, 0);
       if (index < buttonLinksArray.length)
       {
         if (buttonLinksArray[index] is ButtonLink)
@@ -335,8 +370,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getButtonVisible(index:int):Boolean
     {
-      application.trace("<" + this + " ButtonBar getButtonVisible> called.", 1);
-      application.trace("<" + this + " ButtonBar getButtonVisible> index: " + index, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar getButtonVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar getButtonVisible> index: " + index, 0);
       if (index >= 0 && index < buttonLinksArray.length)
       {
         return ButtonLink(buttonLinksArray[index]).visible;
@@ -357,12 +392,51 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setButtonVisible(index:int, v:Boolean):void
     {
-      application.trace("<" + this + " ButtonBar setButtonVisible> called.", 1);
-      application.trace("<" + this + " ButtonBar setButtonVisible> index: " + index, 0);
-      application.trace("<" + this + " ButtonBar setButtonVisible> v: " + v, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setButtonVisible> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setButtonVisible> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setButtonVisible> v: " + v, 0);
       if (index >= 0 && index < buttonLinksArray.length)
       {
         ButtonLink(buttonLinksArray[index]).setSpriteVisible(v);
+      }
+    }
+    /**
+     * Returns true when the button of the given index is enabled, false when it is
+     * disabled or when there is no button of that index at all.
+     * @param index the index of the button the enabled state is asked of
+     */
+    public function getButtonEnabled(index:int):Boolean
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar getButtonEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar getButtonEnabled> index: " + index, 0);
+      if (index >= 0 && index < buttonLinksArray.length)
+      {
+        return ButtonLink(buttonLinksArray[index]).getEnabled();
+      }
+      else
+      {
+        return false;
+      }
+    }
+    /**
+     * Enables or disables the button of the given index. A disabled button stays in the
+     * row, faded, but the mouse above it neither draws it nor activates it, so the one
+     * using the application can not navigate there from this bar. It keeps its index and
+     * its label, and setActiveIndex still activates it from the inside of the application.
+     * The drawing of the mouse is dropped, so a button being disabled under the mouse is
+     * not left standing as a pointed one.
+     * @param index the index of the button to be enabled or disabled
+     * @param e true when that button has to be enabled
+     */
+    public function setButtonEnabled(index:int, e:Boolean):void
+    {
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setButtonEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setButtonEnabled> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setButtonEnabled> e: " + e, 0);
+      if (index >= 0 && index < buttonLinksArray.length)
+      {
+        ButtonLink(buttonLinksArray[index]).setEnabled(e);
+        setType(-1, EnumBaseShapeTypes.BASE_SHAPE_TYPE_NONE());
       }
     }
     /**
@@ -371,9 +445,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " ButtonBar setDw> called.", 1);
-      application.trace("<" + this + " ButtonBar setDw> newdw: " + newdw, 0);
-      application.trace("<" + this + " ButtonBar setDw> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setDw> do nothing.", 1);
     }
     /**
      * The dimensions of this bar come from the buttons of it, so this does nothing.
@@ -381,9 +455,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " ButtonBar setDh> called.", 1);
-      application.trace("<" + this + " ButtonBar setDh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ButtonBar setDh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setDh> do nothing.", 1);
     }
     /**
      * The dimensions of this bar come from the buttons of it, so this does nothing.
@@ -392,10 +466,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " ButtonBar setDwh> called.", 1);
-      application.trace("<" + this + " ButtonBar setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " ButtonBar setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " ButtonBar setDwh> do nothing.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setDwh> do nothing.", 1);
     }
     /**
      * Renders this bar in its initialized state as soon as it gets onto the stage.
@@ -403,8 +477,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " ButtonBar addedToStage> called.", 1);
-      application.trace("<" + this + " ButtonBar addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar addedToStage> e: " + e, 0);
       super.addedToStage(e);
       reposButtons();
     }
@@ -414,8 +488,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function destroyButtonLink(buttonLink:ButtonLink):void
     {
-      application.trace("<" + this + " ButtonBar destroyButtonLink> called.", 1);
-      application.trace("<" + this + " ButtonBar destroyButtonLink> buttonLink: " + buttonLink, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar destroyButtonLink> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar destroyButtonLink> buttonLink: " + buttonLink, 0);
       if (buttonLink != null)
       {
         buttonLink.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_DIMENSIONS_CHANGED(), buttonLinkResized);
@@ -432,7 +506,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposButtons():void
     {
-      application.trace("<" + this + " ButtonBar reposButtons> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar reposButtons> called.", 1);
       const lineThickness:int = application.getDynamicsConfig().getAppLineThickness();
       const padding:int = application.getDynamicsConfig().getAppPadding();
       // the hidden buttons are left out of the row: the ones behind such a button step
@@ -469,12 +543,20 @@ package com.kisscodesystems.KissAs3Fw.ui
         {
           super.setDwh(content.getDw(), content.getDh());
         }
+        else if (fillMaxWidth)
+        {
+          super.setDwh(maxWidth, content.getDh());
+        }
         else
         {
           super.setDwh(Math.min(content.getDw(), maxWidth), content.getDh());
         }
       }
       baseScroll.setDwh(getDw(), getDh());
+      // the scroll keeps the position of its content when it is resized, so a bar scrolled
+      // while it was narrow would leave its first buttons out of sight after it has grown:
+      // the position is brought back between the ends, the beginning of a row that fits
+      baseScroll.setContentPosition(baseScroll.getCxContent(), baseScroll.getCyContent(), true);
       // the mover layer of the scroll covers this whole bar, so it decides what a drag on it
       // does: the presses of a bar that can be scrolled belong to that bar, and the ones of a
       // bar that fits into its own width are handed over to the closest scrolled surface
@@ -495,9 +577,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function setType(index:int, type:int):void
     {
-      application.trace("<" + this + " ButtonBar setType> called.", 1);
-      application.trace("<" + this + " ButtonBar setType> index: " + index, 0);
-      application.trace("<" + this + " ButtonBar setType> type: " + type, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar setType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setType> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar setType> type: " + type, 0);
       for (var i:int = 0; i < buttonLinksArray.length; i++)
       {
         const buttonLink:ButtonLink = ButtonLink(buttonLinksArray[i]);
@@ -517,11 +599,11 @@ package com.kisscodesystems.KissAs3Fw.ui
     }
     /**
      * Returns the index of the button the mouse stands over, -1 when it stands over
-     * none of them.
+     * none of them or when the one it stands over is disabled.
      */
     private function getActualElementIndexByMouse():int
     {
-      application.trace("<" + this + " ButtonBar getActualElementIndexByMouse> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar getActualElementIndexByMouse> called.", 0);
       var index:int = -1;
       for (var i:int = 0; i < buttonLinksArray.length; i++)
       {
@@ -530,11 +612,16 @@ package com.kisscodesystems.KissAs3Fw.ui
         // it had before it was hidden, so it would take the clicks of the ones around it
         if (buttonLink.visible && content.mouseX > buttonLink.getCx() && content.mouseX < buttonLink.getCx(true))
         {
-          index = i;
+          // a disabled button takes the mouse as well, but it gives nothing back, so the
+          // mouse above it neither draws it nor activates it
+          if (buttonLink.getEnabled())
+          {
+            index = i;
+          }
           break;
         }
       }
-      application.trace("<" + this + " ButtonBar getActualElementIndexByMouse> index: " + index, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar getActualElementIndexByMouse> index: " + index, 0);
       return index;
     }
     /**
@@ -543,8 +630,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moverRollOver(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonBar moverRollOver> called.", 1);
-      application.trace("<" + this + " ButtonBar moverRollOver> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar moverRollOver> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar moverRollOver> e: " + e, 0);
       if (getEnabled())
       {
         baseScroll.getMover().addEventListener(MouseEvent.MOUSE_MOVE, moverMouseMove);
@@ -558,8 +645,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moverRollOut(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonBar moverRollOut> called.", 1);
-      application.trace("<" + this + " ButtonBar moverRollOut> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar moverRollOut> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar moverRollOut> e: " + e, 0);
       baseScroll.getMover().removeEventListener(MouseEvent.MOUSE_MOVE, moverMouseMove);
       baseScroll.getMover().removeEventListener(MouseEvent.MOUSE_DOWN, moverMouseDown);
       baseScroll.getMover().removeEventListener(MouseEvent.CLICK, moverMouseClick);
@@ -572,8 +659,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moverMouseMove(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonBar moverMouseMove> called.", 0);
-      application.trace("<" + this + " ButtonBar moverMouseMove> e: " + e, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar moverMouseMove> called.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar moverMouseMove> e: " + e, 0);
       if (getEnabled())
       {
         setType(getActualElementIndexByMouse(), e.buttonDown ? EnumBaseShapeTypes.BASE_SHAPE_TYPE_NONE() : EnumBaseShapeTypes.BASE_SHAPE_TYPE_NOT_PRESSED());
@@ -586,8 +673,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moverMouseDown(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonBar moverMouseDown> called.", 1);
-      application.trace("<" + this + " ButtonBar moverMouseDown> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar moverMouseDown> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar moverMouseDown> e: " + e, 0);
       if (getEnabled())
       {
         origMouseX = int(mouseX);
@@ -602,8 +689,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function moverMouseClick(e:MouseEvent):void
     {
-      application.trace("<" + this + " ButtonBar moverMouseClick> called.", 1);
-      application.trace("<" + this + " ButtonBar moverMouseClick> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar moverMouseClick> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar moverMouseClick> e: " + e, 0);
       if (getEnabled() && Math.abs(origMouseX - int(mouseX)) < application.getComponentsConfig().getClickGap()
         && Math.abs(origMouseY - int(mouseY)) < application.getComponentsConfig().getClickGap())
       {
@@ -620,8 +707,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposContent(e:Event):void
     {
-      application.trace("<" + this + " ButtonBar reposContent> called.", 1);
-      application.trace("<" + this + " ButtonBar reposContent> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar reposContent> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar reposContent> e: " + e, 0);
       content.setCxy(baseScroll.getCxContent(), baseScroll.getCyContent());
     }
     /**
@@ -630,8 +717,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function contentResized(e:Event):void
     {
-      application.trace("<" + this + " ButtonBar contentResized> called.", 1);
-      application.trace("<" + this + " ButtonBar contentResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar contentResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar contentResized> e: " + e, 0);
       baseScroll.setDwhContent(content.getDw(), content.getDh());
     }
     /**
@@ -640,8 +727,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function buttonLinkResized(e:Event):void
     {
-      application.trace("<" + this + " ButtonBar buttonLinkResized> called.", 1);
-      application.trace("<" + this + " ButtonBar buttonLinkResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar buttonLinkResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar buttonLinkResized> e: " + e, 0);
       reposButtons();
     }
     /**
@@ -651,8 +738,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function appearanceChanged(e:Event):void
     {
-      application.trace("<" + this + " ButtonBar appearanceChanged> called.", 1);
-      application.trace("<" + this + " ButtonBar appearanceChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar appearanceChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar appearanceChanged> e: " + e, 0);
       reposButtons();
     }
     /**
@@ -660,8 +747,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " ButtonBar destroy> called.", 1);
-      application.trace("<" + this + " ButtonBar destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ButtonBar destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       baseScroll.getMover().removeEventListener(MouseEvent.ROLL_OVER, moverRollOver);
       baseScroll.getMover().removeEventListener(MouseEvent.ROLL_OUT, moverRollOut);
       baseScroll.getMover().removeEventListener(MouseEvent.MOUSE_MOVE, moverMouseMove);
@@ -669,10 +756,10 @@ package com.kisscodesystems.KissAs3Fw.ui
       baseScroll.getMover().removeEventListener(MouseEvent.CLICK, moverMouseClick);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LINE_THICKNESS_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), appearanceChanged);
-      application.trace("<" + this + " ButtonBar destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
       buttonLinksArray.splice(0);
-      application.trace("<" + this + " ButtonBar destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ButtonBar destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       buttonLinksArray = null;
       baseScroll = null;
@@ -680,6 +767,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       activeIndex = 0;
       eventChanged = null;
       maxWidth = 0;
+      fillMaxWidth = false;
       origMouseX = 0;
       origMouseY = 0;
     }

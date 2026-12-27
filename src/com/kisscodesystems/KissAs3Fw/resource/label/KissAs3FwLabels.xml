@@ -24,6 +24,42 @@
     <label lang="EN">Cancel</label>
     <label lang="HU">Mégse</label>
   </labels>
+  <labels key="TOAST_INFO">
+    <label lang="EN">Information</label>
+    <label lang="HU">Információ</label>
+  </labels>
+  <labels key="TOAST_WARNING">
+    <label lang="EN">Warning</label>
+    <label lang="HU">Figyelmeztetés</label>
+  </labels>
+  <labels key="TOAST_ERROR">
+    <label lang="EN">Error</label>
+    <label lang="HU">Hiba</label>
+  </labels>
+  <labels key="BUTTON_FILE_BROWSE">
+    <label lang="EN">Browse...</label>
+    <label lang="HU">Tallózás...</label>
+  </labels>
+  <labels key="BUTTON_FILE_SELECTED">
+    <label lang="EN">Selected:</label>
+    <label lang="HU">Kiválasztva:</label>
+  </labels>
+  <labels key="BUTTON_FILE_UPLOADING">
+    <label lang="EN">Uploading:</label>
+    <label lang="HU">Feltöltés:</label>
+  </labels>
+  <labels key="BUTTON_FILE_UPLOADED">
+    <label lang="EN">Uploaded:</label>
+    <label lang="HU">Feltöltve:</label>
+  </labels>
+  <labels key="BUTTON_FILE_DIALOG_TITLE">
+    <label lang="EN">Select your file</label>
+    <label lang="HU">Válassza ki a fájlt</label>
+  </labels>
+  <labels key="COUNTRY_SELECT">
+    <label lang="EN">Select country...</label>
+    <label lang="HU">Válasszon országot...</label>
+  </labels>
   <labels key="BACKGROUND_ALIGN_NONE">
     <label lang="EN">None</label>
     <label lang="HU">Nincs</label>
@@ -159,6 +195,10 @@
   <labels key="SETTINGS_PANEL_FONTING">
     <label lang="EN">Fonts</label>
     <label lang="HU">Betűk</label>
+  </labels>
+  <labels key="SETTINGS_PANEL_MAIN">
+    <label lang="EN">Main</label>
+    <label lang="HU">Fő</label>
   </labels>
   <labels key="SETTINGS_PANEL_ABOUT">
     <label lang="EN">About the app</label>

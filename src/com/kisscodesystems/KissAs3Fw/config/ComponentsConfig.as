@@ -57,6 +57,10 @@ package com.kisscodesystems.KissAs3Fw.config
     protected var panelSettingsEnableImaging:Boolean = true;
     protected var panelSettingsEnableFonting:Boolean = true;
     protected var panelSettingsEnableDefaultAppearance:Boolean = true;
+    // the main content of the settings panel, standing before every other one of it: the
+    // application fills it with the actions most important to the one using it, so it is
+    // switched off by default and an application having such actions switches it on
+    protected var panelSettingsEnableMain:Boolean = false;
     protected var drawOtherLineThickness:int = 2;
     protected var baseListMarkMinAlpha1:Number = 0.15;
     protected var baseListMarkMinAlpha2:Number = 0.3;
@@ -88,8 +92,9 @@ package com.kisscodesystems.KissAs3Fw.config
     protected var widgetEnableManualResize:Boolean = true;
     protected var widgetEnableManualClose:Boolean = true;
     protected var resizeMargin:int = 12;
-    protected var fontSizeFactorMobile:Number = 1 / 19;
-    protected var fontSizeFactorDesktop:Number = 1 / 69;
+    // 2 pixels smaller on a stage of 1000 pixels than 1 / 19 and 1 / 69 have given
+    protected var fontSizeFactorMobile:Number = 1 / 19 - 0.002;
+    protected var fontSizeFactorDesktop:Number = 1 / 69 - 0.002;
     protected var isDesktop:Boolean = true;
     protected var lineAlpha:Number = 1;
     protected var lineColor2:Number = 0xaaaaaa;
@@ -118,8 +123,11 @@ package com.kisscodesystems.KissAs3Fw.config
     protected var maxNumOfWidgetcontainers:int = 5;
     protected var minFontSize:int = 12;
     protected var maxFontSize:int = 72;
-    protected var regexpStrFilename:String = "^[a-zA-Z0-9_\\-]{1,200}\\.[a-zA-Z0-9]{3,4}$";
+    // the names of the files a ButtonFile accepts: any name at all by default
+    protected var regexpStrFilename:String = "^.+$";
     protected var fileBrowseMaxElements:int = 7;
+    // the width of the list of the files of a ButtonFile, as a multiple of the font size in use
+    protected var fileBrowseWidthFactor:int = 15;
     protected var autoCompleteMaxElements:int = 6;
     protected var datePanelAlphaMouseOver:Number = 0.3;
     protected var datePanelAlphaMouseDown:Number = 0.6;
@@ -247,17 +255,17 @@ package com.kisscodesystems.KissAs3Fw.config
       {
         System.exit(1);
       }
-      application.trace("<" + this + " ComponentsConfig> called.", 1);
-      application.trace("<" + this + " ComponentsConfig> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ComponentsConfig> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ComponentsConfig> applicationRef: " + applicationRef, 0);
       readValuesFromConfigXml();
-      application.trace("<" + this + " ComponentsConfig> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ComponentsConfig> constructed.", 1);
     }
     /**
      * Applies the embedded framework configuration xml onto the default values.
      */
     protected function readValuesFromConfigXml():void
     {
-      application.trace("<" + this + " ComponentsConfig readValuesFromConfigXml> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ComponentsConfig readValuesFromConfigXml> called.", 1);
       applyConfigXml(embeddedConfigByteArray.toString());
       embeddedConfigByteArray.clear();
       embeddedConfigByteArray = null;
@@ -270,8 +278,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     protected function applyConfigXml(configXmlString:String):void
     {
-      application.trace("<" + this + " ComponentsConfig applyConfigXml> called.", 1);
-      application.trace("<" + this + " ComponentsConfig applyConfigXml> configXmlString: " + configXmlString, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ComponentsConfig applyConfigXml> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ComponentsConfig applyConfigXml> configXmlString: " + configXmlString, 0);
       const values:BaseConfigValues = new BaseConfigValues(application, configXmlString);
       timeDisplayingTimerDelay = values.getInt("timeDisplayingTimerDelay", timeDisplayingTimerDelay);
       panelMenuEnabled = values.getBoolean("panelMenuEnabled", panelMenuEnabled);
@@ -287,6 +295,7 @@ package com.kisscodesystems.KissAs3Fw.config
       panelSettingsEnableImaging = values.getBoolean("panelSettingsEnableImaging", panelSettingsEnableImaging);
       panelSettingsEnableFonting = values.getBoolean("panelSettingsEnableFonting", panelSettingsEnableFonting);
       panelSettingsEnableDefaultAppearance = values.getBoolean("panelSettingsEnableDefaultAppearance", panelSettingsEnableDefaultAppearance);
+      panelSettingsEnableMain = values.getBoolean("panelSettingsEnableMain", panelSettingsEnableMain);
       drawOtherLineThickness = values.getInt("drawOtherLineThickness", drawOtherLineThickness);
       baseListMarkMinAlpha1 = values.getNumber("baseListMarkMinAlpha1", baseListMarkMinAlpha1);
       baseListMarkMinAlpha2 = values.getNumber("baseListMarkMinAlpha2", baseListMarkMinAlpha2);
@@ -348,6 +357,7 @@ package com.kisscodesystems.KissAs3Fw.config
       maxFontSize = values.getInt("maxFontSize", maxFontSize);
       regexpStrFilename = values.getString("regexpStrFilename", regexpStrFilename);
       fileBrowseMaxElements = values.getInt("fileBrowseMaxElements", fileBrowseMaxElements);
+      fileBrowseWidthFactor = values.getInt("fileBrowseWidthFactor", fileBrowseWidthFactor);
       autoCompleteMaxElements = values.getInt("autoCompleteMaxElements", autoCompleteMaxElements);
       datePanelAlphaMouseOver = values.getNumber("datePanelAlphaMouseOver", datePanelAlphaMouseOver);
       datePanelAlphaMouseDown = values.getNumber("datePanelAlphaMouseDown", datePanelAlphaMouseDown);
@@ -495,6 +505,10 @@ package com.kisscodesystems.KissAs3Fw.config
     public function getPanelSettingsEnableDefaultAppearance():Boolean
     {
       return panelSettingsEnableDefaultAppearance;
+    }
+    public function getPanelSettingsEnableMain():Boolean
+    {
+      return panelSettingsEnableMain;
     }
     public function getDrawOtherLineThickness():int
     {
@@ -767,6 +781,10 @@ package com.kisscodesystems.KissAs3Fw.config
     {
       return fileBrowseMaxElements;
     }
+    public function getFileBrowseWidthFactor():int
+    {
+      return fileBrowseWidthFactor;
+    }
     public function getAutoCompleteMaxElements():int
     {
       return autoCompleteMaxElements;
@@ -854,8 +872,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function getCameraWidthMin(resolution:String):int
     {
-      application.trace("<" + this + " ComponentsConfig getCameraWidthMin> called.", 1);
-      application.trace("<" + this + " ComponentsConfig getCameraWidthMin> resolution: " + resolution, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ComponentsConfig getCameraWidthMin> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ComponentsConfig getCameraWidthMin> resolution: " + resolution, 0);
       return resolution == EnumCameraResolutions.CAMERA_RESOLUTION_169()
         ? cameraWidth169Min
         : cameraWidth43Min;
@@ -867,8 +885,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function getCameraWidthMax(resolution:String):int
     {
-      application.trace("<" + this + " ComponentsConfig getCameraWidthMax> called.", 1);
-      application.trace("<" + this + " ComponentsConfig getCameraWidthMax> resolution: " + resolution, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ComponentsConfig getCameraWidthMax> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ComponentsConfig getCameraWidthMax> resolution: " + resolution, 0);
       return resolution == EnumCameraResolutions.CAMERA_RESOLUTION_169()
         ? cameraWidth169Max
         : cameraWidth43Max;
@@ -880,8 +898,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function getCameraWidthInc(resolution:String):int
     {
-      application.trace("<" + this + " ComponentsConfig getCameraWidthInc> called.", 1);
-      application.trace("<" + this + " ComponentsConfig getCameraWidthInc> resolution: " + resolution, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ComponentsConfig getCameraWidthInc> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ComponentsConfig getCameraWidthInc> resolution: " + resolution, 0);
       return resolution == EnumCameraResolutions.CAMERA_RESOLUTION_169()
         ? cameraWidth169Inc
         : cameraWidth43Inc;
@@ -1283,7 +1301,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function destroy():void
     {
-      application.trace("<" + this + " ComponentsConfig destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ComponentsConfig destroy> called.", 1);
       if (embeddedConfigByteArray != null)
       {
         embeddedConfigByteArray.clear();
@@ -1312,6 +1330,7 @@ package com.kisscodesystems.KissAs3Fw.config
       panelSettingsEnableImaging = false;
       panelSettingsEnableFonting = false;
       panelSettingsEnableDefaultAppearance = false;
+      panelSettingsEnableMain = false;
       drawOtherLineThickness = 0;
       baseListMarkMinAlpha1 = 0;
       baseListMarkMinAlpha2 = 0;
@@ -1374,6 +1393,7 @@ package com.kisscodesystems.KissAs3Fw.config
       maxFontSize = 0;
       regexpStrFilename = null;
       fileBrowseMaxElements = 0;
+      fileBrowseWidthFactor = 0;
       autoCompleteMaxElements = 0;
       datePanelAlphaMouseOver = 0;
       datePanelAlphaMouseDown = 0;

@@ -110,8 +110,8 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function Image(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " Image> called.", 1);
-      application.trace("<" + this + " Image> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image> applicationRef: " + applicationRef, 0);
       postNames = new Array();
       postValues = new Array();
       eventFileLoaded = new Event(EnumEvents.EVENT_FILE_LOADED());
@@ -127,7 +127,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), appearanceChanged);
-      application.trace("<" + this + " Image> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image> constructed.", 1);
     }
     /**
      * Returns the url the picture of this object has been asked for from, an empty
@@ -154,14 +154,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setPostData(names:Array, values:Array):void
     {
-      application.trace("<" + this + " Image setPostData> called.", 1);
-      application.trace("<" + this + " Image setPostData> names: " + names, 0);
-      application.trace("<" + this + " Image setPostData> values: " + values, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setPostData> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setPostData> names: " + names, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setPostData> values: " + values, 0);
       postNames.splice(0);
       postValues.splice(0);
       if (names == null || values == null || names.length != values.length)
       {
-        application.trace("<" + this + " Image setPostData> the names and the values do not belong together!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Image setPostData> the names and the values do not belong together!", 6);
         return;
       }
       postNames = postNames.concat(names);
@@ -178,16 +178,16 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function loadUrl(newUrl:String, delay:int = 0):void
     {
-      application.trace("<" + this + " Image loadUrl> called.", 1);
-      application.trace("<" + this + " Image loadUrl> newUrl: " + newUrl, 0);
-      application.trace("<" + this + " Image loadUrl> delay: " + delay, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image loadUrl> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image loadUrl> newUrl: " + newUrl, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Image loadUrl> delay: " + delay, 0);
       dropLoadDelayTimer();
       dropLoader();
       dropContentNotFound();
       url = newUrl == null ? "" : newUrl;
       if (url == "")
       {
-        application.trace("<" + this + " Image loadUrl> there is no url to load from!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Image loadUrl> there is no url to load from!", 6);
         return;
       }
       loading = true;
@@ -242,8 +242,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setBitmapData(newBitmapData:BitmapData):void
     {
-      application.trace("<" + this + " Image setBitmapData> called.", 1);
-      application.trace("<" + this + " Image setBitmapData> newBitmapData: " + newBitmapData, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setBitmapData> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setBitmapData> newBitmapData: " + newBitmapData, 0);
       dropLoadDelayTimer();
       dropLoader();
       dropPicture();
@@ -252,7 +252,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       url = "";
       if (newBitmapData == null)
       {
-        application.trace("<" + this + " Image setBitmapData> there is no picture to be displayed.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image setBitmapData> there is no picture to be displayed.", 1);
         closeFullscreen();
         dropFullscreenButtonLink();
         redrawEverything();
@@ -292,7 +292,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function clear():void
     {
-      application.trace("<" + this + " Image clear> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image clear> called.", 1);
       dropLoadDelayTimer();
       loading = false;
       dropLoader();
@@ -318,11 +318,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFrame(b:Boolean):void
     {
-      application.trace("<" + this + " Image setFrame> called.", 1);
-      application.trace("<" + this + " Image setFrame> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setFrame> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setFrame> b: " + b, 0);
       if (frame != b)
       {
-        application.trace("<" + this + " Image setFrame> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image setFrame> conditions OK.", 1);
         frame = b;
         redrawEverything();
       }
@@ -342,11 +342,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFitToBox(b:Boolean):void
     {
-      application.trace("<" + this + " Image setFitToBox> called.", 1);
-      application.trace("<" + this + " Image setFitToBox> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setFitToBox> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setFitToBox> b: " + b, 0);
       if (fitToBox != b)
       {
-        application.trace("<" + this + " Image setFitToBox> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image setFitToBox> conditions OK.", 1);
         fitToBox = b;
         redrawEverything();
       }
@@ -367,8 +367,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setResizable(b:Boolean):void
     {
-      application.trace("<" + this + " Image setResizable> called.", 1);
-      application.trace("<" + this + " Image setResizable> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setResizable> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setResizable> b: " + b, 0);
       if (b)
       {
         createResizer();
@@ -393,11 +393,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setInSquare(b:Boolean):void
     {
-      application.trace("<" + this + " Image setInSquare> called.", 1);
-      application.trace("<" + this + " Image setInSquare> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setInSquare> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setInSquare> b: " + b, 0);
       if (inSquare != b)
       {
-        application.trace("<" + this + " Image setInSquare> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image setInSquare> conditions OK.", 1);
         inSquare = b;
         redrawEverything();
       }
@@ -434,11 +434,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function setFullscreenEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " Image setFullscreenEnabled> called.", 1);
-      application.trace("<" + this + " Image setFullscreenEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setFullscreenEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setFullscreenEnabled> b: " + b, 0);
       if (fullscreenEnabled == b)
       {
-        application.trace("<" + this + " Image setFullscreenEnabled> nothing to do.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image setFullscreenEnabled> nothing to do.", 1);
         return;
       }
       fullscreenEnabled = b;
@@ -471,15 +471,15 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function openFullscreen():void
     {
-      application.trace("<" + this + " Image openFullscreen> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image openFullscreen> called.", 1);
       if (!fullscreenEnabled || !pictureLoaded || stage == null)
       {
-        application.trace("<" + this + " Image openFullscreen> there is nothing to be opened in fullscreen.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image openFullscreen> there is nothing to be opened in fullscreen.", 1);
         return;
       }
       if (isFullscreenOpened())
       {
-        application.trace("<" + this + " Image openFullscreen> the fullscreen is opened already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image openFullscreen> the fullscreen is opened already.", 1);
         return;
       }
       fullscreenBackShape = new Shape();
@@ -501,7 +501,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function closeFullscreen():void
     {
-      application.trace("<" + this + " Image closeFullscreen> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image closeFullscreen> called.", 1);
       const wasOpened:Boolean = isFullscreenOpened();
       if (stage != null)
       {
@@ -541,8 +541,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setEnabled(e:Boolean):void
     {
-      application.trace("<" + this + " Image setEnabled> called.", 1);
-      application.trace("<" + this + " Image setEnabled> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setEnabled> e: " + e, 0);
       super.setEnabled(e);
       if (fullscreenButtonLink != null)
       {
@@ -562,11 +562,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " Image setDw> called.", 1);
-      application.trace("<" + this + " Image setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setDw> newdw: " + newdw, 0);
       if (boxDw != newdw)
       {
-        application.trace("<" + this + " Image setDw> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image setDw> conditions OK.", 1);
         boxDw = newdw;
         redrawEverything();
       }
@@ -578,11 +578,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " Image setDh> called.", 1);
-      application.trace("<" + this + " Image setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setDh> newdh: " + newdh, 0);
       if (boxDh != newdh)
       {
-        application.trace("<" + this + " Image setDh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image setDh> conditions OK.", 1);
         boxDh = newdh;
         redrawEverything();
       }
@@ -595,12 +595,12 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function setDwh(newdw:int, newdh:int):void
     {
-      application.trace("<" + this + " Image setDwh> called.", 1);
-      application.trace("<" + this + " Image setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " Image setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Image setDwh> newdh: " + newdh, 0);
       if (boxDw != newdw || boxDh != newdh)
       {
-        application.trace("<" + this + " Image setDwh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image setDwh> conditions OK.", 1);
         boxDw = newdw;
         boxDh = newdh;
         redrawEverything();
@@ -612,8 +612,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " Image addedToStage> called.", 1);
-      application.trace("<" + this + " Image addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image addedToStage> e: " + e, 0);
       super.addedToStage(e);
       redrawEverything();
     }
@@ -624,8 +624,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " Image removedFromStage> called.", 1);
-      application.trace("<" + this + " Image removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image removedFromStage> e: " + e, 0);
       closeFullscreen();
       super.removedFromStage(e);
     }
@@ -635,8 +635,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function loadDelayTimerHandler(e:TimerEvent):void
     {
-      application.trace("<" + this + " Image loadDelayTimerHandler> called.", 1);
-      application.trace("<" + this + " Image loadDelayTimerHandler> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image loadDelayTimerHandler> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image loadDelayTimerHandler> e: " + e, 0);
       dropLoadDelayTimer();
       startLoading();
     }
@@ -645,7 +645,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropLoadDelayTimer():void
     {
-      application.trace("<" + this + " Image dropLoadDelayTimer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image dropLoadDelayTimer> called.", 1);
       if (loadDelayTimer != null)
       {
         loadDelayTimer.stop();
@@ -659,7 +659,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function startLoading():void
     {
-      application.trace("<" + this + " Image startLoading> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image startLoading> called.", 1);
       const urlRequest:URLRequest = new URLRequest(url);
       if (postNames.length > 0)
       {
@@ -681,7 +681,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       catch (error:*)
       {
-        application.trace("<" + this + " Image startLoading> the request of the picture could not be sent: " + error, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " Image startLoading> the request of the picture could not be sent: " + error, 7);
         loadFailed(null);
       }
     }
@@ -693,8 +693,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function loadSucceeded(e:Event):void
     {
-      application.trace("<" + this + " Image loadSucceeded> called.", 1);
-      application.trace("<" + this + " Image loadSucceeded> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image loadSucceeded> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image loadSucceeded> e: " + e, 0);
       dropPicture();
       try
       {
@@ -704,7 +704,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       }
       catch (error:*)
       {
-        application.trace("<" + this + " Image loadSucceeded> the picture could not be drawn: " + error, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " Image loadSucceeded> the picture could not be drawn: " + error, 7);
         dropPicture();
       }
       loading = false;
@@ -729,9 +729,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function loadFailed(e:Event):void
     {
-      application.trace("<" + this + " Image loadFailed> called.", 1);
-      application.trace("<" + this + " Image loadFailed> e: " + e, 0);
-      application.trace("<" + this + " Image loadFailed> the picture of this url could not be loaded: " + url, 6);
+      if (application.isTraced(1)) application.trace("<" + this + " Image loadFailed> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image loadFailed> e: " + e, 0);
+      if (application.isTraced(6)) application.trace("<" + this + " Image loadFailed> the picture of this url could not be loaded: " + url, 6);
       // an error of the loader means that the loading is over already, so there is no
       // stream left to be closed by the drop below
       loading = false;
@@ -748,7 +748,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropLoader():void
     {
-      application.trace("<" + this + " Image dropLoader> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image dropLoader> called.", 1);
       if (loader != null)
       {
         loader.contentLoaderInfo.removeEventListener(Event.COMPLETE, loadSucceeded);
@@ -764,7 +764,7 @@ package com.kisscodesystems.KissAs3Fw.ui
           }
           catch (error:*)
           {
-            application.trace("<" + this + " Image dropLoader> there was no loading to be stopped: " + error, 7);
+            if (application.isTraced(7)) application.trace("<" + this + " Image dropLoader> there was no loading to be stopped: " + error, 7);
           }
         }
         loader = null;
@@ -776,7 +776,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropPicture():void
     {
-      application.trace("<" + this + " Image dropPicture> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image dropPicture> called.", 1);
       if (bitmapData != null)
       {
         bitmapData.dispose();
@@ -791,10 +791,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createContentNotFound():void
     {
-      application.trace("<" + this + " Image createContentNotFound> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image createContentNotFound> called.", 1);
       if (contentNotFound != null)
       {
-        application.trace("<" + this + " Image createContentNotFound> there is a dummy picture already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image createContentNotFound> there is a dummy picture already.", 1);
         return;
       }
       contentNotFound = new ContentNotFound(application);
@@ -806,7 +806,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropContentNotFound():void
     {
-      application.trace("<" + this + " Image dropContentNotFound> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image dropContentNotFound> called.", 1);
       if (contentNotFound != null)
       {
         // the dummy picture follows the appearance of the application on listeners of
@@ -826,8 +826,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function contentNotFoundChanged(e:Event):void
     {
-      application.trace("<" + this + " Image contentNotFoundChanged> called.", 1);
-      application.trace("<" + this + " Image contentNotFoundChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image contentNotFoundChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image contentNotFoundChanged> e: " + e, 0);
       redrawEverything();
     }
     /**
@@ -837,7 +837,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getContentNotFoundDw():int
     {
-      application.trace("<" + this + " Image getContentNotFoundDw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image getContentNotFoundDw> called.", 1);
       return getRoom(boxDw, contentNotFound.getMinDw());
     }
     /**
@@ -848,7 +848,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getContentNotFoundDh():int
     {
-      application.trace("<" + this + " Image getContentNotFoundDh> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image getContentNotFoundDh> called.", 1);
       return getRoom(boxDh, Math.max(contentNotFound.getMinDh(), int(getContentNotFoundDw() * 3 / 4)));
     }
     /**
@@ -860,9 +860,9 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getRoom(boxSide:int, pictureSide:int):int
     {
-      application.trace("<" + this + " Image getRoom> called.", 1);
-      application.trace("<" + this + " Image getRoom> boxSide: " + boxSide, 0);
-      application.trace("<" + this + " Image getRoom> pictureSide: " + pictureSide, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image getRoom> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image getRoom> boxSide: " + boxSide, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Image getRoom> pictureSide: " + pictureSide, 0);
       if (boxSide < 1)
       {
         return pictureSide;
@@ -876,7 +876,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getPictureDw():int
     {
-      application.trace("<" + this + " Image getPictureDw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image getPictureDw> called.", 1);
       const bitmapDw:int = getBitmapDw();
       const bitmapDh:int = getBitmapDh();
       if (!fitToBox || bitmapDw < 1 || bitmapDh < 1)
@@ -891,7 +891,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function getPictureDh():int
     {
-      application.trace("<" + this + " Image getPictureDh> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image getPictureDh> called.", 1);
       const bitmapDw:int = getBitmapDw();
       const bitmapDh:int = getBitmapDh();
       if (!fitToBox || bitmapDw < 1 || bitmapDh < 1)
@@ -917,7 +917,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawEverything():void
     {
-      application.trace("<" + this + " Image redrawEverything> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image redrawEverything> called.", 1);
       const radius:int = application.getDynamicsConfig().getAppRadius();
       const frameDelta:int = getFrameDelta();
       const pictureDw:int = contentNotFound == null ? getPictureDw() : getContentNotFoundDw();
@@ -971,10 +971,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createResizer():void
     {
-      application.trace("<" + this + " Image createResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image createResizer> called.", 1);
       if (baseResizer != null)
       {
-        application.trace("<" + this + " Image createResizer> there is a handle already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image createResizer> there is a handle already.", 1);
         return;
       }
       baseResizer = new BaseResizer(application);
@@ -989,7 +989,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeResizer():void
     {
-      application.trace("<" + this + " Image removeResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image removeResizer> called.", 1);
       if (baseResizer != null)
       {
         // the handle follows the appearance of the application on listeners of its own,
@@ -1010,7 +1010,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposResizer():void
     {
-      application.trace("<" + this + " Image reposResizer> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image reposResizer> called.", 1);
       if (baseResizer != null)
       {
         baseResizer.setDimensions(boxDw > 0 ? boxDw : getContentDw()
@@ -1028,8 +1028,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizerChanged(e:Event):void
     {
-      application.trace("<" + this + " Image resizerChanged> called.", 1);
-      application.trace("<" + this + " Image resizerChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image resizerChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image resizerChanged> e: " + e, 0);
       const prevBoxDw:int = boxDw;
       const prevBoxDh:int = boxDh;
       setDwh(baseResizer.getDimensionDw(), baseResizer.getDimensionDh());
@@ -1045,8 +1045,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function resizerResized(e:Event):void
     {
-      application.trace("<" + this + " Image resizerResized> called.", 1);
-      application.trace("<" + this + " Image resizerResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image resizerResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image resizerResized> e: " + e, 0);
       reposResizer();
     }
     /**
@@ -1056,10 +1056,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function createFullscreenButtonLink():void
     {
-      application.trace("<" + this + " Image createFullscreenButtonLink> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image createFullscreenButtonLink> called.", 1);
       if (fullscreenButtonLink != null)
       {
-        application.trace("<" + this + " Image createFullscreenButtonLink> there is a button already.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image createFullscreenButtonLink> there is a button already.", 1);
         return;
       }
       fullscreenButtonLink = new ButtonLink(application);
@@ -1074,7 +1074,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dropFullscreenButtonLink():void
     {
-      application.trace("<" + this + " Image dropFullscreenButtonLink> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image dropFullscreenButtonLink> called.", 1);
       if (fullscreenButtonLink != null)
       {
         // the button follows the appearance of the application on listeners of its own,
@@ -1093,7 +1093,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function reposFullscreenButtonLink():void
     {
-      application.trace("<" + this + " Image reposFullscreenButtonLink> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image reposFullscreenButtonLink> called.", 1);
       if (fullscreenButtonLink != null)
       {
         fullscreenButtonLink.setCxy(pictureShape.x + getPictureDw() - fullscreenButtonLink.getDw()
@@ -1107,8 +1107,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function fullscreenButtonLinkResized(e:Event):void
     {
-      application.trace("<" + this + " Image fullscreenButtonLinkResized> called.", 1);
-      application.trace("<" + this + " Image fullscreenButtonLinkResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image fullscreenButtonLinkResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image fullscreenButtonLinkResized> e: " + e, 0);
       reposFullscreenButtonLink();
     }
     /**
@@ -1117,8 +1117,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function fullscreenButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Image fullscreenButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Image fullscreenButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image fullscreenButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image fullscreenButtonLinkClicked> e: " + e, 0);
       openFullscreen();
     }
     /**
@@ -1127,8 +1127,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function fullscreenCloseButtonLinkClicked(e:Event):void
     {
-      application.trace("<" + this + " Image fullscreenCloseButtonLinkClicked> called.", 1);
-      application.trace("<" + this + " Image fullscreenCloseButtonLinkClicked> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image fullscreenCloseButtonLinkClicked> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image fullscreenCloseButtonLinkClicked> e: " + e, 0);
       closeFullscreen();
     }
     /**
@@ -1138,8 +1138,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function stageResized(e:Event):void
     {
-      application.trace("<" + this + " Image stageResized> called.", 1);
-      application.trace("<" + this + " Image stageResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image stageResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image stageResized> e: " + e, 0);
       redrawFullscreen();
     }
     /**
@@ -1150,10 +1150,10 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawFullscreen():void
     {
-      application.trace("<" + this + " Image redrawFullscreen> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image redrawFullscreen> called.", 1);
       if (!isFullscreenOpened() || stage == null || bitmapData == null)
       {
-        application.trace("<" + this + " Image redrawFullscreen> there is no fullscreen to be drawn.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " Image redrawFullscreen> there is no fullscreen to be drawn.", 1);
         return;
       }
       const stageDw:int = stage.stageWidth;
@@ -1184,8 +1184,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function removeFromStage(displayObject:DisplayObject):void
     {
-      application.trace("<" + this + " Image removeFromStage> called.", 1);
-      application.trace("<" + this + " Image removeFromStage> displayObject: " + displayObject, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image removeFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image removeFromStage> displayObject: " + displayObject, 0);
       if (stage != null && stage.contains(displayObject))
       {
         stage.removeChild(displayObject);
@@ -1198,8 +1198,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function appearanceChanged(e:Event):void
     {
-      application.trace("<" + this + " Image appearanceChanged> called.", 1);
-      application.trace("<" + this + " Image appearanceChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image appearanceChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image appearanceChanged> e: " + e, 0);
       redrawEverything();
     }
     /**
@@ -1208,7 +1208,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventFileLoaded():void
     {
-      application.trace("<" + this + " Image dispatchEventFileLoaded> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Image dispatchEventFileLoaded> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventFileLoaded);
     }
     /**
@@ -1217,14 +1217,14 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " Image destroy> called.", 1);
-      application.trace("<" + this + " Image destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Image destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Image destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), appearanceChanged);
-      application.trace("<" + this + " Image destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Image destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       dropLoadDelayTimer();
       dropLoader();
       closeFullscreen();
@@ -1233,7 +1233,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       pictureShape.graphics.clear();
       postNames.splice(0);
       postValues.splice(0);
-      application.trace("<" + this + " Image destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " Image destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       url = null;
       postNames = null;

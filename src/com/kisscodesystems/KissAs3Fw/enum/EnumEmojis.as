@@ -480,6 +480,786 @@ package com.kisscodesystems.KissAs3Fw.enum
     {
       return "computer_three_button_mouse";
     }
+    public static function flags_afghanistan():String
+    {
+      return "flags_afghanistan";
+    }
+    public static function flags_albania():String
+    {
+      return "flags_albania";
+    }
+    public static function flags_algeria():String
+    {
+      return "flags_algeria";
+    }
+    public static function flags_andorra():String
+    {
+      return "flags_andorra";
+    }
+    public static function flags_angola():String
+    {
+      return "flags_angola";
+    }
+    public static function flags_antigua_and_barbuda():String
+    {
+      return "flags_antigua_and_barbuda";
+    }
+    public static function flags_argentina():String
+    {
+      return "flags_argentina";
+    }
+    public static function flags_armenia():String
+    {
+      return "flags_armenia";
+    }
+    public static function flags_australia():String
+    {
+      return "flags_australia";
+    }
+    public static function flags_austria():String
+    {
+      return "flags_austria";
+    }
+    public static function flags_azerbaijan():String
+    {
+      return "flags_azerbaijan";
+    }
+    public static function flags_bahamas():String
+    {
+      return "flags_bahamas";
+    }
+    public static function flags_bahrain():String
+    {
+      return "flags_bahrain";
+    }
+    public static function flags_bangladesh():String
+    {
+      return "flags_bangladesh";
+    }
+    public static function flags_barbados():String
+    {
+      return "flags_barbados";
+    }
+    public static function flags_belarus():String
+    {
+      return "flags_belarus";
+    }
+    public static function flags_belgium():String
+    {
+      return "flags_belgium";
+    }
+    public static function flags_belize():String
+    {
+      return "flags_belize";
+    }
+    public static function flags_benin():String
+    {
+      return "flags_benin";
+    }
+    public static function flags_bhutan():String
+    {
+      return "flags_bhutan";
+    }
+    public static function flags_bolivia():String
+    {
+      return "flags_bolivia";
+    }
+    public static function flags_bosnia_and_herzegovina():String
+    {
+      return "flags_bosnia_and_herzegovina";
+    }
+    public static function flags_botswana():String
+    {
+      return "flags_botswana";
+    }
+    public static function flags_brazil():String
+    {
+      return "flags_brazil";
+    }
+    public static function flags_brunei():String
+    {
+      return "flags_brunei";
+    }
+    public static function flags_bulgaria():String
+    {
+      return "flags_bulgaria";
+    }
+    public static function flags_burkina_faso():String
+    {
+      return "flags_burkina_faso";
+    }
+    public static function flags_burundi():String
+    {
+      return "flags_burundi";
+    }
+    public static function flags_cambodia():String
+    {
+      return "flags_cambodia";
+    }
+    public static function flags_cameroon():String
+    {
+      return "flags_cameroon";
+    }
+    public static function flags_canada():String
+    {
+      return "flags_canada";
+    }
+    public static function flags_cape_verde():String
+    {
+      return "flags_cape_verde";
+    }
+    public static function flags_central_african_republic():String
+    {
+      return "flags_central_african_republic";
+    }
+    public static function flags_chad():String
+    {
+      return "flags_chad";
+    }
+    public static function flags_chile():String
+    {
+      return "flags_chile";
+    }
+    public static function flags_china():String
+    {
+      return "flags_china";
+    }
+    public static function flags_colombia():String
+    {
+      return "flags_colombia";
+    }
+    public static function flags_comoros():String
+    {
+      return "flags_comoros";
+    }
+    public static function flags_congo():String
+    {
+      return "flags_congo";
+    }
+    public static function flags_costa_rica():String
+    {
+      return "flags_costa_rica";
+    }
+    public static function flags_croatia():String
+    {
+      return "flags_croatia";
+    }
+    public static function flags_cuba():String
+    {
+      return "flags_cuba";
+    }
+    public static function flags_cyprus():String
+    {
+      return "flags_cyprus";
+    }
+    public static function flags_czechia():String
+    {
+      return "flags_czechia";
+    }
+    public static function flags_democratic_republic_of_the_congo():String
+    {
+      return "flags_democratic_republic_of_the_congo";
+    }
+    public static function flags_denmark():String
+    {
+      return "flags_denmark";
+    }
+    public static function flags_djibouti():String
+    {
+      return "flags_djibouti";
+    }
+    public static function flags_dominican_republic():String
+    {
+      return "flags_dominican_republic";
+    }
+    public static function flags_dominica():String
+    {
+      return "flags_dominica";
+    }
+    public static function flags_ecuador():String
+    {
+      return "flags_ecuador";
+    }
+    public static function flags_egypt():String
+    {
+      return "flags_egypt";
+    }
+    public static function flags_el_salvador():String
+    {
+      return "flags_el_salvador";
+    }
+    public static function flags_equatorial_guinea():String
+    {
+      return "flags_equatorial_guinea";
+    }
+    public static function flags_eritrea():String
+    {
+      return "flags_eritrea";
+    }
+    public static function flags_estonia():String
+    {
+      return "flags_estonia";
+    }
+    public static function flags_eswatini():String
+    {
+      return "flags_eswatini";
+    }
+    public static function flags_ethiopia():String
+    {
+      return "flags_ethiopia";
+    }
+    public static function flags_fiji():String
+    {
+      return "flags_fiji";
+    }
+    public static function flags_finland():String
+    {
+      return "flags_finland";
+    }
+    public static function flags_france():String
+    {
+      return "flags_france";
+    }
+    public static function flags_gabon():String
+    {
+      return "flags_gabon";
+    }
+    public static function flags_gambia():String
+    {
+      return "flags_gambia";
+    }
+    public static function flags_georgia():String
+    {
+      return "flags_georgia";
+    }
+    public static function flags_germany():String
+    {
+      return "flags_germany";
+    }
+    public static function flags_ghana():String
+    {
+      return "flags_ghana";
+    }
+    public static function flags_greece():String
+    {
+      return "flags_greece";
+    }
+    public static function flags_grenada():String
+    {
+      return "flags_grenada";
+    }
+    public static function flags_guatemala():String
+    {
+      return "flags_guatemala";
+    }
+    public static function flags_guinea_bissau():String
+    {
+      return "flags_guinea_bissau";
+    }
+    public static function flags_guinea():String
+    {
+      return "flags_guinea";
+    }
+    public static function flags_guyana():String
+    {
+      return "flags_guyana";
+    }
+    public static function flags_haiti():String
+    {
+      return "flags_haiti";
+    }
+    public static function flags_honduras():String
+    {
+      return "flags_honduras";
+    }
+    public static function flags_hungary():String
+    {
+      return "flags_hungary";
+    }
+    public static function flags_iceland():String
+    {
+      return "flags_iceland";
+    }
+    public static function flags_india():String
+    {
+      return "flags_india";
+    }
+    public static function flags_indonesia():String
+    {
+      return "flags_indonesia";
+    }
+    public static function flags_iran():String
+    {
+      return "flags_iran";
+    }
+    public static function flags_iraq():String
+    {
+      return "flags_iraq";
+    }
+    public static function flags_ireland():String
+    {
+      return "flags_ireland";
+    }
+    public static function flags_israel():String
+    {
+      return "flags_israel";
+    }
+    public static function flags_italy():String
+    {
+      return "flags_italy";
+    }
+    public static function flags_ivory_coast():String
+    {
+      return "flags_ivory_coast";
+    }
+    public static function flags_jamaica():String
+    {
+      return "flags_jamaica";
+    }
+    public static function flags_japan():String
+    {
+      return "flags_japan";
+    }
+    public static function flags_jordan():String
+    {
+      return "flags_jordan";
+    }
+    public static function flags_kazakhstan():String
+    {
+      return "flags_kazakhstan";
+    }
+    public static function flags_kenya():String
+    {
+      return "flags_kenya";
+    }
+    public static function flags_kiribati():String
+    {
+      return "flags_kiribati";
+    }
+    public static function flags_kuwait():String
+    {
+      return "flags_kuwait";
+    }
+    public static function flags_kyrgyzstan():String
+    {
+      return "flags_kyrgyzstan";
+    }
+    public static function flags_laos():String
+    {
+      return "flags_laos";
+    }
+    public static function flags_latvia():String
+    {
+      return "flags_latvia";
+    }
+    public static function flags_lebanon():String
+    {
+      return "flags_lebanon";
+    }
+    public static function flags_lesotho():String
+    {
+      return "flags_lesotho";
+    }
+    public static function flags_liberia():String
+    {
+      return "flags_liberia";
+    }
+    public static function flags_libya():String
+    {
+      return "flags_libya";
+    }
+    public static function flags_liechtenstein():String
+    {
+      return "flags_liechtenstein";
+    }
+    public static function flags_lithuania():String
+    {
+      return "flags_lithuania";
+    }
+    public static function flags_luxembourg():String
+    {
+      return "flags_luxembourg";
+    }
+    public static function flags_madagascar():String
+    {
+      return "flags_madagascar";
+    }
+    public static function flags_malawi():String
+    {
+      return "flags_malawi";
+    }
+    public static function flags_malaysia():String
+    {
+      return "flags_malaysia";
+    }
+    public static function flags_maldives():String
+    {
+      return "flags_maldives";
+    }
+    public static function flags_mali():String
+    {
+      return "flags_mali";
+    }
+    public static function flags_malta():String
+    {
+      return "flags_malta";
+    }
+    public static function flags_marshall_islands():String
+    {
+      return "flags_marshall_islands";
+    }
+    public static function flags_mauritania():String
+    {
+      return "flags_mauritania";
+    }
+    public static function flags_mauritius():String
+    {
+      return "flags_mauritius";
+    }
+    public static function flags_mexico():String
+    {
+      return "flags_mexico";
+    }
+    public static function flags_micronesia():String
+    {
+      return "flags_micronesia";
+    }
+    public static function flags_moldova():String
+    {
+      return "flags_moldova";
+    }
+    public static function flags_monaco():String
+    {
+      return "flags_monaco";
+    }
+    public static function flags_mongolia():String
+    {
+      return "flags_mongolia";
+    }
+    public static function flags_montenegro():String
+    {
+      return "flags_montenegro";
+    }
+    public static function flags_morocco():String
+    {
+      return "flags_morocco";
+    }
+    public static function flags_mozambique():String
+    {
+      return "flags_mozambique";
+    }
+    public static function flags_myanmar():String
+    {
+      return "flags_myanmar";
+    }
+    public static function flags_namibia():String
+    {
+      return "flags_namibia";
+    }
+    public static function flags_nauru():String
+    {
+      return "flags_nauru";
+    }
+    public static function flags_nepal():String
+    {
+      return "flags_nepal";
+    }
+    public static function flags_netherlands():String
+    {
+      return "flags_netherlands";
+    }
+    public static function flags_new_zealand():String
+    {
+      return "flags_new_zealand";
+    }
+    public static function flags_nicaragua():String
+    {
+      return "flags_nicaragua";
+    }
+    public static function flags_nigeria():String
+    {
+      return "flags_nigeria";
+    }
+    public static function flags_niger():String
+    {
+      return "flags_niger";
+    }
+    public static function flags_north_korea():String
+    {
+      return "flags_north_korea";
+    }
+    public static function flags_north_macedonia():String
+    {
+      return "flags_north_macedonia";
+    }
+    public static function flags_norway():String
+    {
+      return "flags_norway";
+    }
+    public static function flags_oman():String
+    {
+      return "flags_oman";
+    }
+    public static function flags_pakistan():String
+    {
+      return "flags_pakistan";
+    }
+    public static function flags_palau():String
+    {
+      return "flags_palau";
+    }
+    public static function flags_palestine():String
+    {
+      return "flags_palestine";
+    }
+    public static function flags_panama():String
+    {
+      return "flags_panama";
+    }
+    public static function flags_papua_new_guinea():String
+    {
+      return "flags_papua_new_guinea";
+    }
+    public static function flags_paraguay():String
+    {
+      return "flags_paraguay";
+    }
+    public static function flags_peru():String
+    {
+      return "flags_peru";
+    }
+    public static function flags_philippines():String
+    {
+      return "flags_philippines";
+    }
+    public static function flags_poland():String
+    {
+      return "flags_poland";
+    }
+    public static function flags_portugal():String
+    {
+      return "flags_portugal";
+    }
+    public static function flags_qatar():String
+    {
+      return "flags_qatar";
+    }
+    public static function flags_romania():String
+    {
+      return "flags_romania";
+    }
+    public static function flags_russia():String
+    {
+      return "flags_russia";
+    }
+    public static function flags_rwanda():String
+    {
+      return "flags_rwanda";
+    }
+    public static function flags_saint_kitts_and_nevis():String
+    {
+      return "flags_saint_kitts_and_nevis";
+    }
+    public static function flags_saint_lucia():String
+    {
+      return "flags_saint_lucia";
+    }
+    public static function flags_saint_vincent_and_the_grenadines():String
+    {
+      return "flags_saint_vincent_and_the_grenadines";
+    }
+    public static function flags_samoa():String
+    {
+      return "flags_samoa";
+    }
+    public static function flags_san_marino():String
+    {
+      return "flags_san_marino";
+    }
+    public static function flags_sao_tome_and_principe():String
+    {
+      return "flags_sao_tome_and_principe";
+    }
+    public static function flags_saudi_arabia():String
+    {
+      return "flags_saudi_arabia";
+    }
+    public static function flags_senegal():String
+    {
+      return "flags_senegal";
+    }
+    public static function flags_serbia():String
+    {
+      return "flags_serbia";
+    }
+    public static function flags_seychelles():String
+    {
+      return "flags_seychelles";
+    }
+    public static function flags_sierra_leone():String
+    {
+      return "flags_sierra_leone";
+    }
+    public static function flags_singapore():String
+    {
+      return "flags_singapore";
+    }
+    public static function flags_slovakia():String
+    {
+      return "flags_slovakia";
+    }
+    public static function flags_slovenia():String
+    {
+      return "flags_slovenia";
+    }
+    public static function flags_solomon_islands():String
+    {
+      return "flags_solomon_islands";
+    }
+    public static function flags_somalia():String
+    {
+      return "flags_somalia";
+    }
+    public static function flags_south_africa():String
+    {
+      return "flags_south_africa";
+    }
+    public static function flags_south_korea():String
+    {
+      return "flags_south_korea";
+    }
+    public static function flags_south_sudan():String
+    {
+      return "flags_south_sudan";
+    }
+    public static function flags_spain():String
+    {
+      return "flags_spain";
+    }
+    public static function flags_sri_lanka():String
+    {
+      return "flags_sri_lanka";
+    }
+    public static function flags_sudan():String
+    {
+      return "flags_sudan";
+    }
+    public static function flags_suriname():String
+    {
+      return "flags_suriname";
+    }
+    public static function flags_sweden():String
+    {
+      return "flags_sweden";
+    }
+    public static function flags_switzerland():String
+    {
+      return "flags_switzerland";
+    }
+    public static function flags_syria():String
+    {
+      return "flags_syria";
+    }
+    public static function flags_tajikistan():String
+    {
+      return "flags_tajikistan";
+    }
+    public static function flags_tanzania():String
+    {
+      return "flags_tanzania";
+    }
+    public static function flags_thailand():String
+    {
+      return "flags_thailand";
+    }
+    public static function flags_timor_leste():String
+    {
+      return "flags_timor_leste";
+    }
+    public static function flags_togo():String
+    {
+      return "flags_togo";
+    }
+    public static function flags_tonga():String
+    {
+      return "flags_tonga";
+    }
+    public static function flags_trinidad_and_tobago():String
+    {
+      return "flags_trinidad_and_tobago";
+    }
+    public static function flags_tunisia():String
+    {
+      return "flags_tunisia";
+    }
+    public static function flags_turkey():String
+    {
+      return "flags_turkey";
+    }
+    public static function flags_turkmenistan():String
+    {
+      return "flags_turkmenistan";
+    }
+    public static function flags_tuvalu():String
+    {
+      return "flags_tuvalu";
+    }
+    public static function flags_uganda():String
+    {
+      return "flags_uganda";
+    }
+    public static function flags_ukraine():String
+    {
+      return "flags_ukraine";
+    }
+    public static function flags_united_arab_emirates():String
+    {
+      return "flags_united_arab_emirates";
+    }
+    public static function flags_united_kingdom():String
+    {
+      return "flags_united_kingdom";
+    }
+    public static function flags_united_states():String
+    {
+      return "flags_united_states";
+    }
+    public static function flags_uruguay():String
+    {
+      return "flags_uruguay";
+    }
+    public static function flags_uzbekistan():String
+    {
+      return "flags_uzbekistan";
+    }
+    public static function flags_vanuatu():String
+    {
+      return "flags_vanuatu";
+    }
+    public static function flags_vatican_city():String
+    {
+      return "flags_vatican_city";
+    }
+    public static function flags_venezuela():String
+    {
+      return "flags_venezuela";
+    }
+    public static function flags_vietnam():String
+    {
+      return "flags_vietnam";
+    }
+    public static function flags_yemen():String
+    {
+      return "flags_yemen";
+    }
+    public static function flags_zambia():String
+    {
+      return "flags_zambia";
+    }
+    public static function flags_zimbabwe():String
+    {
+      return "flags_zimbabwe";
+    }
     public static function food_apple():String
     {
       return "food_apple";

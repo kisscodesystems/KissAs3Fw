@@ -45,8 +45,8 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         System.exit(1);
       }
-      application.trace("<" + this + " BaseTextField> called.", 1);
-      application.trace("<" + this + " BaseTextField> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField> applicationRef: " + applicationRef, 0);
       baseEventDispatcher = new BaseEventDispatcher();
       eventCoordinatesChanged = new Event(EnumEvents.EVENT_COORDINATES_CHANGED());
       eventDimensionsChanged = new Event(EnumEvents.EVENT_DIMENSIONS_CHANGED());
@@ -55,7 +55,7 @@ package com.kisscodesystems.KissAs3Fw.base
       addEventListener(Event.REMOVED_FROM_STAGE, removedFromStage, false, 0, true);
       antiAliasType = AntiAliasType.ADVANCED;
       setType(EnumTextTypes.TEXT_TYPE_BRIGHT());
-      application.trace("<" + this + " BaseTextField> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField> constructed.", 1);
     }
     /**
      * Returns the base event dispatcher of this textfield.
@@ -70,13 +70,13 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setType(newType:String):void
     {
-      application.trace("<" + this + " BaseTextField setType> called.", 1);
-      application.trace("<" + this + " BaseTextField setType> newType: " + newType, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setType> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setType> newType: " + newType, 0);
       if (newType == EnumTextTypes.TEXT_TYPE_MID())
       {
         if (type != EnumTextTypes.TEXT_TYPE_MID())
         {
-          application.trace("<" + this + " BaseTextField setType> newTextType is set.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setType> newTextType is set.", 0);
           type = EnumTextTypes.TEXT_TYPE_MID();
           application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), textFormatMidChanged);
           application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_BRIGHT_CHANGED(), textFormatBrightChanged);
@@ -88,7 +88,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         if (type != EnumTextTypes.TEXT_TYPE_DARK())
         {
-          application.trace("<" + this + " BaseTextField setType> newTextType is set.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setType> newTextType is set.", 0);
           type = EnumTextTypes.TEXT_TYPE_DARK();
           application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_DARK_CHANGED(), textFormatDarkChanged);
           application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_BRIGHT_CHANGED(), textFormatBrightChanged);
@@ -100,7 +100,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         if (type != EnumTextTypes.TEXT_TYPE_BRIGHT())
         {
-          application.trace("<" + this + " BaseTextField setType> newTextType is set.", 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setType> newTextType is set.", 0);
           type = EnumTextTypes.TEXT_TYPE_BRIGHT();
           application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_TEXT_FORMAT_BRIGHT_CHANGED(), textFormatBrightChanged);
           application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), textFormatMidChanged);
@@ -115,11 +115,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCx(newcx:int):void
     {
-      application.trace("<" + this + " BaseTextField setCx> called.", 1);
-      application.trace("<" + this + " BaseTextField setCx> newcx: " + newcx, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setCx> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setCx> newcx: " + newcx, 0);
       if (cx != newcx)
       {
-        application.trace("<" + this + " BaseTextField setCx> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setCx> conditions OK.", 1);
         cx = newcx;
         x = cx;
         doCoordinatesChanged();
@@ -132,11 +132,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCy(newcy:int):void
     {
-      application.trace("<" + this + " BaseTextField setCy> called.", 1);
-      application.trace("<" + this + " BaseTextField setCy> newcy: " + newcy, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setCy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setCy> newcy: " + newcy, 0);
       if (cy != newcy)
       {
-        application.trace("<" + this + " BaseTextField setCy> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setCy> conditions OK.", 1);
         cy = newcy;
         y = cy;
         doCoordinatesChanged();
@@ -150,12 +150,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setCxy(newcx:int, newcy:int):void
     {
-      application.trace("<" + this + " BaseTextField setCxy> called.", 1);
-      application.trace("<" + this + " BaseTextField setCxy> newcx: " + newcx, 0);
-      application.trace("<" + this + " BaseTextField setCxy> newcy: " + newcy, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setCxy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setCxy> newcx: " + newcx, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setCxy> newcy: " + newcy, 0);
       if (cx != newcx || cy != newcy)
       {
-        application.trace("<" + this + " BaseTextField setCxy> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setCxy> conditions OK.", 1);
         cx = newcx;
         cy = newcy;
         x = cx;
@@ -170,11 +170,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDw(newdw:int):void
     {
-      application.trace("<" + this + " BaseTextField setDw> called.", 1);
-      application.trace("<" + this + " BaseTextField setDw> newdw: " + newdw, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setDw> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setDw> newdw: " + newdw, 0);
       if (dw != Math.max(newdw, application.getComponentsConfig().getBaseMinw()))
       {
-        application.trace("<" + this + " BaseTextField setDw> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setDw> conditions OK.", 1);
         dw = Math.max(newdw, application.getComponentsConfig().getBaseMinw());
         doDimensionsChanged();
         dispatchEventDimensionsChanged();
@@ -186,11 +186,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDh(newdh:int):void
     {
-      application.trace("<" + this + " BaseTextField setDh> called.", 1);
-      application.trace("<" + this + " BaseTextField setDh> newdh: " + newdh, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setDh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setDh> newdh: " + newdh, 0);
       if (dh != Math.max(newdh, application.getComponentsConfig().getBaseMinh()))
       {
-        application.trace("<" + this + " BaseTextField setDh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setDh> conditions OK.", 1);
         dh = Math.max(newdh, application.getComponentsConfig().getBaseMinh());
         doDimensionsChanged();
         dispatchEventDimensionsChanged();
@@ -204,14 +204,14 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDwh(newdw:int, newdh:int, toSetDimensions:Boolean = false):void
     {
-      application.trace("<" + this + " BaseTextField setDwh> called.", 1);
-      application.trace("<" + this + " BaseTextField setDwh> newdw: " + newdw, 0);
-      application.trace("<" + this + " BaseTextField setDwh> newdh: " + newdh, 0);
-      application.trace("<" + this + " BaseTextField setDwh> toSetDimensions: " + toSetDimensions, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setDwh> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setDwh> newdw: " + newdw, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setDwh> newdh: " + newdh, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setDwh> toSetDimensions: " + toSetDimensions, 0);
       if (dw != Math.max(newdw, application.getComponentsConfig().getBaseMinw())
           || dh != Math.max(newdh, application.getComponentsConfig().getBaseMinh()))
       {
-        application.trace("<" + this + " BaseTextField setDwh> conditions OK.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setDwh> conditions OK.", 1);
         dw = Math.max(newdw, application.getComponentsConfig().getBaseMinw());
         dh = Math.max(newdh, application.getComponentsConfig().getBaseMinh());
         if (toSetDimensions)
@@ -228,7 +228,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function updateCxy():void
     {
-      application.trace("<" + this + " BaseTextField updateCxy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField updateCxy> called.", 1);
       cx = int(x);
       cy = int(y);
       x = cx;
@@ -242,10 +242,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getCx(wNeeded:Boolean = false, mNeeded:Boolean = false, pNeeded:Boolean = false):int
     {
-      application.trace("<" + this + " BaseTextField getCx> called.", 1);
-      application.trace("<" + this + " BaseTextField getCx> wNeeded: " + wNeeded, 0);
-      application.trace("<" + this + " BaseTextField getCx> mNeeded: " + mNeeded, 0);
-      application.trace("<" + this + " BaseTextField getCx> pNeeded: " + pNeeded, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField getCx> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getCx> wNeeded: " + wNeeded, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getCx> mNeeded: " + mNeeded, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getCx> pNeeded: " + pNeeded, 0);
       var val:int = cx;
       if (wNeeded)
       {
@@ -259,7 +259,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         val += application.getDynamicsConfig().getAppPadding();
       }
-      application.trace("<" + this + " BaseTextField getCx> cx (" + wNeeded + " " + mNeeded + " " + pNeeded + "): " + val, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getCx> cx (" + wNeeded + " " + mNeeded + " " + pNeeded + "): " + val, 0);
       return val;
     }
     /**
@@ -270,10 +270,10 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getCy(hNeeded:Boolean = false, mNeeded:Boolean = false, pNeeded:Boolean = false):int
     {
-      application.trace("<" + this + " BaseTextField getCy> called.", 1);
-      application.trace("<" + this + " BaseTextField getCy> hNeeded: " + hNeeded, 0);
-      application.trace("<" + this + " BaseTextField getCy> mNeeded: " + mNeeded, 0);
-      application.trace("<" + this + " BaseTextField getCy> pNeeded: " + pNeeded, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField getCy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getCy> hNeeded: " + hNeeded, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getCy> mNeeded: " + mNeeded, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getCy> pNeeded: " + pNeeded, 0);
       var val:int = cy;
       if (hNeeded)
       {
@@ -287,7 +287,7 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         val += application.getDynamicsConfig().getAppPadding();
       }
-      application.trace("<" + this + " BaseTextField getCy> cy (" + hNeeded + " " + mNeeded + " " + pNeeded + "): " + val, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getCy> cy (" + hNeeded + " " + mNeeded + " " + pNeeded + "): " + val, 0);
       return val;
     }
     /**
@@ -309,7 +309,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setAutoSizeNone():void
     {
-      application.trace("<" + this + " BaseTextField setAutoSizeNone> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setAutoSizeNone> called.", 1);
       if (autoSize != TextFieldAutoSize.NONE)
       {
         autoSize = TextFieldAutoSize.NONE;
@@ -322,7 +322,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setAutoSizeLeft():void
     {
-      application.trace("<" + this + " BaseTextField setAutoSizeLeft> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setAutoSizeLeft> called.", 1);
       if (autoSize != TextFieldAutoSize.LEFT)
       {
         autoSize = TextFieldAutoSize.LEFT;
@@ -335,7 +335,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setAutoSizeRight():void
     {
-      application.trace("<" + this + " BaseTextField setAutoSizeRight> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setAutoSizeRight> called.", 1);
       if (autoSize != TextFieldAutoSize.RIGHT)
       {
         autoSize = TextFieldAutoSize.RIGHT;
@@ -348,7 +348,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setAutoSizeCenter():void
     {
-      application.trace("<" + this + " BaseTextField setAutoSizeCenter> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setAutoSizeCenter> called.", 1);
       if (autoSize != TextFieldAutoSize.CENTER)
       {
         autoSize = TextFieldAutoSize.CENTER;
@@ -361,9 +361,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getTextIsAtLeastLength():Boolean
     {
-      application.trace("<" + this + " BaseTextField getTextIsAtLeastLength> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField getTextIsAtLeastLength> called.", 1);
       const isOk:Boolean = application.getUtils().trim(text).length >= minChars;
-      application.trace("<" + this + " BaseTextField getTextIsAtLeastLength> isOk: " + isOk, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField getTextIsAtLeastLength> isOk: " + isOk, 0);
       return isOk;
     }
     /**
@@ -372,8 +372,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setDisplayAsPassword(b:Boolean):void
     {
-      application.trace("<" + this + " BaseTextField setDisplayAsPassword> called.", 1);
-      application.trace("<" + this + " BaseTextField setDisplayAsPassword> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setDisplayAsPassword> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setDisplayAsPassword> b: " + b, 0);
       displayAsPassword = b;
     }
     /**
@@ -389,8 +389,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setHtml(b:Boolean):void
     {
-      application.trace("<" + this + " BaseTextField setHtml> called.", 1);
-      application.trace("<" + this + " BaseTextField setHtml> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setHtml> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setHtml> b: " + b, 0);
       if (isHtml != b)
       {
         isHtml = b;
@@ -413,8 +413,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setTextKeysEnabled(b:Boolean):void
     {
-      application.trace("<" + this + " BaseTextField setTextKeysEnabled> called.", 1);
-      application.trace("<" + this + " BaseTextField setTextKeysEnabled> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setTextKeysEnabled> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setTextKeysEnabled> b: " + b, 0);
       if (textKeysEnabled != b)
       {
         textKeysEnabled = b;
@@ -436,8 +436,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setWordWrap(b:Boolean):void
     {
-      application.trace("<" + this + " BaseTextField setWordWrap> called.", 1);
-      application.trace("<" + this + " BaseTextField setWordWrap> b: " + b, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setWordWrap> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setWordWrap> b: " + b, 0);
       if (wordWrap != b)
       {
         wordWrap = b;
@@ -450,8 +450,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setMinChars(i:int):void
     {
-      application.trace("<" + this + " BaseTextField setMinChars> called.", 1);
-      application.trace("<" + this + " BaseTextField setMinChars> i: " + i, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setMinChars> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setMinChars> i: " + i, 0);
       if (minChars != i)
       {
         minChars = i;
@@ -463,8 +463,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setMaxChars(i:int):void
     {
-      application.trace("<" + this + " BaseTextField setMaxChars> called.", 1);
-      application.trace("<" + this + " BaseTextField setMaxChars> i: " + i, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setMaxChars> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setMaxChars> i: " + i, 0);
       if (maxChars != i)
       {
         maxChars = i;
@@ -476,8 +476,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setRestrict(s:String):void
     {
-      application.trace("<" + this + " BaseTextField setRestrict> called.", 1);
-      application.trace("<" + this + " BaseTextField setRestrict> s: " + s, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setRestrict> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setRestrict> s: " + s, 0);
       if (restrict != s)
       {
         restrict = s;
@@ -509,7 +509,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setTextToUpperCase():void
     {
-      application.trace("<" + this + " BaseTextField setTextToUpperCase> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setTextToUpperCase> called.", 1);
       text = text.toLocaleUpperCase();
     }
     /**
@@ -517,7 +517,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setTextToLowerCase():void
     {
-      application.trace("<" + this + " BaseTextField setTextToLowerCase> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setTextToLowerCase> called.", 1);
       text = text.toLocaleLowerCase();
     }
     /**
@@ -533,11 +533,11 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function setLabel(newLabel:String):void
     {
-      application.trace("<" + this + " BaseTextField setLabel> called.", 1);
-      application.trace("<" + this + " BaseTextField setLabel> newLabel: " + newLabel, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setLabel> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setLabel> newLabel: " + newLabel, 0);
       if (label != newLabel || newLabel == "")
       {
-        application.trace("<" + this + " BaseTextField setLabel> label will be changed.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setLabel> label will be changed.", 0);
         label = newLabel;
         constructText();
         displayText();
@@ -550,8 +550,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " BaseTextField addedToStage> called.", 1);
-      application.trace("<" + this + " BaseTextField addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField addedToStage> e: " + e, 0);
       application.callContentDimensionsRecalculation(this);
       // addEventListener ( MouseEvent . MOUSE_DOWN , mouseDownForScrolling , false , 0, true) ;
     }
@@ -561,8 +561,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " BaseTextField removedFromStage> called.", 1);
-      application.trace("<" + this + " BaseTextField removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField removedFromStage> e: " + e, 0);
       application.callContentDimensionsRecalculation(this);
       // removeEventListener ( MouseEvent . MOUSE_DOWN , mouseDownForScrolling ) ;
     }
@@ -571,7 +571,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function dispatchEventDimensionsChanged():void
     {
-      application.trace("<" + this + " BaseTextField dispatchEventDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField dispatchEventDimensionsChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventDimensionsChanged);
@@ -582,7 +582,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function dispatchEventCoordinatesChanged():void
     {
-      application.trace("<" + this + " BaseTextField dispatchEventCoordinatesChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField dispatchEventCoordinatesChanged> called.", 1);
       if (getBaseEventDispatcher() != null)
       {
         getBaseEventDispatcher().dispatchEvent(eventCoordinatesChanged);
@@ -593,7 +593,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function doCoordinatesChanged():void
     {
-      application.trace("<" + this + " BaseTextField doCoordinatesChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField doCoordinatesChanged> called.", 1);
       application.callContentDimensionsRecalculation(this);
     }
     /**
@@ -601,7 +601,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " BaseTextField doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField doDimensionsChanged> called.", 1);
       application.callContentDimensionsRecalculation(this);
     }
     /**
@@ -609,7 +609,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     protected function textFormatApply():void
     {
-      application.trace("<" + this + " BaseTextField textFormatApply> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField textFormatApply> called.", 1);
       clearDropShadowFilter();
       if (type == EnumTextTypes.TEXT_TYPE_MID())
       {
@@ -640,7 +640,7 @@ package com.kisscodesystems.KissAs3Fw.base
         height = application.getDynamicsConfig().getTextFieldHeight(type);
       }
       setDwh(width, height, true);
-      application.trace("<" + this + " BaseTextField textFormatApply> textFormat is applied.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField textFormatApply> textFormat is applied.", 1);
     }
     /**
      * Reapplies the text format when the bright text format changes.
@@ -648,8 +648,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function textFormatBrightChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseTextField textFormatBrightChanged> called.", 1);
-      application.trace("<" + this + " BaseTextField textFormatBrightChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField textFormatBrightChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField textFormatBrightChanged> e: " + e, 0);
       textFormatApply();
     }
     /**
@@ -658,8 +658,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function textFormatMidChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseTextField textFormatMidChanged> called.", 1);
-      application.trace("<" + this + " BaseTextField textFormatMidChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField textFormatMidChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField textFormatMidChanged> e: " + e, 0);
       textFormatApply();
     }
     /**
@@ -668,8 +668,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function textFormatDarkChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseTextField textFormatDarkChanged> called.", 1);
-      application.trace("<" + this + " BaseTextField textFormatDarkChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField textFormatDarkChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField textFormatDarkChanged> e: " + e, 0);
       textFormatApply();
     }
     /**
@@ -677,7 +677,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function displayText():void
     {
-      application.trace("<" + this + " BaseTextField displayText> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField displayText> called.", 1);
       if (isHtml)
       {
         htmlText = constructedText == null ? "" : constructedText;
@@ -693,7 +693,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function clearDropShadowFilter():void
     {
-      application.trace("<" + this + " BaseTextField clearDropShadowFilter> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField clearDropShadowFilter> called.", 1);
       filters = null;
     }
     /**
@@ -702,8 +702,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function setDropShadowFilter(color:Number):void
     {
-      application.trace("<" + this + " BaseTextField setDropShadowFilter> called.", 1);
-      application.trace("<" + this + " BaseTextField setDropShadowFilter> color: " + color, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField setDropShadowFilter> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField setDropShadowFilter> color: " + color, 0);
       if (application.getUtils().brightShadowToApply(color.toString(16)))
       {
         filters = application.getComponentsConfig().getTextDropShadowArrayBright();
@@ -719,19 +719,19 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function containsTextKey(string:String):Boolean
     {
-      application.trace("<" + this + " BaseTextField containsTextKey> called.", 1);
-      application.trace("<" + this + " BaseTextField containsTextKey> string: " + string, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField containsTextKey> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField containsTextKey> string: " + string, 0);
       if (string != null)
       {
         const index1:int = string.indexOf("[");
         const index2:int = string.indexOf("]");
         const contains:Boolean = index1 != -1 && index2 != -1 && index1 < index2;
-        application.trace("<" + this + " BaseTextField containsTextKey> contains: " + contains, 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseTextField containsTextKey> contains: " + contains, 0);
         return contains;
       }
       else
       {
-        application.trace("<" + this + " BaseTextField containsTextKey> does not contain.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseTextField containsTextKey> does not contain.", 0);
         return false;
       }
     }
@@ -750,7 +750,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function followLangChanged():void
     {
-      application.trace("<" + this + " BaseTextField followLangChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField followLangChanged> called.", 1);
       if (hasTextKey())
       {
         application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_LANG_CHANGED(), langCodeChanged);
@@ -765,12 +765,12 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function constructText():void
     {
-      application.trace("<" + this + " BaseTextField constructText> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField constructText> called.", 1);
       constructedText = label;
-      application.trace("<" + this + " BaseTextField constructText> base: " + constructedText, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> base: " + constructedText, 0);
       if (hasTextKey())
       {
-        application.trace("<" + this + " BaseTextField constructText> contains textKey.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> contains textKey.", 0);
         var textKeyBeginIndex:int = 0;
         var textKeyEndIndex:int = 0;
         var aTextKey:String = "";
@@ -779,17 +779,17 @@ package com.kisscodesystems.KissAs3Fw.base
         const maxIterations:int = application.getComponentsConfig().getTextFieldMaxKeys();
         while (containsTextKey(constructedText) && iteration < maxIterations)
         {
-          application.trace("<" + this + " BaseTextField constructText> iteration: " + iteration, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> iteration: " + iteration, 0);
           textKeyBeginIndex = constructedText.indexOf("[");
-          application.trace("<" + this + " BaseTextField constructText> " + iteration + " textKeyBeginIndex: " + textKeyBeginIndex, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> " + iteration + " textKeyBeginIndex: " + textKeyBeginIndex, 0);
           textKeyEndIndex = constructedText.indexOf("]", textKeyBeginIndex) + 1;
-          application.trace("<" + this + " BaseTextField constructText> " + iteration + " textKeyEndIndex: " + textKeyEndIndex, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> " + iteration + " textKeyEndIndex: " + textKeyEndIndex, 0);
           aTextKey = constructedText.substring(textKeyBeginIndex, textKeyEndIndex);
-          application.trace("<" + this + " BaseTextField constructText> " + iteration + " aTextKey: " + aTextKey, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> " + iteration + " aTextKey: " + aTextKey, 0);
           aTextText = application.getLabelManager().getLabel(aTextKey);
-          application.trace("<" + this + " BaseTextField constructText> " + iteration + " aTextText: " + aTextText, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> " + iteration + " aTextText: " + aTextText, 0);
           constructedText = constructedText.replace(aTextKey, aTextText);
-          application.trace("<" + this + " BaseTextField constructText> " + iteration + " constructedText now is: " + constructedText, 0);
+          if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> " + iteration + " constructedText now is: " + constructedText, 0);
           iteration++;
         }
         textKeyBeginIndex = 0;
@@ -797,7 +797,7 @@ package com.kisscodesystems.KissAs3Fw.base
         aTextKey = null;
         aTextText = null;
       }
-      application.trace("<" + this + " BaseTextField constructText> constructedText: " + constructedText, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField constructText> constructedText: " + constructedText, 0);
     }
     /**
      * Rebuilds and redisplays the text when the language changes.
@@ -805,8 +805,8 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function langCodeChanged(e:Event):void
     {
-      application.trace("<" + this + " BaseTextField langCodeChanged> called.", 1);
-      application.trace("<" + this + " BaseTextField langCodeChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField langCodeChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField langCodeChanged> e: " + e, 0);
       constructText();
       displayText();
     }
@@ -815,7 +815,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function systemGc():void
     {
-      application.trace("<" + this + " BaseTextField systemGc> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField systemGc> called.", 1);
       for (var i:int = 0; i < 10; i++)
       {
         System.gc();
@@ -826,7 +826,7 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function allReset():void
     {
-      application.trace("<" + this + " BaseTextField allReset> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField allReset> called.", 1);
       cx = 0;
       cy = 0;
       dw = 0;
@@ -841,20 +841,20 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function destroy():void
     {
-      application.trace("<" + this + " BaseTextField destroy> called.", 1);
-      application.trace("<" + this + " BaseTextField destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseTextField destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       removeEventListener(Event.ADDED_TO_STAGE, addedToStage);
       removeEventListener(Event.REMOVED_FROM_STAGE, removedFromStage);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_LANG_CHANGED(), langCodeChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_MID_CHANGED(), textFormatMidChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_BRIGHT_CHANGED(), textFormatBrightChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_TEXT_FORMAT_DARK_CHANGED(), textFormatDarkChanged);
-      application.trace("<" + this + " BaseTextField destroy> remove every child object if there are any (necessary only in BaseTextField).", 0);
-      application.trace("<" + this + " BaseTextField destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField destroy> remove every child object if there are any (necessary only in BaseTextField).", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventCoordinatesChanged.stopImmediatePropagation();
       eventDimensionsChanged.stopImmediatePropagation();
       baseEventDispatcher.destroy();
-      application.trace("<" + this + " BaseTextField destroy> calling the super destroy (necessary only not in BaseTextField) and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseTextField destroy> calling the super destroy (necessary only not in BaseTextField) and clearing everything.", 0);
       systemGc();
       allReset();
       label = null;

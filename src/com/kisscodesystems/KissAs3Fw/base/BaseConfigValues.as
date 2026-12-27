@@ -42,11 +42,11 @@ package com.kisscodesystems.KissAs3Fw.base
       {
         System.exit(1);
       }
-      application.trace("<" + this + " BaseConfigValues> called.", 1);
-      application.trace("<" + this + " BaseConfigValues> configXmlString: " + configXmlString, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues> configXmlString: " + configXmlString, 0);
       values = new Object();
       parseConfigXmlString(configXmlString);
-      application.trace("<" + this + " BaseConfigValues> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues> constructed.", 1);
     }
     /**
      * Returns true if the given key has been found in the configuration xml.
@@ -63,9 +63,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getString(key:String, defaultValue:String):String
     {
-      application.trace("<" + this + " BaseConfigValues getString> called.", 1);
-      application.trace("<" + this + " BaseConfigValues getString> key: " + key, 0);
-      application.trace("<" + this + " BaseConfigValues getString> defaultValue: " + defaultValue, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues getString> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getString> key: " + key, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getString> defaultValue: " + defaultValue, 0);
       if (!hasKey(key))
       {
         return defaultValue;
@@ -79,9 +79,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getInt(key:String, defaultValue:int):int
     {
-      application.trace("<" + this + " BaseConfigValues getInt> called.", 1);
-      application.trace("<" + this + " BaseConfigValues getInt> key: " + key, 0);
-      application.trace("<" + this + " BaseConfigValues getInt> defaultValue: " + defaultValue, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues getInt> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getInt> key: " + key, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getInt> defaultValue: " + defaultValue, 0);
       if (!hasKey(key))
       {
         return defaultValue;
@@ -101,9 +101,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getNumber(key:String, defaultValue:Number):Number
     {
-      application.trace("<" + this + " BaseConfigValues getNumber> called.", 1);
-      application.trace("<" + this + " BaseConfigValues getNumber> key: " + key, 0);
-      application.trace("<" + this + " BaseConfigValues getNumber> defaultValue: " + defaultValue, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues getNumber> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getNumber> key: " + key, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getNumber> defaultValue: " + defaultValue, 0);
       if (!hasKey(key))
       {
         return defaultValue;
@@ -124,9 +124,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getColor(key:String, defaultValue:Number):Number
     {
-      application.trace("<" + this + " BaseConfigValues getColor> called.", 1);
-      application.trace("<" + this + " BaseConfigValues getColor> key: " + key, 0);
-      application.trace("<" + this + " BaseConfigValues getColor> defaultValue: " + defaultValue, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues getColor> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getColor> key: " + key, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getColor> defaultValue: " + defaultValue, 0);
       if (!hasKey(key))
       {
         return defaultValue;
@@ -160,9 +160,9 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     public function getBoolean(key:String, defaultValue:Boolean):Boolean
     {
-      application.trace("<" + this + " BaseConfigValues getBoolean> called.", 1);
-      application.trace("<" + this + " BaseConfigValues getBoolean> key: " + key, 0);
-      application.trace("<" + this + " BaseConfigValues getBoolean> defaultValue: " + defaultValue, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues getBoolean> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getBoolean> key: " + key, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues getBoolean> defaultValue: " + defaultValue, 0);
       if (!hasKey(key))
       {
         return defaultValue;
@@ -185,33 +185,33 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function parseConfigXmlString(configXmlString:String):void
     {
-      application.trace("<" + this + " BaseConfigValues parseConfigXmlString> called.", 1);
-      application.trace("<" + this + " BaseConfigValues parseConfigXmlString> configXmlString: " + configXmlString, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues parseConfigXmlString> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues parseConfigXmlString> configXmlString: " + configXmlString, 0);
       const ignoreWhitespaceOrig:Boolean = XML.ignoreWhitespace;
       try
       {
         // a value can begin or end with a space on purpose, so it must not be trimmed away
         XML.ignoreWhitespace = false;
         const configXml:XML = new XML(configXmlString);
-        application.trace("<" + this + " BaseConfigValues parseConfigXmlString> parsing config: " + configXml.@name, 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues parseConfigXmlString> parsing config: " + configXml.@name, 0);
         for each (var valueXml:XML in configXml.child("value"))
         {
           const key:String = valueXml.@key;
           if (key == null || key == "")
           {
-            application.trace("<" + this + " BaseConfigValues parseConfigXmlString> a value element without a key has been skipped.", 6);
+            if (application.isTraced(6)) application.trace("<" + this + " BaseConfigValues parseConfigXmlString> a value element without a key has been skipped.", 6);
           }
           else
           {
             values[key] = valueXml.text();
-            application.trace("<" + this + " BaseConfigValues parseConfigXmlString> " + key + ": " + values[key], 0);
+            if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues parseConfigXmlString> " + key + ": " + values[key], 0);
           }
         }
-        application.trace("<" + this + " BaseConfigValues parseConfigXmlString> parsing done.", 0);
+        if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues parseConfigXmlString> parsing done.", 0);
       }
       catch (e:*)
       {
-        application.trace("<" + this + " BaseConfigValues parseConfigXmlString> unable to parse the config xml: " + e, 7);
+        if (application.isTraced(7)) application.trace("<" + this + " BaseConfigValues parseConfigXmlString> unable to parse the config xml: " + e, 7);
       }
       XML.ignoreWhitespace = ignoreWhitespaceOrig;
     }
@@ -222,17 +222,17 @@ package com.kisscodesystems.KissAs3Fw.base
      */
     private function traceInvalidValue(key:String, typeName:String):void
     {
-      application.trace("<" + this + " BaseConfigValues traceInvalidValue> called.", 1);
-      application.trace("<" + this + " BaseConfigValues traceInvalidValue> key: " + key, 0);
-      application.trace("<" + this + " BaseConfigValues traceInvalidValue> typeName: " + typeName, 0);
-      application.trace("<" + this + " BaseConfigValues traceInvalidValue> the value of " + key + " is not a valid " + typeName + ", the default value is used: " + values[key], 6);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues traceInvalidValue> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues traceInvalidValue> key: " + key, 0);
+      if (application.isTraced(0)) application.trace("<" + this + " BaseConfigValues traceInvalidValue> typeName: " + typeName, 0);
+      if (application.isTraced(6)) application.trace("<" + this + " BaseConfigValues traceInvalidValue> the value of " + key + " is not a valid " + typeName + ", the default value is used: " + values[key], 6);
     }
     /**
      * Frees all references held by this config value store.
      */
     public function destroy():void
     {
-      application.trace("<" + this + " BaseConfigValues destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " BaseConfigValues destroy> called.", 1);
       values = null;
       application = null;
     }

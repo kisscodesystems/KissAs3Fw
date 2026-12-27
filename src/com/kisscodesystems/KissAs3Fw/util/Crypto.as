@@ -81,9 +81,9 @@ package com.kisscodesystems.KissAs3Fw.util
       {
         System.exit(1);
       }
-      application.trace("<" + this + " Crypto> called.", 1);
-      application.trace("<" + this + " Crypto> applicationRef: " + applicationRef, 0);
-      application.trace("<" + this + " Crypto> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Crypto> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Crypto> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Crypto> constructed.", 1);
     }
     /**
      * Returns the sha-256 digest of the given bytes, the 32 bytes of it. The bytes handed
@@ -93,11 +93,11 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     public function sha256(message:ByteArray):ByteArray
     {
-      application.trace("<" + this + " Crypto sha256> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Crypto sha256> called.", 1);
       const digest:ByteArray = new ByteArray();
       if (message == null)
       {
-        application.trace("<" + this + " Crypto sha256> there are no bytes to hash!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Crypto sha256> there are no bytes to hash!", 6);
         return digest;
       }
       // the message is padded to whole blocks: one bit standing alone, then the zeros and
@@ -135,10 +135,10 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     public function hmacSha256(key:ByteArray, message:ByteArray):ByteArray
     {
-      application.trace("<" + this + " Crypto hmacSha256> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Crypto hmacSha256> called.", 1);
       if (key == null || message == null)
       {
-        application.trace("<" + this + " Crypto hmacSha256> the key or the message is not there!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Crypto hmacSha256> the key or the message is not there!", 6);
         return new ByteArray();
       }
       // a key longer than one block is hashed down to its digest, a shorter one is filled
@@ -184,11 +184,11 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     public function encrypt(plain:ByteArray, secret:String):ByteArray
     {
-      application.trace("<" + this + " Crypto encrypt> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Crypto encrypt> called.", 1);
       const payload:ByteArray = new ByteArray();
       if (plain == null || secret == null)
       {
-        application.trace("<" + this + " Crypto encrypt> there is nothing to encipher!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Crypto encrypt> there is nothing to encipher!", 6);
         return payload;
       }
       const key:ByteArray = keyOfSecret(secret);
@@ -215,15 +215,15 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     public function decrypt(payload:ByteArray, secret:String):ByteArray
     {
-      application.trace("<" + this + " Crypto decrypt> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Crypto decrypt> called.", 1);
       if (payload == null || secret == null)
       {
-        application.trace("<" + this + " Crypto decrypt> there is nothing to decipher!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Crypto decrypt> there is nothing to decipher!", 6);
         return null;
       }
       if (payload.length < NONCE_BYTES + HASH_BYTES)
       {
-        application.trace("<" + this + " Crypto decrypt> the payload is a shorter one than the shortest payload of this class!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Crypto decrypt> the payload is a shorter one than the shortest payload of this class!", 6);
         return null;
       }
       const key:ByteArray = keyOfSecret(secret);
@@ -242,7 +242,7 @@ package com.kisscodesystems.KissAs3Fw.util
       }
       else
       {
-        application.trace("<" + this + " Crypto decrypt> the tag of the payload is another one, so it cannot be trusted!", 6);
+        if (application.isTraced(6)) application.trace("<" + this + " Crypto decrypt> the tag of the payload is another one, so it cannot be trusted!", 6);
       }
       key.clear();
       nonce.clear();
@@ -258,8 +258,8 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     public function randomBytes(count:int):ByteArray
     {
-      application.trace("<" + this + " Crypto randomBytes> called.", 1);
-      application.trace("<" + this + " Crypto randomBytes> count: " + count, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " Crypto randomBytes> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " Crypto randomBytes> count: " + count, 0);
       if (count <= 0)
       {
         return new ByteArray();
@@ -334,7 +334,7 @@ package com.kisscodesystems.KissAs3Fw.util
         const low:int = HEX_CHARACTERS.indexOf(lowercaseHex.charAt(i + 1));
         if (high < 0 || low < 0)
         {
-          application.trace("<" + this + " Crypto hexToBytes> the string holds a character that is not a hexadecimal one!", 6);
+          if (application.isTraced(6)) application.trace("<" + this + " Crypto hexToBytes> the string holds a character that is not a hexadecimal one!", 6);
           bytes.clear();
           return bytes;
         }
@@ -508,7 +508,7 @@ package com.kisscodesystems.KissAs3Fw.util
      */
     public function destroy():void
     {
-      application.trace("<" + this + " Crypto destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " Crypto destroy> called.", 1);
       application = null;
     }
   }

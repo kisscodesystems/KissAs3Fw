@@ -53,14 +53,15 @@ package com.kisscodesystems.KissAs3Fw.ui
     public function ContentNotFound(applicationRef:Application):void
     {
       super(applicationRef);
-      application.trace("<" + this + " ContentNotFound> called.", 1);
-      application.trace("<" + this + " ContentNotFound> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound> applicationRef: " + applicationRef, 0);
       eventChanged = new Event(EnumEvents.EVENT_CHANGED());
       backShape = new BaseShape(application);
       addChild(backShape);
       backShape.setIsFilled(true);
       backShape.setType(EnumBaseShapeTypes.BASE_SHAPE_TYPE_PRESSED());
       textLabel = new TextLabel(application);
+      textLabel.setPaddingEnabled(false);
       addChild(textLabel);
       textLabel.setIcon(EnumIcons.warning());
       textLabel.setLabel(EnumTextKeys.CONTENT_NOT_FOUND());
@@ -72,7 +73,7 @@ package com.kisscodesystems.KissAs3Fw.ui
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().addEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), appearanceChanged);
       layout();
-      application.trace("<" + this + " ContentNotFound> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound> constructed.", 1);
     }
     /**
      * Returns the label of the text of this object: the icon and the text of it are
@@ -88,7 +89,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getMinDw():int
     {
-      application.trace("<" + this + " ContentNotFound getMinDw> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound getMinDw> called.", 1);
       return naturalTextDw + 2 * application.getDynamicsConfig().getAppPadding();
     }
     /**
@@ -97,7 +98,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     public function getMinDh():int
     {
-      application.trace("<" + this + " ContentNotFound getMinDh> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound getMinDh> called.", 1);
       return naturalTextDh + 2 * application.getDynamicsConfig().getAppPadding();
     }
     /**
@@ -105,7 +106,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function doDimensionsChanged():void
     {
-      application.trace("<" + this + " ContentNotFound doDimensionsChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound doDimensionsChanged> called.", 1);
       super.doDimensionsChanged();
       layout();
     }
@@ -115,8 +116,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function addedToStage(e:Event):void
     {
-      application.trace("<" + this + " ContentNotFound addedToStage> called.", 1);
-      application.trace("<" + this + " ContentNotFound addedToStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound addedToStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound addedToStage> e: " + e, 0);
       super.addedToStage(e);
       layout();
     }
@@ -126,8 +127,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override protected function removedFromStage(e:Event):void
     {
-      application.trace("<" + this + " ContentNotFound removedFromStage> called.", 1);
-      application.trace("<" + this + " ContentNotFound removedFromStage> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound removedFromStage> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound removedFromStage> e: " + e, 0);
       super.removedFromStage(e);
     }
     /**
@@ -137,7 +138,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function layout():void
     {
-      application.trace("<" + this + " ContentNotFound layout> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound layout> called.", 1);
       layoutRunning = true;
       const padding:int = application.getDynamicsConfig().getAppPadding();
       textLabel.setMaxWidth(0, false);
@@ -159,7 +160,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function redrawBackShape():void
     {
-      application.trace("<" + this + " ContentNotFound redrawBackShape> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound redrawBackShape> called.", 1);
       backShape.setColorsAndAlpha(application.getDynamicsConfig().getAppBackgroundColorBright()
           , application.getDynamicsConfig().getAppBackgroundColorDark()
           , application.getDynamicsConfig().getAppBackgroundColorMid()
@@ -175,7 +176,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function relayoutAndReport():void
     {
-      application.trace("<" + this + " ContentNotFound relayoutAndReport> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound relayoutAndReport> called.", 1);
       const oldMinDw:int = getMinDw();
       const oldMinDh:int = getMinDh();
       layout();
@@ -191,11 +192,11 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function textLabelResized(e:Event):void
     {
-      application.trace("<" + this + " ContentNotFound textLabelResized> called.", 1);
-      application.trace("<" + this + " ContentNotFound textLabelResized> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound textLabelResized> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound textLabelResized> e: " + e, 0);
       if (layoutRunning)
       {
-        application.trace("<" + this + " ContentNotFound textLabelResized> it is the layout of this object.", 1);
+        if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound textLabelResized> it is the layout of this object.", 1);
         return;
       }
       relayoutAndReport();
@@ -207,8 +208,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function paddingChanged(e:Event):void
     {
-      application.trace("<" + this + " ContentNotFound paddingChanged> called.", 1);
-      application.trace("<" + this + " ContentNotFound paddingChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound paddingChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound paddingChanged> e: " + e, 0);
       relayoutAndReport();
     }
     /**
@@ -217,8 +218,8 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function appearanceChanged(e:Event):void
     {
-      application.trace("<" + this + " ContentNotFound appearanceChanged> called.", 1);
-      application.trace("<" + this + " ContentNotFound appearanceChanged> e: " + e, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound appearanceChanged> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound appearanceChanged> e: " + e, 0);
       redrawBackShape();
     }
     /**
@@ -227,7 +228,7 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     private function dispatchEventChanged():void
     {
-      application.trace("<" + this + " ContentNotFound dispatchEventChanged> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound dispatchEventChanged> called.", 1);
       getBaseEventDispatcher().dispatchEvent(eventChanged);
     }
     /**
@@ -235,17 +236,17 @@ package com.kisscodesystems.KissAs3Fw.ui
      */
     override public function destroy():void
     {
-      application.trace("<" + this + " ContentNotFound destroy> called.", 1);
-      application.trace("<" + this + " ContentNotFound destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
+      if (application.isTraced(1)) application.trace("<" + this + " ContentNotFound destroy> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound destroy> unregister every event listener added to a dispatcher other than local_var.getBaseEventDispatcher()", 0);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_PADDING_CHANGED(), paddingChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_RADIUS_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_DARK_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_MID_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_BRIGHT_CHANGED(), appearanceChanged);
       application.getBaseEventDispatcher().removeEventListener(EnumEvents.EVENT_BACKGROUND_COLOR_ALPHA_CHANGED(), appearanceChanged);
-      application.trace("<" + this + " ContentNotFound destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound destroy> free up everything: stopImmediatePropagation, bitmapData.dispose(), array.splice(0), etc.", 0);
       eventChanged.stopImmediatePropagation();
-      application.trace("<" + this + " ContentNotFound destroy> calling the super destroy and clearing everything.", 0);
+      if (application.isTraced(0)) application.trace("<" + this + " ContentNotFound destroy> calling the super destroy and clearing everything.", 0);
       super.destroy();
       backShape = null;
       textLabel = null;

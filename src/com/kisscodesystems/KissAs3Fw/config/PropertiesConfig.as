@@ -38,7 +38,7 @@ package com.kisscodesystems.KissAs3Fw.config
     protected var application:Application = null;
     private const applicationId:String = generateRandomBytes(1024).toString();
     protected var applicationName:String = "Application";
-    protected var applicationVersion:String = "2.3";
+    protected var applicationVersion:String = "2.4";
     protected var applicationReleaseDate:String = "2026-09-13";
     protected var applicationSoftwareHomepageTxt:Array = new Array();
     protected var applicationSoftwareHomepageUrl:Array = new Array();
@@ -72,17 +72,17 @@ package com.kisscodesystems.KissAs3Fw.config
       {
         System.exit(1);
       }
-      application.trace("<" + this + " PropertiesConfig> called.", 1);
-      application.trace("<" + this + " PropertiesConfig> applicationRef: " + applicationRef, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PropertiesConfig> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PropertiesConfig> applicationRef: " + applicationRef, 0);
       readValuesFromConfigXml();
-      application.trace("<" + this + " PropertiesConfig> constructed.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PropertiesConfig> constructed.", 1);
     }
     /**
      * Applies the embedded framework configuration xml onto the default values.
      */
     protected function readValuesFromConfigXml():void
     {
-      application.trace("<" + this + " PropertiesConfig readValuesFromConfigXml> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PropertiesConfig readValuesFromConfigXml> called.", 1);
       applyConfigXml(embeddedConfigByteArray.toString());
       embeddedConfigByteArray.clear();
       embeddedConfigByteArray = null;
@@ -95,8 +95,8 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     protected function applyConfigXml(configXmlString:String):void
     {
-      application.trace("<" + this + " PropertiesConfig applyConfigXml> called.", 1);
-      application.trace("<" + this + " PropertiesConfig applyConfigXml> configXmlString: " + configXmlString, 0);
+      if (application.isTraced(1)) application.trace("<" + this + " PropertiesConfig applyConfigXml> called.", 1);
+      if (application.isTraced(0)) application.trace("<" + this + " PropertiesConfig applyConfigXml> configXmlString: " + configXmlString, 0);
       const values:BaseConfigValues = new BaseConfigValues(application, configXmlString);
       applicationName = values.getString("applicationName", applicationName);
       applicationVersion = values.getString("applicationVersion", applicationVersion);
@@ -166,7 +166,7 @@ package com.kisscodesystems.KissAs3Fw.config
      */
     public function destroy():void
     {
-      application.trace("<" + this + " PropertiesConfig destroy> called.", 1);
+      if (application.isTraced(1)) application.trace("<" + this + " PropertiesConfig destroy> called.", 1);
       if (embeddedConfigByteArray != null)
       {
         embeddedConfigByteArray.clear();
